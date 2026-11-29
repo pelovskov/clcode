@@ -21,6 +21,7 @@ Filformatet er det samme. En fil fra den frie udgave kan derfor åbnes i forenin
 | Hvad | Fil |
 |---|---|
 | Forside | `index.html` |
+| Lav dit første album: en startside til begyndere med kun Album, Enkeltbillede, Før og Nu og Fotolab. Kan hentes for sig som `kom-i-gang-album.zip` | `kom-i-gang-album.html` |
 | Sidebygger, Album, Enkeltbillede, Før og Nu, Bog, Lydfortælling, Mediekort, Præsentation, Vejledning | `…-bygger.html` |
 | Samling · Bygger, som binder 2–6 filer sammen | `samling-bygger.html` |
 | Søgeside · Bygger, som laver en søgeside til en mappe | `soegeside-bygger.html` |
