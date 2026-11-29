@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Lydlab · version 1 (hed før lydlab-standalone-v-1.html) -->
+<!-- Lydlab · version 2 (hed før lydlab-standalone-v-1.html)
+     2: «Klip og trim»: markér et stykke på lydkurven, klip det ud eller behold kun det,
+        lyt og fortryd. Lydbehandlingen er uændret (se lydlab-samling.html). -->
 <title>Lydlab</title>
 <style>
 /* ============================================================
@@ -107,6 +109,14 @@ button { font-family: inherit; }
 }
 .kurveBlok canvas { display: block; width: 100%; height: 82px; border-radius: 3px; }
 
+/* ---- Klip og trim ---- */
+#klipKurve { display: block; width: 100%; height: 130px; border-radius: 3px; cursor: crosshair; touch-action: none; }
+#klipKurve:focus-visible { outline: 3px solid #E9C46A; outline-offset: 2px; }
+.klipTider { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: center; margin-top: 12px; font-size: 15px; }
+.klipTider label { display: inline-flex; align-items: center; gap: 6px; }
+.klipTider input { width: 6.5em; font: inherit; font-variant-numeric: tabular-nums; padding: 8px 10px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
+.klipTider .tal { font-variant-numeric: tabular-nums; font-weight: 600; }
+
 /* ---- Loudness-skala ---- */
 .skala { position: relative; height: 62px; margin-top: 18px; }
 .skalaSpor {
@@ -187,7 +197,7 @@ body.tilgængelig .talTabel { font-size: 16.5px; }
 <div class="topbar">
     <div class="topbar-indhold">
         <h1>Lydlab</h1>
-        <p>Her kan du g&oslash;re en lydoptagelse klar til udgivelse: samle den til mono, j&aelig;vne den ud og s&aelig;tte lydstyrken til et fast niveau. Ud kommer en mp3. Alt sker i din egen browser &ndash; lyden sendes ingen steder hen.</p>
+        <p>Her kan du g&oslash;re en lydoptagelse klar til udgivelse: klippe en pause eller en hoste ud, samle den til mono, j&aelig;vne den ud og s&aelig;tte lydstyrken til et fast niveau. Ud kommer en mp3. Alt sker i din egen browser &ndash; lyden sendes ingen steder hen.</p>
     </div>
 </div>
 
@@ -212,6 +222,31 @@ body.tilgængelig .talTabel { font-size: 16.5px; }
                 <p class="feltLabel">Optagelsen</p>
                 <table class="talTabel" id="filTabel"></table>
                 <p class="status" id="filAdvarsel"></p>
+            </div>
+
+            <!-- KLIP OG TRIM -->
+            <div class="afsnit" id="klipAfsnit">
+                <p class="feltLabel">Klip og trim (valgfrit)</p>
+                <p class="hjælp">Træk hen over lydkurven for at markere et stykke, fx en lang pause eller en hoste. Træk i markeringens kanter for at rette den. Et tryk på kurven vælger, hvor afspilningen skal starte. Din oprindelige fil bliver ikke ændret.</p>
+                <div class="scene"><canvas id="klipKurve" tabindex="0" role="img" aria-label="Lydkurven. Brug piletasterne til at flytte afspilningen et sekund, med Skift et tiendedel sekund."></canvas></div>
+                <div class="klipTider">
+                    <span>Længde: <span class="tal" id="klipLængde">0:00</span></span>
+                    <label>Fra <input type="text" id="klipFra" inputmode="decimal" placeholder="0:00,0" aria-label="Markeringen begynder (minutter:sekunder)"></label>
+                    <label>Til <input type="text" id="klipTil" inputmode="decimal" placeholder="0:00,0" aria-label="Markeringen slutter (minutter:sekunder)"></label>
+                    <span id="klipMarkLængde"></span>
+                </div>
+                <div class="knapRække">
+                    <button class="knap" id="klipAfspil">&#9654; Afspil herfra</button>
+                    <button class="knap" id="klipAfspilMark" disabled>&#9654; Afspil det markerede</button>
+                    <button class="knap" id="klipStop">&#9632; Stop</button>
+                </div>
+                <div class="knapRække">
+                    <button class="knap" id="klipUd" disabled>&#9986; Klip det markerede ud</button>
+                    <button class="knap" id="klipBehold" disabled>Behold kun det markerede</button>
+                    <button class="knap" id="klipFortryd" disabled>&#8630; Fortryd</button>
+                    <button class="knap" id="klipNulstil" disabled>Start forfra</button>
+                </div>
+                <p class="status" id="klipStatus" aria-live="polite"></p>
             </div>
 
             <!-- HVAD SKAL DER SKE -->
@@ -15929,6 +15964,7 @@ let målLufs       = -16;
 let afspiller     = null;
 let tilgængelig   = false;
 let sidsteTal     = null;
+let sidsteKilde   = null;   // lyden, som den så ud før behandlingen (efter klip)
 
 /* ============================================================
    Loudness efter BS.1770 — virker ved enhver samplerate
@@ -16116,6 +16152,7 @@ async function indlæsFil(fil) {
         : '';
     sætStatus('');
     behandlKnap.disabled = false;
+    await startKlip();
 }
 
 /* ============================================================
@@ -16129,7 +16166,8 @@ async function behandl() {
     const t0 = performance.now();
 
     try {
-        const kilde = originalBuffer;
+        const kilde = klipKilde();
+        sidsteKilde = kilde;
         const udRate = [32000, 44100, 48000].indexOf(kilde.sampleRate) >= 0 ? kilde.sampleRate : 48000;
         const udKanaler = valgMono.checked ? 1 : kilde.numberOfChannels;
 
@@ -16343,6 +16381,7 @@ function tegnKurve(canvas, buffer, farve) {
    ============================================================ */
 function stopAfspilning() {
     if (afspiller) { try { afspiller.stop(); } catch (e) {} afspiller = null; }
+    klipSpiller = null;
     hørFør.classList.remove('aktivKnap');
     hørEfter.classList.remove('aktivKnap');
 }
@@ -16358,9 +16397,287 @@ function afspil(buffer, knap) {
     afspiller = s;
     knap.classList.add('aktivKnap');
 }
-hørFør.addEventListener('click', () => afspil(originalBuffer, hørFør));
+hørFør.addEventListener('click', () => afspil(sidsteKilde || originalBuffer, hørFør));
 hørEfter.addEventListener('click', () => afspil(resultatBuffer, hørEfter));
 stopKnap.addEventListener('click', stopAfspilning);
+
+
+/* ============================================================
+   Klip og trim
+   Lydlab husker kun, hvilke stykker af originalen der er med
+   (segs, i sekunder). Fortryd gemmer bare den forrige liste, så
+   det bruger næsten ingen hukommelse. Lyden bygges først, når
+   man lytter eller behandler, med en blød overgang ved hvert klip.
+   ============================================================ */
+const KLIP_FADE_MS = 8;
+let segs = null, historie = [], marker = null, afspilPos = 0;
+let toppe = null, redigeretCache = null, klipSpiller = null, træk = null;
+const klipKurve = document.getElementById('klipKurve');
+const klipEl = id => document.getElementById(id);
+
+function klipLængde() { return segs ? segs.reduce((s, [a, b]) => s + (b - a), 0) : 0; }
+function erRedigeret() {
+    return !!segs && !(segs.length === 1 && segs[0][0] === 0 && Math.abs(segs[0][1] - originalBuffer.duration) < 1e-6);
+}
+/* tid i den klippede lyd → tid i originalen */
+function tilOrig(t) {
+    for (const [a, b] of segs) { const l = b - a; if (t <= l) return a + t; t -= l; }
+    return segs.length ? segs[segs.length - 1][1] : 0;
+}
+function tidTekst(t) {
+    t = Math.max(0, t);
+    const m = Math.floor(t / 60), s = t - m * 60;
+    return m + ':' + (s < 10 ? '0' : '') + s.toFixed(1).replace('.', ',');
+}
+function læsTid(v) {
+    v = String(v || '').trim().replace(',', '.');
+    if (!v) return null;
+    if (!/^\d+(:\d+(\.\d*)?)?$|^\d+\.\d*$/.test(v)) return null;   // fx 2:05,5 eller 125,5
+    const d = v.split(':');
+    const t = d.length === 2 ? parseFloat(d[0]) * 60 + parseFloat(d[1]) : parseFloat(d[0]);
+    return isFinite(t) && t >= 0 ? t : null;
+}
+
+async function startKlip() {
+    segs = [[0, originalBuffer.duration]]; historie = []; marker = null; afspilPos = 0; redigeretCache = null;
+    klipEl('klipStatus').textContent = 'Tegner lydkurven …';
+    await pause(10);
+    // toppe pr. 5 ms, så kurven kan tegnes hurtigt, også for lange optagelser
+    const b = originalBuffer, sr = b.sampleRate, n = b.length;
+    const pr = Math.max(1, Math.round(sr / 200)), m = Math.ceil(n / pr);
+    const mn = new Float32Array(m), mx = new Float32Array(m);
+    const kan = []; for (let c = 0; c < b.numberOfChannels; c++) kan.push(b.getChannelData(c));
+    let sidst = performance.now();
+    for (let j = 0; j < m; j++) {
+        let lo = 0, hi = 0; const s0 = j * pr, s1 = Math.min(n, s0 + pr);
+        for (const k of kan) for (let i = s0; i < s1; i++) { const v = k[i]; if (v < lo) lo = v; else if (v > hi) hi = v; }
+        mn[j] = lo; mx[j] = hi;
+        if (performance.now() - sidst > 60) { await pause(0); sidst = performance.now(); }
+    }
+    toppe = { mn, mx, pr, sr };
+    klipEl('klipStatus').textContent = '';
+    opdaterKlip();
+}
+
+function t2x(t, W) { const L = klipLængde(); return L ? t / L * W : 0; }
+function x2t(x, W) { const L = klipLængde(); return Math.max(0, Math.min(L, x / W * L)); }
+
+function tegnKlip() {
+    if (!segs || !toppe || !klipKurve.clientWidth) return;
+    const W = klipKurve.clientWidth, H = 130, dpr = window.devicePixelRatio || 1;
+    klipKurve.width = Math.round(W * dpr); klipKurve.height = Math.round(H * dpr);
+    const c = klipKurve.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#2C2822'; c.fillRect(0, 0, W, H);
+    const L = klipLængde();
+    if (marker) {
+        const xa = t2x(marker.a, W), xb = t2x(marker.b, W);
+        c.fillStyle = 'rgba(200,122,94,.35)'; c.fillRect(xa, 0, Math.max(1, xb - xa), H);
+    }
+    const midte = H / 2, skala = H / 2 - 6;
+    c.strokeStyle = '#C8BFA8'; c.lineWidth = 1; c.beginPath();
+    for (let x = 0; x < W; x++) {
+        const t0 = x / W * L, span = L / W;
+        const o0 = tilOrig(t0);
+        const i0 = Math.floor(o0 * toppe.sr / toppe.pr), i1 = Math.max(i0 + 1, Math.ceil((o0 + span) * toppe.sr / toppe.pr));
+        let lo = 0, hi = 0;
+        for (let i = i0; i < i1 && i < toppe.mn.length; i++) { if (toppe.mn[i] < lo) lo = toppe.mn[i]; if (toppe.mx[i] > hi) hi = toppe.mx[i]; }
+        c.moveTo(x + 0.5, midte - hi * skala); c.lineTo(x + 0.5, midte - lo * skala);
+    }
+    c.stroke();
+    // steder, hvor der er klippet
+    c.strokeStyle = 'rgba(233,196,106,.8)'; c.setLineDash([3, 3]); c.beginPath();
+    let acc = 0;
+    for (let i = 0; i < segs.length - 1; i++) { acc += segs[i][1] - segs[i][0]; const x = Math.round(t2x(acc, W)) + 0.5; c.moveTo(x, 0); c.lineTo(x, H); }
+    c.stroke(); c.setLineDash([]);
+    // markeringens kanter med håndtag
+    if (marker) {
+        c.fillStyle = '#E07A5F';
+        [marker.a, marker.b].forEach(t => { const x = t2x(t, W); c.fillRect(x - 1.5, 0, 3, H); c.fillRect(x - 7, H / 2 - 14, 14, 28); });
+    }
+    // afspilningen
+    const xp = t2x(afspilPos, W);
+    c.fillStyle = '#FFFFFF'; c.fillRect(xp - 1, 0, 2, H);
+}
+
+function opdaterKlip() {
+    const L = klipLængde();
+    klipEl('klipLængde').textContent = tidTekst(L);
+    const har = !!marker && marker.b - marker.a >= 0.05;
+    // Et felt, man står og skriver i, bliver ikke rettet undervejs.
+    if (document.activeElement !== klipEl('klipFra')) klipEl('klipFra').value = marker ? tidTekst(marker.a) : '';
+    if (document.activeElement !== klipEl('klipTil')) klipEl('klipTil').value = marker ? tidTekst(marker.b) : '';
+    klipEl('klipMarkLængde').textContent = har ? 'Markeret: ' + tidTekst(marker.b - marker.a) : '';
+    klipEl('klipUd').disabled = !har;
+    klipEl('klipBehold').disabled = !har;
+    klipEl('klipAfspilMark').disabled = !har;
+    klipEl('klipFortryd').disabled = !historie.length;
+    klipEl('klipNulstil').disabled = !erRedigeret();
+    tegnKlip();
+}
+
+/* ---- Markér med mus eller finger ---- */
+function klipPunkt(e) { const r = klipKurve.getBoundingClientRect(); return { x: e.clientX - r.left, W: r.width }; }
+klipKurve.addEventListener('pointerdown', e => {
+    if (!segs) return;
+    e.preventDefault();
+    const { x, W } = klipPunkt(e), t = x2t(x, W);
+    const greb = e.pointerType === 'touch' ? 22 : 12;
+    if (marker && Math.abs(x - t2x(marker.a, W)) <= greb) træk = { kant: 'a' };
+    else if (marker && Math.abs(x - t2x(marker.b, W)) <= greb) træk = { kant: 'b' };
+    else { træk = { kant: 'ny', fra: t, x0: x }; }
+    klipKurve.setPointerCapture(e.pointerId);
+});
+klipKurve.addEventListener('pointermove', e => {
+    if (!træk) return;
+    const { x, W } = klipPunkt(e), t = x2t(x, W);
+    if (træk.kant === 'ny') {
+        if (Math.abs(x - træk.x0) < 4 && !marker) return;
+        marker = { a: Math.min(træk.fra, t), b: Math.max(træk.fra, t) };
+    } else {
+        marker[træk.kant] = t;
+        if (marker.a > marker.b) { const v = marker.a; marker.a = marker.b; marker.b = v; træk.kant = træk.kant === 'a' ? 'b' : 'a'; }
+    }
+    opdaterKlip();
+});
+function slipKlip(e) {
+    if (!træk) return;
+    const { x, W } = klipPunkt(e);
+    if (træk.kant === 'ny' && Math.abs(x - træk.x0) < 4) { marker = null; afspilPos = x2t(x, W); }
+    else if (marker && marker.b - marker.a < 0.05) marker = null;
+    træk = null;
+    opdaterKlip();
+}
+klipKurve.addEventListener('pointerup', slipKlip);
+klipKurve.addEventListener('pointercancel', () => { træk = null; opdaterKlip(); });
+klipKurve.addEventListener('keydown', e => {
+    if (!segs) return;
+    const trin = e.shiftKey ? 0.1 : 1;
+    if (e.key === 'ArrowRight') afspilPos = Math.min(klipLængde(), afspilPos + trin);
+    else if (e.key === 'ArrowLeft') afspilPos = Math.max(0, afspilPos - trin);
+    else if (e.key === 'Home') afspilPos = 0;
+    else if (e.key === 'End') afspilPos = klipLængde();
+    else if (e.key === ' ') { e.preventDefault(); if (klipSpiller) stopAfspilning(); else afspilKlip(afspilPos, null, klipEl('klipAfspil')); return; }
+    else return;
+    e.preventDefault(); opdaterKlip();
+});
+['klipFra', 'klipTil'].forEach(id => klipEl(id).addEventListener('change', () => {
+    // Et tomt felt betyder «fra starten» eller «til slutningen», så man kan udfylde ét ad gangen.
+    let a = læsTid(klipEl('klipFra').value), b = læsTid(klipEl('klipTil').value);
+    const L = klipLængde();
+    if (a === null && b === null) { marker = null; setTimeout(opdaterKlip, 0); return; }
+    if (a === null) a = 0;
+    if (b === null) b = L;
+    marker = { a: Math.min(a, b, L), b: Math.min(Math.max(a, b), L) };
+    if (marker.b - marker.a < 0.05) marker = null;
+    // Vent, til browseren har flyttet til næste felt, så det felt ikke overskrives.
+    setTimeout(opdaterKlip, 0);
+}));
+
+/* ---- Klip ud, behold kun, fortryd ---- */
+function nyeSegs(a, b, behold) {
+    const ud = []; let t = 0;
+    for (const [s0, s1] of segs) {
+        const l = s1 - s0, f0 = t, f1 = t + l;     // segmentets plads i den klippede lyd
+        const i0 = Math.max(f0, a), i1 = Math.min(f1, b);
+        if (behold) { if (i1 > i0) ud.push([s0 + (i0 - f0), s0 + (i1 - f0)]); }
+        else {
+            if (i1 <= i0) ud.push([s0, s1]);
+            else {
+                if (i0 > f0) ud.push([s0, s0 + (i0 - f0)]);
+                if (i1 < f1) ud.push([s0 + (i1 - f0), s1]);
+            }
+        }
+        t = f1;
+    }
+    return ud.filter(([x, y]) => y - x > 0.001);
+}
+function lavKlip(behold) {
+    if (!marker) return;
+    stopAfspilning();
+    const ny = nyeSegs(marker.a, marker.b, behold);
+    if (!ny.length) { klipEl('klipStatus').textContent = 'Der skal være noget lyd tilbage.'; return; }
+    historie.push(segs.map(s => s.slice()));
+    if (historie.length > 50) historie.shift();
+    const a = marker.a, før = klipLængde();
+    segs = ny; redigeretCache = null; marker = null;
+    afspilPos = behold ? 0 : Math.min(a, klipLængde());
+    klipEl('klipStatus').textContent = behold
+        ? 'Nu er kun det markerede med: ' + tidTekst(klipLængde()) + '.'
+        : 'Klippet ud: ' + tidTekst(før - klipLængde()) + '. Tryk «Afspil herfra» for at høre overgangen.';
+    if (!behold) afspilPos = Math.max(0, afspilPos - 2);
+    opdaterKlip();
+}
+klipEl('klipUd').addEventListener('click', () => lavKlip(false));
+klipEl('klipBehold').addEventListener('click', () => lavKlip(true));
+klipEl('klipFortryd').addEventListener('click', () => {
+    if (!historie.length) return;
+    stopAfspilning();
+    segs = historie.pop(); redigeretCache = null; marker = null;
+    afspilPos = Math.min(afspilPos, klipLængde());
+    klipEl('klipStatus').textContent = 'Fortrudt.';
+    opdaterKlip();
+});
+klipEl('klipNulstil').addEventListener('click', () => {
+    if (!erRedigeret() || !confirm('Vil du starte forfra med hele den oprindelige optagelse?')) return;
+    stopAfspilning();
+    historie.push(segs.map(s => s.slice()));
+    segs = [[0, originalBuffer.duration]]; redigeretCache = null; marker = null; afspilPos = 0;
+    klipEl('klipStatus').textContent = 'Hele optagelsen er med igen.';
+    opdaterKlip();
+});
+
+/* ---- Den klippede lyd bygges, når den skal bruges ---- */
+function klipKilde() {
+    if (!erRedigeret()) return originalBuffer;
+    if (redigeretCache) return redigeretCache;
+    const b = originalBuffer, sr = b.sampleRate;
+    const dele = segs.map(([a, c]) => [Math.round(a * sr), Math.min(b.length, Math.round(c * sr))]);
+    const n = dele.reduce((s, [a, c]) => s + (c - a), 0);
+    const ud = hentLydCtx().createBuffer(b.numberOfChannels, Math.max(1, n), sr);
+    const f = Math.round(sr * KLIP_FADE_MS / 1000);
+    for (let ch = 0; ch < b.numberOfChannels; ch++) {
+        const kilde = b.getChannelData(ch), mål = ud.getChannelData(ch);
+        let pos = 0;
+        dele.forEach(([a, c], i) => {
+            mål.set(kilde.subarray(a, c), pos);
+            const l = c - a, ff = Math.min(f, Math.floor(l / 2));
+            // blød overgang ved hvert klip: kort udtoning før og indtoning efter
+            for (let j = 0; j < ff; j++) {
+                const v = 0.5 - 0.5 * Math.cos(Math.PI * j / ff);
+                if (i > 0) mål[pos + j] *= v;
+                if (i < dele.length - 1) mål[pos + l - 1 - j] *= v;
+            }
+            pos += l;
+        });
+    }
+    redigeretCache = ud;
+    return ud;
+}
+
+/* ---- Lyt ---- */
+function afspilKlip(fra, til, knap) {
+    stopAfspilning();
+    const buf = klipKilde(), ctx = hentLydCtx();
+    const L = buf.duration; fra = Math.max(0, Math.min(fra, L - 0.01));
+    const varighed = til === null ? L - fra : Math.max(0.01, til - fra);
+    const s = ctx.createBufferSource();
+    s.buffer = buf; s.connect(ctx.destination);
+    s.onended = () => { if (afspiller === s) stopAfspilning(); };
+    s.start(0, fra, varighed);
+    afspiller = s;
+    const start = ctx.currentTime, spiller = { s, fra, start };
+    klipSpiller = spiller;
+    (function løb() {
+        if (klipSpiller !== spiller) { tegnKlip(); return; }
+        afspilPos = Math.min(L, spiller.fra + (ctx.currentTime - spiller.start));
+        tegnKlip();
+        requestAnimationFrame(løb);
+    })();
+}
+klipEl('klipAfspil').addEventListener('click', () => afspilKlip(afspilPos >= klipLængde() - 0.05 ? 0 : afspilPos, null));
+klipEl('klipAfspilMark').addEventListener('click', () => { if (marker) afspilKlip(marker.a, marker.b); });
+klipEl('klipStop').addEventListener('click', stopAfspilning);
 
 /* ============================================================
    Mp3-kodning i en baggrundstråd
@@ -16458,7 +16775,8 @@ målStandard.addEventListener('click', () => {
 behandlKnap.addEventListener('click', behandl);
 nyKnap.addEventListener('click', () => {
     stopAfspilning();
-    originalBuffer = null; resultatBuffer = null;
+    originalBuffer = null; resultatBuffer = null; sidsteKilde = null;
+    segs = null; historie = []; marker = null; toppe = null; redigeretCache = null;
     visning.classList.add('skjult');
     dropzone.classList.remove('skjult');
     filInput.value = '';
@@ -16468,7 +16786,8 @@ tilgKnap.addEventListener('click', () => {
     tilgængelig = !tilgængelig;
     document.body.classList.toggle('tilgængelig', tilgængelig);
     tilgKnap.classList.toggle('aktivKnap', tilgængelig);
-    if (resultatBuffer && sidsteTal) { tegnKurve(kurveFør, originalBuffer, '#8a8272'); tegnKurve(kurveEfter, resultatBuffer, '#C87A5E'); }
+    if (resultatBuffer && sidsteTal) { tegnKurve(kurveFør, sidsteKilde || originalBuffer, '#8a8272'); tegnKurve(kurveEfter, resultatBuffer, '#C87A5E'); }
+    tegnKlip();
 });
 
 dropzone.addEventListener('click', () => filInput.click());
@@ -16480,7 +16799,8 @@ filInput.addEventListener('change', e => indlæsFil(e.target.files[0]));
 dropzone.addEventListener('drop', e => indlæsFil(e.dataTransfer.files[0]));
 
 window.addEventListener('resize', () => {
-    if (resultatBuffer) { tegnKurve(kurveFør, originalBuffer, '#8a8272'); tegnKurve(kurveEfter, resultatBuffer, '#C87A5E'); }
+    if (resultatBuffer) { tegnKurve(kurveFør, sidsteKilde || originalBuffer, '#8a8272'); tegnKurve(kurveEfter, resultatBuffer, '#C87A5E'); }
+    tegnKlip();
 });
 
 målSlider.dispatchEvent(new Event('input'));
