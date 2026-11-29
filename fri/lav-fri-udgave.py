@@ -703,6 +703,9 @@ def lav_startpakke():
 
 
 ZIP_NAVN = 'lokalhistorier-fri-udgave.zip'
+# Filer, der kun skal ligge på hjemmesiden. Telefon-vejledningen fylder 2,4 MB
+# og bruges fra telefonen med net, så den kommer ikke med i zip-filerne.
+UDEN_FOR_ZIP = {'kom-i-gang-album-telefon.html'}
 ZIP_MAPPE = 'lokalhistorier-fri-udgave'
 
 
@@ -711,7 +714,7 @@ def lav_zip():
     kan hentes fra forsiden. Opskriften selv kommer ikke med. Alle filer får samme
     faste tidspunkt, så zip-filen kun ændrer sig, når indholdet gør."""
     filer = sorted(p for p in UD.iterdir()
-                   if p.suffix in ('.html', '.md') and p.name != ZIP_NAVN)
+                   if p.suffix in ('.html', '.md') and p.name != ZIP_NAVN and p.name not in UDEN_FOR_ZIP)
     with zipfile.ZipFile(UD / ZIP_NAVN, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
         for p in filer:
             info = zipfile.ZipInfo(f'{ZIP_MAPPE}/{p.name}', date_time=(2026, 1, 1, 0, 0, 0))
