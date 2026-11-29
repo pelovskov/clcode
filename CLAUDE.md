@@ -78,6 +78,8 @@ Efter en ændring skal du beskrive, hvordan jeg selv kan afprøve den i browsere
 
 - Tegneværktøjet «Tegn på billedet» (pile, numre, rammer, tekst, slør og beskæring) findes i både `vejledning-bygger.html` og `praesentation-bygger.html` (som «Tegn og slør»). Rettes det i den ene, rettes det også i den anden. Den eneste bevidste forskel er, at Præsentation slører med grovere firkanter, så også ansigter bliver uigenkendelige.
 
+- «Klip i Lydlab» i `tools/feltoptager.html` åbner `lydlab.html?fra=feltoptager` i samme mappe, og de to sender beskeder til hinanden (`lydlab-klar`, `feltoptager-lyd`, `lydlab-klippet`). Feltoptageren har en kopi af Lydlabs klip med blød overgang (`byggKlip`, 8 ms). Rettes beskederne eller klippet i den ene, rettes den anden med, og begge afprøves. Feltoptager og Lydlab skal altid ligge i samme mappe (også i `fri/`).
+
 - `tools/lydlab-samling.html` har en kopi af Lydlabs lydbehandling fra `tools/lydlab.html` (konstanterne, loudness-målingen, begrænseren, `klipTavshed`, `lægFade` og `tilInt16`) og den samme lamejs. Rettes behandlingen i Lydlab, kopieres den uændret til Samling, og begge afprøves.
 
 - `sbtv/piwigo.php` (arbejdslisten over Piwigo-galleriet) åbner Piwigo Albumbygger og Galleriarkiv med `?album=NUMMER`, så de adresser skal værktøjerne blive ved med at forstå. Grøn prik kommer af sig selv fra feltet *Kilde* (`dc.source`), som Piwigo Albumbygger udfylder med albummets adresse (`…/index.php?/category/NUMMER`). Arbejdslisten linkes kun fra dashboardet og søgeportalens menu for dem, der er logget ind.

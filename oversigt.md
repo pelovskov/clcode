@@ -35,8 +35,8 @@ Værktøjerne ligger i mappen `tools/`. De følger ikke Builder-standarden, men 
 | Søgeside · Bygger | `tools/soegeside-bygger.html` | 1.4 | laver en søgeside ud af en mappe med færdige filer |
 | Metadata-hjælper | `tools/metadata-hjaelper.html` | 1.2 | laver en AI-prompt til Dublin Core og kontrollerer svaret |
 | Fælles emneord | `tools/emneord.html` | 1.0 | de fælles emneord fra `emneord.md` som en side med søgning og en kopiér-knap ved hvert ord |
-| Feltoptager | `tools/feltoptager.html` | 1 | optager lyd, rydder op og gemmer som mp3 eller som lydfortælling (HTML) |
-| Lydlab | `tools/lydlab.html` | 2 | gør en lydoptagelse klar: mono, jævn lyd og fast lydstyrke, ud kommer en mp3. «Klip og trim» klipper begyndelse og slutning væk eller et stykke ud midt i (en pause, en hoste), med lyt og fortryd |
+| Feltoptager | `tools/feltoptager.html` | 2 | optager lyd, rydder op og gemmer som mp3 eller som lydfortælling (HTML). «Klip i Lydlab» åbner Lydlab, og klippet kommer tilbage til Feltoptageren |
+| Lydlab | `tools/lydlab.html` | 3 | gør en lydoptagelse klar: mono, jævn lyd og fast lydstyrke, ud kommer en mp3. «Klip og trim» klipper begyndelse og slutning væk eller et stykke ud midt i (en pause, en hoste), med lyt, fortryd og zoom til præcise klip |
 | Lydlab · Samling | `tools/lydlab-samling.html` | 1 | lægger flere numre (fx sange fra et kassettebånd) sammen til én mp3. Hvert nummer gøres klar som i Lydlab og får samme lydstyrke, og der er kort pause, blød overgang eller ingen pause imellem. Gemmer også en nummerliste med tidspunkter |
 | Fotolab | `tools/fotolab.html` | 6 | farve-effekter, billedformat og Polaroid med håndskrevet tekst. «Et billede med tekst 16:9» laver 1920 × 1080 eller stående 1080 × 1920 med teksten i en kant, på en stribe eller uden billede, og en valgfri QR-kode, til fx Præsentation · Bygger. Formatet «Delingsbillede» laver en JPG på 1200 × 630 under 300 KB til forhåndsvisningen, når et link sendes i en besked |
 | Lydudtrækker | `tools/lydudtraekker.html` | 1.1 | trækker lyden ud af en HTML-fil som mp3, når den oprindelige lydfil er væk |
@@ -87,6 +87,7 @@ I mappen `fri/` ligger **Lokalhistorier · fri udgave** til enkeltpersoner, skol
 
 ## Det hænger sammen
 
+- **Feltoptager ↔ Lydlab.** «Klip i Lydlab» åbner `lydlab.html?fra=feltoptager` i samme mappe. De to taler sammen med beskederne `lydlab-klar`, `feltoptager-lyd` og `lydlab-klippet`. Kun listen over de stykker, der skal med, sendes tilbage, og Feltoptageren klipper selv med den samme bløde overgang (8 ms). Ændres beskederne eller overgangen i den ene, rettes den anden med.
 - **Feltoptager → Lydfortælling · Bygger.** Feltoptageren gemmer lydfortællinger i Lydfortælling · Byggerens filformat (nu 4). Tælles filformatet op i byggeren, skal Feltoptageren rettes med, ellers kan byggeren ikke indlæse filerne.
 - **Byggerne → Søgeside · Bygger og Søgeindeks · Online.** Søgesiderne læser Dublin Core-oplysningerne i de færdige filer.
 - **Samling · Bygger** samler færdige filer fra de andre byggere.

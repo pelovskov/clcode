@@ -3,7 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Lydlab · version 2 (hed før lydlab-standalone-v-1.html)
+<!-- Lydlab · version 3 (hed før lydlab-standalone-v-1.html)
+     3: Kan også åbnes fra Feltoptageren (lydlab.html?fra=feltoptager) for kun at klippe.
+     3: Zoom i «Klip og trim»: zoom ind til 1 sekund, tidslinje og en bjælke med hele optagelsen.
      2: «Klip og trim»: markér et stykke på lydkurven, klip det ud eller behold kun det,
         lyt og fortryd. Lydbehandlingen er uændret (se lydlab-samling.html). -->
 <title>Lydlab</title>
@@ -112,6 +114,15 @@ button { font-family: inherit; }
 /* ---- Klip og trim ---- */
 #klipKurve { display: block; width: 100%; height: 130px; border-radius: 3px; cursor: crosshair; touch-action: none; }
 #klipKurve:focus-visible { outline: 3px solid #E9C46A; outline-offset: 2px; }
+#klipOversigt { display: block; width: 100%; height: 30px; margin-top: 6px; border-radius: 3px; cursor: pointer; touch-action: none; }
+#klipOversigt:focus-visible { outline: 3px solid #E9C46A; outline-offset: 2px; }
+#klipOversigt[hidden] { display: none; }
+/* Åbnet fra Feltoptageren: kun klip, resten sker i Feltoptageren */
+body.fraFelt .ikkeFelt { display: none !important; }
+#feltStatus { display: none; }
+body.fraFelt #feltStatus { display: block; }
+.feltNote { max-width: 1040px; margin: 0 auto; padding: 14px 20px; background: #FFF4D6; border-bottom: 1px solid var(--line); font-size: 16px; line-height: 1.5; }
+.feltNote[hidden] { display: none; }
 .klipTider { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; justify-content: center; margin-top: 12px; font-size: 15px; }
 .klipTider label { display: inline-flex; align-items: center; gap: 6px; }
 .klipTider input { width: 6.5em; font: inherit; font-variant-numeric: tabular-nums; padding: 8px 10px; min-height: 44px; border: 1px solid var(--line); border-radius: 8px; background: #fff; color: var(--ink); }
@@ -201,8 +212,12 @@ body.tilgængelig .talTabel { font-size: 16.5px; }
     </div>
 </div>
 
+<p class="feltNote" id="feltNote" role="status" hidden>Du klipper en optagelse fra <strong>Feltoptageren</strong>. Klip det væk, du ikke vil have med, og tryk til sidst «Send tilbage til Feltoptageren». Lyden bliver gjort klar i Feltoptageren bagefter.</p>
+
 <div class="ramme">
     <div class="kort">
+
+        <p class="status" id="feltStatus" aria-live="polite"></p>
 
         <div class="dropzone" id="dropzone">
             <span class="ikon">&#127911;</span>
@@ -227,8 +242,14 @@ body.tilgængelig .talTabel { font-size: 16.5px; }
             <!-- KLIP OG TRIM -->
             <div class="afsnit" id="klipAfsnit">
                 <p class="feltLabel">Klip og trim (valgfrit)</p>
-                <p class="hjælp">Træk hen over lydkurven for at markere et stykke, fx en lang pause eller en hoste. Træk i markeringens kanter for at rette den. Et tryk på kurven vælger, hvor afspilningen skal starte. Din oprindelige fil bliver ikke ændret.</p>
-                <div class="scene"><canvas id="klipKurve" tabindex="0" role="img" aria-label="Lydkurven. Brug piletasterne til at flytte afspilningen et sekund, med Skift et tiendedel sekund."></canvas></div>
+                <p class="hjælp">Træk hen over lydkurven for at markere et stykke, fx en lang pause eller en hoste. Træk i markeringens kanter for at rette den. Et tryk på kurven vælger, hvor afspilningen skal starte. Brug «Zoom ind» for at klippe helt præcist. Når der er zoomet ind, viser den smalle bjælke under kurven hele optagelsen: tryk eller træk i den for at flytte rundt. Din oprindelige fil bliver ikke ændret.</p>
+                <div class="scene"><canvas id="klipKurve" tabindex="0" role="img" aria-label="Lydkurven. Brug piletasterne til at flytte afspilningen et sekund, med Skift et tiendedel sekund. Plus og minus zoomer ind og ud."></canvas>
+                <canvas id="klipOversigt" tabindex="0" role="img" hidden aria-label="Hele optagelsen. Det lyse felt er det stykke, der vises ovenover. Brug piletasterne til at flytte det."></canvas></div>
+                <div class="knapRække">
+                    <button class="knap" id="klipZoomInd">&#43; Zoom ind</button>
+                    <button class="knap" id="klipZoomUd" disabled>&minus; Zoom ud</button>
+                    <button class="knap" id="klipVisHele" disabled>Vis hele</button>
+                </div>
                 <div class="klipTider">
                     <span>Længde: <span class="tal" id="klipLængde">0:00</span></span>
                     <label>Fra <input type="text" id="klipFra" inputmode="decimal" placeholder="0:00,0" aria-label="Markeringen begynder (minutter:sekunder)"></label>
@@ -247,10 +268,13 @@ body.tilgængelig .talTabel { font-size: 16.5px; }
                     <button class="knap" id="klipNulstil" disabled>Start forfra</button>
                 </div>
                 <p class="status" id="klipStatus" aria-live="polite"></p>
+                <div class="knapRække" id="feltRække" hidden>
+                    <button class="knap aktivKnap" id="feltSend">Send tilbage til Feltoptageren</button>
+                </div>
             </div>
 
             <!-- HVAD SKAL DER SKE -->
-            <div class="afsnit">
+            <div class="afsnit ikkeFelt">
                 <p class="feltLabel">Hvad skal der ske?</p>
                 <div class="valgListe">
                     <label>
@@ -301,7 +325,7 @@ body.tilgængelig .talTabel { font-size: 16.5px; }
             </div>
 
             <!-- RESULTATET -->
-            <div class="afsnit skjult" id="resultatAfsnit">
+            <div class="afsnit skjult ikkeFelt" id="resultatAfsnit">
                 <p class="feltLabel">F&oslash;r og efter</p>
                 <div class="scene">
                     <div class="kurveBlok">
@@ -329,7 +353,7 @@ body.tilgængelig .talTabel { font-size: 16.5px; }
             </div>
 
             <!-- GEM -->
-            <div class="afsnit skjult" id="gemAfsnit">
+            <div class="afsnit skjult ikkeFelt" id="gemAfsnit">
                 <p class="feltLabel">Gem som mp3</p>
                 <div class="eksportRække">
                     <label for="bitrateVælg">Kvalitet:
@@ -16085,6 +16109,9 @@ const pause = (ms = 0) => new Promise(r => setTimeout(r, ms));
 function sætStatus(tekst, fejl) {
     status.innerHTML = tekst;
     status.classList.toggle('fejl', !!fejl);
+    // Åbnet fra Feltoptageren er behandlingsdelen skjult, så beskeden vises øverst i stedet.
+    const fs = document.getElementById('feltStatus');
+    if (fs && document.body.classList.contains('fraFelt')) { fs.innerHTML = tekst; fs.classList.toggle('fejl', !!fejl); }
 }
 function sætBjælke(el, fyld, pct) {
     el.classList.toggle('skjult', pct === null);
@@ -16412,6 +16439,8 @@ stopKnap.addEventListener('click', stopAfspilning);
 const KLIP_FADE_MS = 8;
 let segs = null, historie = [], marker = null, afspilPos = 0;
 let toppe = null, redigeretCache = null, klipSpiller = null, træk = null;
+let vis = null;          // det viste stykke ved zoom {a, b} i den klippede lyd, null = hele
+const ZOOM_MIN = 1;      // man kan zoome ind, til der er 1 sekund på kurven
 const klipKurve = document.getElementById('klipKurve');
 const klipEl = id => document.getElementById(id);
 
@@ -16439,7 +16468,7 @@ function læsTid(v) {
 }
 
 async function startKlip() {
-    segs = [[0, originalBuffer.duration]]; historie = []; marker = null; afspilPos = 0; redigeretCache = null;
+    segs = [[0, originalBuffer.duration]]; historie = []; marker = null; afspilPos = 0; redigeretCache = null; vis = null;
     klipEl('klipStatus').textContent = 'Tegner lydkurven …';
     await pause(10);
     // toppe pr. 5 ms, så kurven kan tegnes hurtigt, også for lange optagelser
@@ -16459,8 +16488,32 @@ async function startKlip() {
     opdaterKlip();
 }
 
-function t2x(t, W) { const L = klipLængde(); return L ? t / L * W : 0; }
-function x2t(x, W) { const L = klipLængde(); return Math.max(0, Math.min(L, x / W * L)); }
+/* ---- Zoom: hvilket stykke af lyden vises på kurven ---- */
+function visA() { return vis ? vis.a : 0; }
+function visB() { return vis ? vis.b : klipLængde(); }
+function sætVis(a, span) {
+    const L = klipLængde();
+    span = Math.max(ZOOM_MIN, span);
+    if (span >= L - 0.01) { vis = null; return; }
+    a = Math.max(0, Math.min(L - span, a));
+    vis = { a, b: a + span };
+}
+function zoom(faktor, midt) {
+    const A = visA(), B = visB(), span = B - A;
+    if (midt === undefined) midt = marker ? (marker.a + marker.b) / 2 : (afspilPos >= A && afspilPos <= B ? afspilPos : (A + B) / 2);
+    const ny = span * faktor;
+    // punktet under musen bliver stående, når der zoomes om et bestemt sted
+    sætVis(midt - (midt - A) / span * ny, ny);
+    opdaterKlip();
+}
+/* Hold afspilningen synlig: ryk vinduet, hvis stregen er gledet ud */
+function følg(t) {
+    if (!vis || (t >= vis.a && t <= vis.b)) return;
+    const span = vis.b - vis.a;
+    sætVis(t - span * 0.1, span);
+}
+function t2x(t, W) { const A = visA(), B = visB(); return B > A ? (t - A) / (B - A) * W : 0; }
+function x2t(x, W) { const A = visA(), B = visB(); return Math.max(0, Math.min(klipLængde(), A + x / W * (B - A))); }
 
 function tegnKlip() {
     if (!segs || !toppe || !klipKurve.clientWidth) return;
@@ -16474,17 +16527,26 @@ function tegnKlip() {
         const xa = t2x(marker.a, W), xb = t2x(marker.b, W);
         c.fillStyle = 'rgba(200,122,94,.35)'; c.fillRect(xa, 0, Math.max(1, xb - xa), H);
     }
-    const midte = H / 2, skala = H / 2 - 6;
+    const midte = H / 2 + 7, skala = H / 2 - 13;
+    const A = visA(), span = (visB() - A) / W;
+    // Er der zoomet langt ind, læses de enkelte lydprøver, ellers de gemte toppe.
+    const fin = span * toppe.sr < toppe.pr * 2;
+    const kan = []; if (fin) for (let k = 0; k < originalBuffer.numberOfChannels; k++) kan.push(originalBuffer.getChannelData(k));
     c.strokeStyle = '#C8BFA8'; c.lineWidth = 1; c.beginPath();
     for (let x = 0; x < W; x++) {
-        const t0 = x / W * L, span = L / W;
-        const o0 = tilOrig(t0);
-        const i0 = Math.floor(o0 * toppe.sr / toppe.pr), i1 = Math.max(i0 + 1, Math.ceil((o0 + span) * toppe.sr / toppe.pr));
+        const o0 = tilOrig(A + x * span);
         let lo = 0, hi = 0;
-        for (let i = i0; i < i1 && i < toppe.mn.length; i++) { if (toppe.mn[i] < lo) lo = toppe.mn[i]; if (toppe.mx[i] > hi) hi = toppe.mx[i]; }
+        if (fin) {
+            const i0 = Math.floor(o0 * toppe.sr), i1 = Math.max(i0 + 1, Math.ceil((o0 + span) * toppe.sr));
+            for (const k of kan) for (let i = i0; i < i1 && i < k.length; i++) { const v = k[i]; if (v < lo) lo = v; if (v > hi) hi = v; }
+        } else {
+            const i0 = Math.floor(o0 * toppe.sr / toppe.pr), i1 = Math.max(i0 + 1, Math.ceil((o0 + span) * toppe.sr / toppe.pr));
+            for (let i = i0; i < i1 && i < toppe.mn.length; i++) { if (toppe.mn[i] < lo) lo = toppe.mn[i]; if (toppe.mx[i] > hi) hi = toppe.mx[i]; }
+        }
         c.moveTo(x + 0.5, midte - hi * skala); c.lineTo(x + 0.5, midte - lo * skala);
     }
     c.stroke();
+    tegnTidslinje(c, W, A, visB());
     // steder, hvor der er klippet
     c.strokeStyle = 'rgba(233,196,106,.8)'; c.setLineDash([3, 3]); c.beginPath();
     let acc = 0;
@@ -16498,10 +16560,94 @@ function tegnKlip() {
     // afspilningen
     const xp = t2x(afspilPos, W);
     c.fillStyle = '#FFFFFF'; c.fillRect(xp - 1, 0, 2, H);
+    tegnOversigt();
 }
+
+/* Tidslinje øverst på kurven, så man kan se, hvor man er */
+function tegnTidslinje(c, W, A, B) {
+    const span = B - A;
+    const trin = [0.1, 0.2, 0.5, 1, 2, 5, 10, 15, 30, 60, 120, 300, 600, 900, 1800].find(s => span / s <= W / 70) || 3600;
+    c.font = '11px -apple-system, "Segoe UI", Roboto, Arial, sans-serif';
+    c.textBaseline = 'top';
+    c.fillStyle = 'rgba(0,0,0,.35)'; c.fillRect(0, 0, W, 15);
+    for (let t = Math.ceil(A / trin - 1e-9) * trin; t <= B + 1e-9; t += trin) {
+        const x = Math.round((t - A) / span * W) + 0.5;
+        c.fillStyle = 'rgba(200,191,168,.6)'; c.fillRect(x - 0.5, 10, 1, 5);
+        const m = Math.floor(t / 60 + 1e-9), sek = t - m * 60;
+        const tekst = m + ':' + (sek < 9.95 ? '0' : '') + (trin < 1 ? sek.toFixed(1).replace('.', ',') : Math.round(sek));
+        c.fillStyle = '#E2DBC8';
+        if (x + 3 < W - 20) c.fillText(tekst, x + 3, 1);
+    }
+}
+
+/* Den smalle bjælke med hele optagelsen og et lyst felt for det, der vises */
+const klipOversigt = document.getElementById('klipOversigt');
+function tegnOversigt() {
+    klipOversigt.hidden = !vis;
+    if (!vis || !klipOversigt.clientWidth) return;
+    const W = klipOversigt.clientWidth, H = 30, dpr = window.devicePixelRatio || 1;
+    klipOversigt.width = Math.round(W * dpr); klipOversigt.height = Math.round(H * dpr);
+    const c = klipOversigt.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    c.fillStyle = '#2C2822'; c.fillRect(0, 0, W, H);
+    const L = klipLængde(), span = L / W;
+    c.strokeStyle = '#8C8470'; c.beginPath();
+    for (let x = 0; x < W; x++) {
+        const o0 = tilOrig(x * span);
+        const i0 = Math.floor(o0 * toppe.sr / toppe.pr), i1 = Math.max(i0 + 1, Math.ceil((o0 + span) * toppe.sr / toppe.pr));
+        let hi = 0;
+        for (let i = i0; i < i1 && i < toppe.mn.length; i++) hi = Math.max(hi, toppe.mx[i], -toppe.mn[i]);
+        c.moveTo(x + 0.5, H / 2 - hi * (H / 2 - 2)); c.lineTo(x + 0.5, H / 2 + hi * (H / 2 - 2));
+    }
+    c.stroke();
+    const xa = vis.a / L * W, xb = Math.max(xa + 4, vis.b / L * W);
+    c.fillStyle = 'rgba(233,196,106,.30)'; c.fillRect(xa, 0, xb - xa, H);
+    c.strokeStyle = '#E9C46A'; c.lineWidth = 2; c.strokeRect(xa + 1, 1, xb - xa - 2, H - 2);
+    c.fillStyle = '#FFFFFF'; c.fillRect(afspilPos / L * W - 0.5, 0, 1, H);
+}
+function flytOversigt(e) {
+    if (!vis) return;
+    const r = klipOversigt.getBoundingClientRect();
+    const t = (e.clientX - r.left) / r.width * klipLængde(), span = vis.b - vis.a;
+    sætVis(t - span / 2, span);
+    opdaterKlip();
+}
+let oversigtTræk = false;
+klipOversigt.addEventListener('pointerdown', e => { e.preventDefault(); oversigtTræk = true; klipOversigt.setPointerCapture(e.pointerId); flytOversigt(e); });
+klipOversigt.addEventListener('pointermove', e => { if (oversigtTræk) flytOversigt(e); });
+klipOversigt.addEventListener('pointerup', () => { oversigtTræk = false; });
+klipOversigt.addEventListener('pointercancel', () => { oversigtTræk = false; });
+klipOversigt.addEventListener('keydown', e => {
+    if (!vis) return;
+    const span = vis.b - vis.a;
+    if (e.key === 'ArrowRight') sætVis(vis.a + span / 4, span);
+    else if (e.key === 'ArrowLeft') sætVis(vis.a - span / 4, span);
+    else if (e.key === 'Home') sætVis(0, span);
+    else if (e.key === 'End') sætVis(klipLængde() - span, span);
+    else return;
+    e.preventDefault(); opdaterKlip();
+});
+klipEl('klipZoomInd').addEventListener('click', () => zoom(0.25));
+klipEl('klipZoomUd').addEventListener('click', () => zoom(4));
+klipEl('klipVisHele').addEventListener('click', () => { vis = null; opdaterKlip(); });
+// Knib på pegefladen (eller Ctrl + hjulet) zoomer om musen. Vandret rul flytter, når der er zoomet ind.
+klipKurve.addEventListener('wheel', e => {
+    if (!segs) return;
+    const { x, W } = klipPunkt(e);
+    if (e.ctrlKey) { e.preventDefault(); zoom(Math.exp(e.deltaY * 0.01), x2t(x, W)); return; }
+    if (vis && (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY))) {
+        e.preventDefault();
+        const span = vis.b - vis.a, d = (e.shiftKey ? e.deltaY || e.deltaX : e.deltaX);
+        sætVis(vis.a + d / W * span, span); opdaterKlip();
+    }
+}, { passive: false });
 
 function opdaterKlip() {
     const L = klipLængde();
+    if (vis) sætVis(vis.a, vis.b - vis.a);       // efter et klip kan lyden være blevet kortere
+    klipEl('klipZoomInd').disabled = !segs || (visB() - visA()) <= ZOOM_MIN + 0.01;
+    klipEl('klipZoomUd').disabled = !vis;
+    klipEl('klipVisHele').disabled = !vis;
     klipEl('klipLængde').textContent = tidTekst(L);
     const har = !!marker && marker.b - marker.a >= 0.05;
     // Et felt, man står og skriver i, bliver ikke rettet undervejs.
@@ -16558,8 +16704,11 @@ klipKurve.addEventListener('keydown', e => {
     else if (e.key === 'Home') afspilPos = 0;
     else if (e.key === 'End') afspilPos = klipLængde();
     else if (e.key === ' ') { e.preventDefault(); if (klipSpiller) stopAfspilning(); else afspilKlip(afspilPos, null, klipEl('klipAfspil')); return; }
+    else if (e.key === '+') { e.preventDefault(); zoom(0.25, afspilPos); return; }
+    else if (e.key === '-') { e.preventDefault(); zoom(4, afspilPos); return; }
+    else if (e.key === '0') { e.preventDefault(); vis = null; opdaterKlip(); return; }
     else return;
-    e.preventDefault(); opdaterKlip();
+    e.preventDefault(); følg(afspilPos); opdaterKlip();
 });
 ['klipFra', 'klipTil'].forEach(id => klipEl(id).addEventListener('change', () => {
     // Et tomt felt betyder «fra starten» eller «til slutningen», så man kan udfylde ét ad gangen.
@@ -16606,6 +16755,7 @@ function lavKlip(behold) {
         ? 'Nu er kun det markerede med: ' + tidTekst(klipLængde()) + '.'
         : 'Klippet ud: ' + tidTekst(før - klipLængde()) + '. Tryk «Afspil herfra» for at høre overgangen.';
     if (!behold) afspilPos = Math.max(0, afspilPos - 2);
+    if (behold) vis = null; else følg(afspilPos);
     opdaterKlip();
 }
 klipEl('klipUd').addEventListener('click', () => lavKlip(false));
@@ -16622,7 +16772,7 @@ klipEl('klipNulstil').addEventListener('click', () => {
     if (!erRedigeret() || !confirm('Vil du starte forfra med hele den oprindelige optagelse?')) return;
     stopAfspilning();
     historie.push(segs.map(s => s.slice()));
-    segs = [[0, originalBuffer.duration]]; redigeretCache = null; marker = null; afspilPos = 0;
+    segs = [[0, originalBuffer.duration]]; redigeretCache = null; marker = null; afspilPos = 0; vis = null;
     klipEl('klipStatus').textContent = 'Hele optagelsen er med igen.';
     opdaterKlip();
 });
@@ -16671,6 +16821,7 @@ function afspilKlip(fra, til, knap) {
     (function løb() {
         if (klipSpiller !== spiller) { tegnKlip(); return; }
         afspilPos = Math.min(L, spiller.fra + (ctx.currentTime - spiller.start));
+        følg(afspilPos);
         tegnKlip();
         requestAnimationFrame(løb);
     })();
@@ -16678,6 +16829,60 @@ function afspilKlip(fra, til, knap) {
 klipEl('klipAfspil').addEventListener('click', () => afspilKlip(afspilPos >= klipLængde() - 0.05 ? 0 : afspilPos, null));
 klipEl('klipAfspilMark').addEventListener('click', () => { if (marker) afspilKlip(marker.a, marker.b); });
 klipEl('klipStop').addEventListener('click', stopAfspilning);
+
+/* ============================================================
+   Klip for Feltoptageren
+   Feltoptageren åbner lydlab.html?fra=feltoptager i et nyt vindue.
+   1. Lydlab siger «lydlab-klar» til Feltoptageren.
+   2. Feltoptageren sender «feltoptager-lyd» med optagelsen (blob)
+      og eventuelle tidligere klip (segs).
+   3. Lydlab sender «lydlab-klippet» med listen over de stykker,
+      der skal med (segs, sekunder i optagelsen), og lukker sig.
+   Feltoptageren klipper og behandler selv lyden. Kun listen sendes
+   tilbage, så det går hurtigt, også med lange optagelser.
+   Navnene på beskederne hænger sammen med feltoptager.html.
+   ============================================================ */
+const fraFelt = new URLSearchParams(location.search).get('fra') === 'feltoptager' && !!window.opener;
+function rensSegs(liste, L) {
+    if (!Array.isArray(liste) || !liste.length || liste.length > 5000) return null;
+    const ud = []; let sidst = 0;
+    for (const s of liste) {
+        if (!Array.isArray(s) || s.length !== 2) return null;
+        const a = Number(s[0]), b = Number(s[1]);
+        if (!isFinite(a) || !isFinite(b) || a < sidst - 1e-6 || b <= a || b > L + 0.01) return null;
+        ud.push([Math.max(0, a), Math.min(L, b)]); sidst = b;
+    }
+    return ud;
+}
+if (fraFelt) {
+    document.body.classList.add('fraFelt');
+    document.getElementById('feltNote').hidden = false;
+    document.getElementById('feltRække').hidden = false;
+    dropzone.classList.add('skjult');
+    sætStatus('Henter optagelsen fra Feltoptageren &hellip;');
+    window.addEventListener('message', async e => {
+        if (e.source !== window.opener || !e.data || e.data.type !== 'feltoptager-lyd') return;
+        const blob = e.data.blob;
+        if (!(blob instanceof Blob)) return;
+        await indlæsFil(new File([blob], 'Optagelse fra Feltoptageren', { type: blob.type }));
+        if (!originalBuffer) return;
+        const tidl = rensSegs(e.data.segs, originalBuffer.duration);
+        if (tidl) { segs = tidl; klipEl('klipStatus').textContent = 'Dine tidligere klip er med. «Start forfra» giver hele optagelsen igen.'; opdaterKlip(); }
+        klipKurve.focus();
+    });
+    window.opener.postMessage({ type: 'lydlab-klar' }, '*');
+    document.getElementById('feltSend').addEventListener('click', () => {
+        if (!segs) return;
+        stopAfspilning();
+        if (!window.opener || window.opener.closed) {
+            klipEl('klipStatus').textContent = 'Feltoptageren er lukket, så klippet kan ikke sendes tilbage.';
+            return;
+        }
+        window.opener.postMessage({ type: 'lydlab-klippet', segs: segs.map(x => x.slice()) }, '*');
+        klipEl('klipStatus').textContent = 'Sendt. Gå tilbage til Feltoptageren, hvis den ikke kommer frem af sig selv.';
+        setTimeout(() => window.close(), 300);
+    });
+}
 
 /* ============================================================
    Mp3-kodning i en baggrundstråd
@@ -16776,7 +16981,7 @@ behandlKnap.addEventListener('click', behandl);
 nyKnap.addEventListener('click', () => {
     stopAfspilning();
     originalBuffer = null; resultatBuffer = null; sidsteKilde = null;
-    segs = null; historie = []; marker = null; toppe = null; redigeretCache = null;
+    segs = null; historie = []; marker = null; toppe = null; redigeretCache = null; vis = null;
     visning.classList.add('skjult');
     dropzone.classList.remove('skjult');
     filInput.value = '';

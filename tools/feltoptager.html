@@ -4,7 +4,9 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#211E19">
-<!-- Feltoptager · version 1 (hed før feltoptager-v1.html) -->
+<!-- Feltoptager · version 2 (hed før feltoptager-v1.html)
+     2: Knappen «Klip i Lydlab» på skærmen «Hør resultatet». Lydlab åbnes i et nyt vindue,
+        og klippet kommer tilbage hertil (se «Klip i Lydlab» i scriptet). -->
 <title>Feltoptager</title>
 <style>
 :root{
@@ -315,8 +317,10 @@ input[type=text]:focus, select:focus{ outline:3px solid var(--rust); outline-off
     <div class="knapraekke">
       <button class="knap primaer" id="lytKnap"><span class="trekant"></span> Afspil</button>
       <button class="knap" id="godkendKnap">Den er god — giv den et navn</button>
+      <button class="knap stille" id="klipKnap">&#9986; Klip i Lydlab</button>
       <button class="knap stille" id="omKnap">Optag forfra</button>
     </div>
+    <p class="status" id="klipStatus" aria-live="polite"></p>
 
     <table class="tal" id="lytTal"></table>
   </section>
@@ -16374,6 +16378,7 @@ async function afslutOptagelse() {
         return;
     }
     råBlob = new Blob(stykkerNu, { type: råType });
+    klipSegs = null;
     behandlOptagelse();
 }
 
@@ -16401,7 +16406,8 @@ async function behandlOptagelse() {
         originalBuffer = await new Promise((res, rej) =>
             ctx.decodeAudioData(bytes, res, e => rej(e || new Error('kunne ikke afkodes'))));
 
-        const kilde = originalBuffer;
+        // Er der klippet i Lydlab, behandles kun de stykker, der skal med.
+        const kilde = klipSegs ? byggKlip(originalBuffer, klipSegs) : originalBuffer;
         const udRate = [32000, 44100, 48000].indexOf(kilde.sampleRate) >= 0 ? kilde.sampleRate : 48000;
 
         st.textContent = 'Måler optagelsen …';
@@ -16529,6 +16535,7 @@ function visLytteskærm() {
         ['Lydstyrke nu', t.efterLufs === null ? '–' : dbTekst(t.efterLufs).replace(' dB', ' LUFS')],
         ['Justeret med', dbTekst(t.forstærkning)]
     ];
+    if (klipSegs) rækker.push(['Klippet væk i Lydlab', tid(originalBuffer.duration - klipSegs.reduce((n, [a, b]) => n + b - a, 0))]);
     if (klippet > 0) rækker.push(['Bemærk', 'Lyden var overstyret undervejs']);
     $('lytTal').innerHTML = rækker.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
 }
@@ -16695,7 +16702,8 @@ $('lytKnap').addEventListener('click', afspilResultat);
 $('omKnap').addEventListener('click', async () => {
     stopAfspilning();
     await lagerRyd();
-    resultatBuffer = null; originalBuffer = null; råBlob = null; stykkerNu = [];
+    resultatBuffer = null; originalBuffer = null; råBlob = null; stykkerNu = []; klipSegs = null;
+    $('klipStatus').textContent = '';
     taeller.textContent = '00:00';
     taellertekst.textContent = 'Klar til optagelse';
     optagStatus.textContent = '';
@@ -16722,6 +16730,81 @@ $('nyOptagelseKnap').addEventListener('click', () => {
 });
 $('titelFelt').addEventListener('keydown', e => { if (e.key === 'Enter') $('stedFelt').focus(); });
 
+/* ============================================================
+   Klip i Lydlab
+   Lydlab (lydlab.html i samme mappe) åbnes i et nyt vindue med
+   ?fra=feltoptager. Lydlab siger «lydlab-klar», vi sender
+   «feltoptager-lyd» med optagelsen og eventuelle tidligere klip,
+   og Lydlab sender «lydlab-klippet» med listen over de stykker,
+   der skal med (sekunder i optagelsen). Så klipper og behandler
+   Feltoptageren selv lyden igen. Navnene hænger sammen med lydlab.html.
+   ============================================================ */
+const KLIP_FADE_MS = 8;            // samme bløde overgang som i Lydlab
+let klipSegs = null, lydlabVindue = null;
+
+function byggKlip(b, liste) {
+    const sr = b.sampleRate;
+    const dele = liste.map(([a, c]) => [Math.round(a * sr), Math.min(b.length, Math.round(c * sr))]).filter(([a, c]) => c > a);
+    const n = dele.reduce((s, [a, c]) => s + (c - a), 0);
+    const ud = hentLydCtx().createBuffer(b.numberOfChannels, Math.max(1, n), sr);
+    const f = Math.round(sr * KLIP_FADE_MS / 1000);
+    for (let ch = 0; ch < b.numberOfChannels; ch++) {
+        const kilde = b.getChannelData(ch), mål = ud.getChannelData(ch);
+        let pos = 0;
+        dele.forEach(([a, c], i) => {
+            mål.set(kilde.subarray(a, c), pos);
+            const l = c - a, ff = Math.min(f, Math.floor(l / 2));
+            for (let j = 0; j < ff; j++) {
+                const v = 0.5 - 0.5 * Math.cos(Math.PI * j / ff);
+                if (i > 0) mål[pos + j] *= v;
+                if (i < dele.length - 1) mål[pos + l - 1 - j] *= v;
+            }
+            pos += l;
+        });
+    }
+    return ud;
+}
+function rensSegs(liste, L) {
+    if (!Array.isArray(liste) || !liste.length || liste.length > 5000) return null;
+    const ud = []; let sidst = 0;
+    for (const s of liste) {
+        if (!Array.isArray(s) || s.length !== 2) return null;
+        const a = Number(s[0]), b = Number(s[1]);
+        if (!isFinite(a) || !isFinite(b) || a < sidst - 1e-6 || b <= a || b > L + 0.01) return null;
+        ud.push([Math.max(0, a), Math.min(L, b)]); sidst = b;
+    }
+    return ud;
+}
+
+$('klipKnap').addEventListener('click', () => {
+    if (!råBlob) return;
+    stopAfspilning();
+    lydlabVindue = window.open('lydlab.html?fra=feltoptager', '_blank');
+    $('klipStatus').className = 'status';
+    $('klipStatus').textContent = lydlabVindue
+        ? 'Lydlab er åbnet i et nyt vindue. Klip dér, og tryk «Send tilbage til Feltoptageren».'
+        : 'Lydlab kunne ikke åbnes. Tillad nye vinduer (pop op) for denne side, og prøv igen.';
+});
+window.addEventListener('message', e => {
+    if (!lydlabVindue || e.source !== lydlabVindue || !e.data) return;
+    if (e.data.type === 'lydlab-klar') {
+        if (råBlob) lydlabVindue.postMessage({ type: 'feltoptager-lyd', blob: råBlob, segs: klipSegs }, '*');
+    } else if (e.data.type === 'lydlab-klippet' && originalBuffer) {
+        const L = originalBuffer.duration;
+        const ny = rensSegs(e.data.segs, L);
+        if (!ny) return;
+        const hele = ny.length === 1 && ny[0][0] < 0.001 && ny[0][1] > L - 0.001;
+        const før = JSON.stringify(klipSegs);
+        klipSegs = hele ? null : ny;
+        lydlabVindue = null;
+        try { window.focus(); } catch (x) {}
+        // Kun hvis klippet er ændret, skal lyden gøres klar igen.
+        if (JSON.stringify(klipSegs) === før) { $('klipStatus').textContent = 'Der blev ikke klippet noget.'; return; }
+        $('klipStatus').textContent = '';
+        behandlOptagelse();
+    }
+});
+
 /* Advarsel hvis man forlader siden midt i det hele */
 window.addEventListener('beforeunload', e => {
     const optagerNu = optager && optager.state !== 'inactive';
@@ -16747,6 +16830,7 @@ window.addEventListener('beforeunload', e => {
         $('genopretBesked').classList.add('skjult');
         råType = info.type || 'audio/webm';
         råBlob = new Blob(stykker, { type: råType });
+        klipSegs = null;
         behandlOptagelse();
     };
     $('genopretNej').onclick = async () => {
