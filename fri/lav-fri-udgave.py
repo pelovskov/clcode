@@ -683,23 +683,32 @@ def lav_emneord():
 KOPIER = ['tools/feltoptager.html', 'tools/lydlab.html', 'tools/lydlab-samling.html', 'tools/fotolab.html', 'tools/skyggeramme.html', 'tools/maa-det-komme-med.html', 'tools/qr-kode.html', 'tools/filnavne-webhotellet.html']
 
 
-# Startpakken til begyndere: kun Album, Enkeltbillede, Før og Nu og Fotolab med startsiden
-# kom-i-gang-album.html (skrevet i hånden), som i zip-filen hedder index.html.
-START_ZIP = 'kom-i-gang-album.zip'
-START_MAPPE = 'kom-i-gang-album'
-START_FILER = [('kom-i-gang-album.html', 'index.html'), ('album-bygger.html', None), ('enkeltbillede-bygger.html', None),
-               ('foer-og-nu-bygger.html', None), ('fotolab.html', None), ('vejledning-album.html', None)]
+# Startpakkerne til begyndere. Hver har sin startside (skrevet i hånden), som i
+# zip-filen hedder index.html, og kun de værktøjer, startsiden linker til.
+STARTPAKKER = [
+    # «Lav dit første album»: Album, Enkeltbillede, Før og Nu og Fotolab
+    ('kom-i-gang-album', [('kom-i-gang-album.html', 'index.html'), ('album-bygger.html', None),
+                          ('enkeltbillede-bygger.html', None), ('foer-og-nu-bygger.html', None),
+                          ('fotolab.html', None), ('vejledning-album.html', None)]),
+    # «Lav dit første talende billede»: Feltoptager, Lydlab og Mediekort.
+    # Feltoptager og Lydlab skal ligge i samme mappe, ellers virker «Klip i Lydlab» ikke.
+    ('kom-i-gang-lyd', [('kom-i-gang-lyd.html', 'index.html'), ('feltoptager.html', None),
+                        ('lydlab.html', None), ('mediekort-bygger.html', None),
+                        ('lydfortaelling-bygger.html', None), ('maa-det-komme-med.html', None),
+                        ('vejledning-mediekort.html', None)]),
+]
 
 
-def lav_startpakke():
-    """Pakker startpakken til «Lav dit første album» i sin egen, lille zip-fil."""
-    with zipfile.ZipFile(UD / START_ZIP, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
-        for navn, nyt in START_FILER:
-            info = zipfile.ZipInfo(f'{START_MAPPE}/{nyt or navn}', date_time=(2026, 1, 1, 0, 0, 0))
+def lav_startpakke(mappe, filer):
+    """Pakker en startpakke i sin egen, lille zip-fil (mappe.zip)."""
+    zipnavn = f'{mappe}.zip'
+    with zipfile.ZipFile(UD / zipnavn, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for navn, nyt in filer:
+            info = zipfile.ZipInfo(f'{mappe}/{nyt or navn}', date_time=(2026, 1, 1, 0, 0, 0))
             info.compress_type = zipfile.ZIP_DEFLATED
             info.external_attr = 0o644 << 16
             z.writestr(info, (UD / navn).read_bytes())
-    print(f'Lavet: fri/{START_ZIP} ({len(START_FILER)} filer, {(UD / START_ZIP).stat().st_size // 1024} KB)')
+    print(f'Lavet: fri/{zipnavn} ({len(filer)} filer, {(UD / zipnavn).stat().st_size // 1024} KB)')
 
 
 ZIP_NAVN = 'lokalhistorier-fri-udgave.zip'
@@ -733,5 +742,6 @@ if __name__ == '__main__':
     for f in KOPIER:
         (UD / Path(f).name).write_bytes((ROD / f).read_bytes())
         print(f'Kopieret: fri/{Path(f).name}')
-    lav_startpakke()
+    for mappe, filer in STARTPAKKER:
+        lav_startpakke(mappe, filer)
     lav_zip()

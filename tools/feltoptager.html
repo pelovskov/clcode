@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#211E19">
-<!-- Feltoptager · version 2 (hed før feltoptager-v1.html)
+<!-- Feltoptager · version 2.1 (hed før feltoptager-v1.html)
+     2.1: Filnavne skrives med ae, oe og aa i stedet for at miste æ, ø og å.
      2: Knappen «Klip i Lydlab» på skærmen «Hør resultatet». Lydlab åbnes i et nyt vindue,
         og klippet kommer tilbage hertil (se «Klip i Lydlab» i scriptet). -->
 <title>Feltoptager</title>
@@ -16076,6 +16077,7 @@ function mbTekst(bytes) {
 }
 function filnavnAf(titel) {
     return (titel || 'lydfortaelling').toLowerCase()
+        .replace(/æ/g, 'ae').replace(/ø/g, 'oe').replace(/å/g, 'aa')   // som repoets andre filnavne
         .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '') || 'lydfortaelling';
 }
