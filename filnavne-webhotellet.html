@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Filnavne til webhotellet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: venlig, rolig og tydelig – til folk der ikke bryder sig om teknik; store bogstaver, få ord.
+   IDEA: "Filnavnet er en nummerplade" – det rettede navn vises som en dansk nummerplade.
+   PICTURE: den gule dropzone og de færdige nummerplader er selve billedet.
+   COLOUR and TYPE: hvid grund, sort skrift, nummerpladens røde kant, gul som erhvervspladen; Barlow (DIN-agtig som pladerne).
+   LAYOUT: én rolig kolonne: værktøj øverst, så Må/Må ikke, hvorfor, tjekliste før upload. */
+:root{color-scheme:light dark;
+ --bg:light-dark(#ffffff,#141518);--ink:light-dark(#16171a,#f0f0ec);--soft:light-dark(#5a5d63,#a9acb2);
+ --line:light-dark(#dcdcd8,#34363b);--panel:light-dark(#f4f4f1,#1d1f23);
+ --red:light-dark(#c8102e,#ff5a6e);--yellow:#ffd21f;--yellowink:#1b1a12;--ok:light-dark(#1f7a3a,#5fd389);--warn:light-dark(#9a5b00,#ffc164)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:900px;margin:0 auto}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
+.band+.band{border-top:1px solid var(--line)}
+h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(34px,6vw,50px)}h2{font-size:clamp(26px,4vw,34px)}
+p{margin:0 0 1em;max-width:62ch}.lead{font-size:20px;color:var(--soft)}
+code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
+.drop{display:grid;place-items:center;text-align:center;gap:6px;min-height:200px;padding:28px 18px;border-radius:16px;
+ background:var(--yellow);color:var(--yellowink);border:3px dashed #1b1a1255;cursor:pointer;transition:transform .15s}
+.drop strong{font:700 clamp(24px,4vw,32px)/1.1 "Barlow Semi Condensed",sans-serif}
+.drop.over{transform:scale(1.015);border-style:solid;border-color:var(--yellowink)}
+.drop:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.or{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.or input{flex:1 1 260px;font:inherit;font-size:18px;padding:12px 14px;min-height:52px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+button{font:600 17px Barlow,sans-serif;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button.ghost{background:transparent;color:var(--ink)}
+.small{font-size:15px;color:var(--soft)}
+.keep{margin:18px 0 0;padding:12px 16px;border-left:4px solid var(--red);background:var(--panel);border-radius:0 10px 10px 0;font-size:16px}
+#results{display:grid;gap:18px;margin-top:22px}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--panel)}
+.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.orig{color:var(--soft);font-size:16px;overflow-wrap:anywhere}
+.tag{font-weight:600;font-size:15px;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.t-ok{background:#1f7a3a;color:#fff}.t-fix{background:var(--yellow);color:var(--yellowink)}.t-stop{background:var(--red);color:#fff}
+.plate{display:flex;align-items:stretch;margin:14px 0 10px;background:#fff;border:4px solid #c8102e;border-radius:10px;box-shadow:0 2px 0 #0002,0 8px 18px -10px #0006;overflow:hidden}
+.plate .dk{flex:none;width:38px;background:#1d3f99;color:#fff;font:700 14px "Barlow Semi Condensed",sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+.plate input{flex:1;border:0;background:transparent;color:#111;font:700 clamp(19px,3.4vw,28px)/1 "Barlow Semi Condensed",sans-serif;padding:14px 12px;letter-spacing:.02em;width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.live{font-size:16px;font-weight:600}.live.ok{color:var(--ok)}.live.bad{color:var(--red)}
+ul.notes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:16px}
+ul.notes li{padding-left:28px;position:relative}
+ul.notes li::before{position:absolute;left:0;top:0;font-weight:700}
+li.fix::before{content:"✎";color:var(--soft)}li.warn::before{content:"!";color:var(--warn);left:6px}li.stop::before{content:"✕";color:var(--red)}li.info::before{content:"i";color:var(--soft);left:7px;font-style:italic}
+details{margin-top:12px;font-size:16px}summary{cursor:pointer;font-weight:600;min-height:32px}
+pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:12px;font-size:14px;white-space:pre-wrap}
+.ex{font-size:14px;color:var(--soft);margin:0 0 8px}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+.col{border-radius:14px;padding:18px 20px;border:2px solid}
+.col.yes{border-color:var(--ok)}.col.no{border-color:var(--red)}
+.col h3{font:700 24px "Barlow Semi Condensed",sans-serif;margin:0 0 10px}
+.col.yes h3{color:var(--ok)}.col.no h3{color:var(--red)}
+.col ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
+.pairs{display:grid;gap:10px;margin-top:20px}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:12px;align-items:center;font-size:16px}
+.pair .b{color:var(--red);text-decoration:line-through;text-decoration-thickness:1px;overflow-wrap:anywhere}
+.pair .g{color:var(--ok);font-weight:600;overflow-wrap:anywhere}
+.why{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.why b{display:block;font-size:19px;margin-bottom:4px}.why p{font-size:16px;margin:0}
+.check label{display:flex;gap:14px;align-items:flex-start;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.check input{width:26px;height:26px;flex:none;margin-top:2px;accent-color:#1f7a3a}
+#ready{margin-top:16px;font-weight:600;font-size:19px}
+footer{font-size:14px;color:var(--soft)}
+@media(max-width:700px){.two,.why{grid-template-columns:minmax(0,1fr)}.pair{grid-template-columns:minmax(0,1fr)}.pair .arr{display:none}}
+@media(prefers-reduced-motion:reduce){.drop{transition:none}}
+</style>
+</head>
+<body>
+
+<section class="band"><div class="wrap">
+  <h1>Hvad skal filen hedde?</h1>
+  <p class="lead">Slip en fil i det gule felt. Så får du et filnavn, der må komme på webhotellet.</p>
+
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Vælg eller slip filer her">
+    <strong>Slip filen her</strong>
+    <span>eller klik for at vælge – gerne flere ad gangen</span>
+    <span class="small" style="color:#1b1a12aa">Filen bliver på din egen computer. Intet sendes nogen steder hen.</span>
+  </div>
+  <input type="file" id="pick" multiple hidden>
+
+  <div class="or">
+    <input id="typed" type="text" placeholder="… eller skriv et filnavn her, fx Billede fra Østergade.JPG" aria-label="Skriv et filnavn">
+    <button id="go">Ret navnet</button>
+  </div>
+
+  <p class="keep"><b>Retter du en fil, der allerede ligger på webhotellet?</b> Så skal den beholde præcis det gamle navn – ellers går links og besøgstal i stykker.</p>
+
+  <div id="results" aria-live="polite"></div>
+  <p class="small" style="margin-top:14px">Siden omdøber ikke selve filen. Kopiér det nye navn og omdøb filen på din computer. Du kan rette i nummerpladen, før du kopierer.</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Det må du – og det må du ikke</h2>
+  <div class="two">
+    <div class="col yes"><h3>Det må du</h3><ul>
+      <li>Små bogstaver <code>a–z</code> og tal <code>0–9</code></li>
+      <li>Bindestreg <code>-</code> mellem ordene</li>
+      <li>Ét punktum – lige før filtypen: <code>.jpg</code></li>
+      <li>Dato først: <code>1968-05-14</code> eller bare <code>1968</code></li>
+      <li>Skrive <code>ae</code>, <code>oe</code>, <code>aa</code> for æ, ø, å</li>
+      <li>Holde det kort: 3–5 ord</li>
+    </ul></div>
+    <div class="col no"><h3>Det må du ikke</h3><ul>
+      <li>Store bogstaver</li>
+      <li>Æ, ø og å</li>
+      <li>Mellemrum og understregning <code>_</code></li>
+      <li>Parenteser, komma, <code>!</code> <code>?</code> <code>&amp;</code> <code>/</code></li>
+      <li>Flere punktummer, fx <code>14.05.1968</code></li>
+      <li>Skrive hele historien i navnet</li>
+    </ul></div>
+  </div>
+  <div class="pairs" id="pairs"></div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Hvorfor så strenge regler?</h2>
+  <div class="why">
+    <div><b>Ét stort bogstav = død side</b><p>Webserveren ser <code>Kort.html</code> og <code>kort.html</code> som to forskellige filer. Et link til den ene finder ikke den anden.</p></div>
+    <div><b>Mellemrum knækker links</b><p>Et mellemrum bliver til <code>%20</code> i webadressen, og æ, ø, å bliver til kryptiske koder. Det går tit galt.</p></div>
+    <div><b>Navnet er en nummerplade</b><p>Navnet skal bare finde filen og sortere den rigtigt. Historien – hvem, hvor, hvornår – skrives i følgesedlen.</p></div>
+  </div>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Før du lægger en fil op</h2>
+  <p>Alle fem skal kunne krydses af. Er svaret nej til ét af dem, rettes filen først.</p>
+  <div class="check" id="check">
+    <label><input type="checkbox"> Navnet har kun <code>a–z</code>, <code>0–9</code> og <code>-</code></label>
+    <label><input type="checkbox"> Der er præcis ét punktum i navnet</label>
+    <label><input type="checkbox"> Filtypen kan vises i en browser: .html .jpg .webp .png .svg .mp3 .pdf</label>
+    <label><input type="checkbox"> Filen er gjort lille: billeder under 300–500 KB, PDF under 2–5 MB, singlefile-HTML under 3–5 MB</label>
+    <label><input type="checkbox"> Erstatter den en fil på webhotellet? Så har den nøjagtig samme navn som før</label>
+  </div>
+  <p id="ready" class="small">&nbsp;</p>
+</div></section>
+
+<section class="band"><div class="wrap">
+  <h2>Har du taget billederne selv?</h2>
+  <p>Så skal du <b>ikke</b> rette noget. Lad billedernes navne være, som de er – også <code>IMG_1234.heic</code>. Læg billederne fra én tur i én mappe, og skriv en liste med filnavn og din tekst. Omdøbningen klares senere, når materialet gøres klar til arkiv og web.</p>
+  <footer>Bygget på kravspecifikationen „Filer til webhotel, systemer og deling“ med Bilag 1 og 2.</footer>
+</div></section>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const WEB=['html','jpg','webp','png','svg','mp3','pdf'];
+const RAW=['heic','heif','tif','tiff','bmp','psd','cr2','cr3','nef','arw','dng','raw','orf','rw2'];
+const WORK=['docx','doc','xlsx','xls','pptx','ppt','zip','odt','ods','odp','pages','key','numbers','rar','7z'];
+const FILL=new Set(['kopi','copy','udkast','endelig','endeligt','final','nyeste','nr','billede','foto','fra','og','i','ved','over','af','paa','til','med','den','det','en','et','de']);
+const LEGAL=/^[a-z0-9]+(-[a-z0-9]+)*\.[a-z0-9]+$/;
+const kb=b=>b<1048576?Math.round(b/1024)+' KB':(b/1048576).toFixed(1).replace('.',',')+' MB';
+const pad=n=>String(n).padStart(2,'0');
+
+function fix(orig){
+  const notes=[];let stop=false;
+  let name=orig.trim().split(/[\\/]/).pop();
+  let base=name,ext='';
+  const i=name.lastIndexOf('.');
+  if(i>0&&/^[A-Za-z0-9]{1,5}$/.test(name.slice(i+1))){base=name.slice(0,i);ext=name.slice(i+1)}
+  else notes.push(['warn','Navnet mangler en filtype, fx .jpg eller .html']);
+  let e=ext.toLowerCase();
+  if(e!==ext)notes.push(['fix','Filtypen skrevet med små bogstaver']);
+  if(e==='jpeg'){e='jpg';notes.push(['fix','.jpeg er rettet til .jpg'])}
+  if(e==='htm'){e='html';notes.push(['fix','.htm er rettet til .html'])}
+  if(RAW.includes(e)){stop=true;notes.push(['stop','.'+e+' kan ikke vises på webben. Gem billedet som .jpg (eller .webp) først.'])}
+  else if(WORK.includes(e)){stop=true;notes.push(['stop','.'+e+' er en arbejdsfil. Den hører til på din computer eller fildeling – ikke på webhotellet. Navnet her er til arkivet.'])}
+  else if(e==='txt')notes.push(['info','En .txt-følgeseddel hører til i arkivmappen ved siden af sin fil – ikke på webhotellet.'])
+  else if(e&&!WEB.includes(e)){stop=true;notes.push(['stop','.'+e+' er ikke på listen over webfiler (.html .jpg .webp .png .svg .mp3 .pdf).'])}
+
+  if(/^(img|dsc|dscn|pxl|mvimg|gopr|dji)[_-]?\d+/i.test(base)||/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(base))
+    notes.push(['info','Det ligner et navn fra telefon eller kamera. Er det råmateriale til arkivet? Så lad navnet være (se nederst).']);
+
+  let b=base;
+  const par=b.match(/\([^)]*\)|\[[^\]]*\]/g);
+  if(par){b=b.replace(/\([^)]*\)|\[[^\]]*\]/g,' ');notes.push(['fix','Tekst i parentes fjernet: '+par.join(' ')+' – skriv det i følgesedlen, hvis det er vigtigt'])}
+  let date='',m;
+  if((m=b.match(/(?<!\d)(\d{1,2})[.\-\/_ ](\d{1,2})[.\-\/_ ](\d{4})(?!\d)/))&&+m[2]>=1&&+m[2]<=12&&+m[1]>=1&&+m[1]<=31){date=m[3]+'-'+pad(m[2])+'-'+pad(m[1]);b=b.replace(m[0],' ')}
+  else if((m=b.match(/(?<!\d)(\d{4})[.\-\/_](\d{1,2})[.\-\/_](\d{1,2})(?!\d)/))&&+m[2]>=1&&+m[2]<=12){date=m[1]+'-'+pad(m[2])+'-'+pad(m[3]);b=b.replace(m[0],' ')}
+  else if((m=b.match(/(?<!\d)(1[89]\d\d|20\d\d)(?!\d)/))){date=m[1];b=b.replace(m[0],' ')}
+  if(date&&m[0]!==date||date&&base.trim().indexOf(m[0])>0)notes.push(['fix','Dato skrevet som '+date+' og flyttet forrest']);
+
+  const t0=b;
+  b=b.replace(/Æ/g,'Ae').replace(/æ/g,'ae').replace(/Ø/g,'Oe').replace(/ø/g,'oe').replace(/Å/g,'Aa').replace(/å/g,'aa')
+     .replace(/[Ää]/g,'ae').replace(/[Öö]/g,'oe').replace(/[Üü]/g,'ue').replace(/ß/g,'ss').normalize('NFD').replace(/[̀-ͯ]/g,'');
+  if(b!==t0)notes.push(['fix','æ, ø, å (og andre accenter) skrevet som ae, oe, aa']);
+  if(/[A-Z]/.test(b)||/[A-Z]/.test(base))notes.push(['fix','Store bogstaver gjort små']);
+  b=b.toLowerCase().replace(/&/g,' og ');
+  if(/ /.test(base))notes.push(['fix','Mellemrum erstattet af bindestreg']);
+  if(/_/.test(base))notes.push(['fix','Understregning _ erstattet af bindestreg']);
+  if(/\./.test(base))notes.push(['fix','Ekstra punktummer fjernet']);
+  if(/[^A-Za-z0-9ÆØÅæøåÄÖÜäöüß \-_.()\[\]]/.test(base))notes.push(['fix','Tegn som , ! ? & / fjernet']);
+
+  let toks=b.split(/[^a-z0-9]+/).filter(Boolean);
+  const kept=toks.filter(t=>!FILL.has(t)),gone=toks.filter(t=>FILL.has(t));
+  if(kept.length&&gone.length){toks=kept;notes.push(['fix','Fyldord fjernet: '+[...new Set(gone)].join(', ')])}
+  if(toks.some(t=>/^\d$/.test(t))){toks=toks.map(t=>/^\d$/.test(t)?'0'+t:t);notes.push(['fix','Nul sat foran enkelte tal (3 → 03), så de sorterer rigtigt'])}
+  if(toks.length>5)notes.push(['warn',toks.length+' ord er langt. Prøv at nøjes med 3–5 – navne på personer hører til i følgesedlen.']);
+  if(!date&&['jpg','webp','png','pdf','mp3'].includes(e))notes.push(['info','Kender du datoen eller årstallet? Sæt det forrest, fx 1968-05-14-…']);
+  let nb=[date,...toks].filter(Boolean).join('-')||'fil';
+  const out=nb+(e?'.'+e:'');
+  const same=out===name&&!!e;
+  return{orig:name,out,notes:same?notes.filter(n=>n[0]!=='fix'):notes,stop,same};
+}
+
+function sizeNotes(file,r){
+  const e=r.out.split('.').pop(),s=file.size,n=[];
+  const lim={pdf:[2,5],html:[3,5],jpg:[.3,.5],webp:[.3,.5],png:[.3,.5]}[e];
+  if(lim){const mb=s/1048576;
+    if(mb>lim[1]*(['jpg','webp','png'].includes(e)?4:1)){n.push(['stop','Filen fylder '+kb(s)+' – alt for meget. '+(e==='pdf'?'Tunge PDF\'er deles via et link til fildeling.':'Gør den mindre før upload.')]);r.stop=true}
+    else if(mb>lim[1])n.push(['warn','Filen fylder '+kb(s)+'. Grænsen er ca. '+(lim[1]<1?lim[1]*1000+' KB':lim[1]+' MB')+' – gør den mindre før upload.']);
+    else n.push(['info','Størrelse: '+kb(s)+' – fint.']);
+  }else n.push(['info','Størrelse: '+kb(s)]);
+  return n;
+}
+
+let count=0;
+function card(r,extra){
+  const id='c'+(++count);
+  const st=r.stop?['t-stop','Stop – ikke på webhotellet']:r.same?['t-ok','Godkendt']:['t-fix','Rettet'];
+  const notes=[...r.notes,...(extra||[])];
+  const el=document.createElement('div');el.className='card';el.id=id;
+  el.innerHTML=`${r.example?'<p class="ex">Eksempel – slip din egen fil ovenfor</p>':''}
+   <div class="top"><span class="orig">Før: <span class="mono">${esc(r.orig)}</span></span><span class="tag ${st[0]}">${st[1]}</span></div>
+   <div class="plate"><span class="dk">DK</span><input value="${esc(r.out)}" aria-label="Nyt filnavn" spellcheck="false"></div>
+   <div class="row"><button class="cp">Kopiér navnet</button><span class="live"></span></div>
+   <ul class="notes">${notes.map(n=>`<li class="${n[0]}">${esc(n[1])}</li>`).join('')}</ul>
+   <details><summary>Lav en følgeseddel (.txt) til filen</summary>
+    <p class="small">Gem teksten i Notesblok/TextEdit med samme navn, bare med .txt til sidst.</p>
+    <pre></pre><button class="ghost cps">Kopiér følgesedlen</button></details>`;
+  const inp=el.querySelector('input'),live=el.querySelector('.live'),pre=el.querySelector('pre');
+  const upd=()=>{const v=inp.value.trim(),ok=LEGAL.test(v);
+    live.textContent=ok?'✓ Lovligt navn':'✕ Ikke lovligt endnu';live.className='live '+(ok?'ok':'bad');
+    const stem=v.replace(/\.[^.]*$/,'');
+    pre.textContent=`Filnavn: ${stem}.txt\n\nFIL: ${v}\nTITEL: \nHVEM: \nHVOR: \nHVORNÅR: \nOPHAV: \nEMNEORD: \nBESKRIVELSE: \nRETTIGHEDER: `;};
+  inp.addEventListener('input',upd);upd();
+  const copy=(txt,btn,lab)=>{const done=()=>{btn.textContent='Kopieret ✓';setTimeout(()=>btn.textContent=lab,1800)};
+    try{navigator.clipboard.writeText(txt).then(done,()=>{inp.select();btn.textContent='Tryk ⌘C / Ctrl+C'})}catch(e){inp.select();btn.textContent='Tryk ⌘C / Ctrl+C'}};
+  el.querySelector('.cp').addEventListener('click',e=>copy(inp.value.trim(),e.target,'Kopiér navnet'));
+  el.querySelector('.cps').addEventListener('click',e=>copy(pre.textContent.split('\n').slice(2).join('\n'),e.target,'Kopiér følgesedlen'));
+  return el;
+}
+
+const res=$('#results');
+let hasExample=true;
+function clearExample(){if(hasExample){res.innerHTML='';hasExample=false}}
+function addFiles(files){
+  clearExample();
+  for(const f of files){
+    const r=fix(f.name),extra=sizeNotes(f,r);const el=card(r,extra);res.prepend(el);
+    if(/^image\/(jpeg|png|webp)$/.test(f.type)&&window.createImageBitmap){
+      createImageBitmap(f).then(bm=>{const L=Math.max(bm.width,bm.height);
+        const li=document.createElement('li');
+        if(L>2000){li.className='warn';li.textContent=`Billedet er ${bm.width} × ${bm.height} px. Skalér det ned til højst 1600–2000 px på den længste led.`}
+        else{li.className='info';li.textContent=`Billedet er ${bm.width} × ${bm.height} px – fint.`}
+        el.querySelector('.notes').appendChild(li);bm.close&&bm.close()}).catch(()=>{});
+    }
+  }
+}
+function addTyped(){const v=$('#typed').value.trim();if(!v)return;clearExample();res.prepend(card(fix(v)));$('#typed').value=''}
+
+const drop=$('#drop'),pick=$('#pick');
+drop.addEventListener('click',()=>pick.click());
+drop.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();pick.click()}});
+pick.addEventListener('change',()=>{addFiles(pick.files);pick.value=''});
+['dragenter','dragover'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(t=>drop.addEventListener(t,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length)addFiles(e.dataTransfer.files)});
+window.addEventListener('dragover',e=>e.preventDefault());window.addEventListener('drop',e=>e.preventDefault());
+$('#go').addEventListener('click',addTyped);
+$('#typed').addEventListener('keydown',e=>{if(e.key==='Enter')addTyped()});
+
+const ex=fix('Kort over Østergade 14.05.1968 (endelig).HTML');ex.example=true;res.appendChild(card(ex));
+
+const pairs=['Billede fra Østergade 14.05.1968 (kopi).JPG','Referat.møde.nr.3..pdf','Søs og Frede i sommerhuset ved Roskilde Fjord 1961.jpg','Jernbanen i Roskilde (Niels Jørgens bedste).html'];
+$('#pairs').innerHTML=pairs.map(p=>`<div class="pair"><span class="b mono">${esc(p)}</span><span class="arr">→</span><span class="g mono">${esc(fix(p).out)}</span></div>`).join('');
+
+const boxes=[...document.querySelectorAll('#check input')];
+const chk=()=>{const n=boxes.filter(b=>b.checked).length;const r=$('#ready');
+  r.textContent=n===5?'✓ Alle fem er i orden – filen må lægges op.':n?`${n} af 5 er krydset af.`:' ';r.style.color=n===5?'var(--ok)':''};
+boxes.forEach(b=>b.addEventListener('change',chk));
+}
+</script>
+</body>
+</html>
