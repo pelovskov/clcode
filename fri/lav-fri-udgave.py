@@ -683,6 +683,25 @@ def lav_emneord():
 KOPIER = ['tools/feltoptager.html', 'tools/lydlab.html', 'tools/lydlab-samling.html', 'tools/fotolab.html', 'tools/skyggeramme.html', 'tools/maa-det-komme-med.html', 'tools/qr-kode.html', 'tools/filnavne-webhotellet.html']
 
 
+# Startpakken til begyndere: kun Album, Enkeltbillede, Før og Nu og Fotolab med startsiden
+# kom-i-gang-album.html (skrevet i hånden), som i zip-filen hedder index.html.
+START_ZIP = 'kom-i-gang-album.zip'
+START_MAPPE = 'kom-i-gang-album'
+START_FILER = [('kom-i-gang-album.html', 'index.html'), ('album-bygger.html', None), ('enkeltbillede-bygger.html', None),
+               ('foer-og-nu-bygger.html', None), ('fotolab.html', None), ('vejledning-album.html', None)]
+
+
+def lav_startpakke():
+    """Pakker startpakken til «Lav dit første album» i sin egen, lille zip-fil."""
+    with zipfile.ZipFile(UD / START_ZIP, 'w', zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+        for navn, nyt in START_FILER:
+            info = zipfile.ZipInfo(f'{START_MAPPE}/{nyt or navn}', date_time=(2026, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            z.writestr(info, (UD / navn).read_bytes())
+    print(f'Lavet: fri/{START_ZIP} ({len(START_FILER)} filer, {(UD / START_ZIP).stat().st_size // 1024} KB)')
+
+
 ZIP_NAVN = 'lokalhistorier-fri-udgave.zip'
 ZIP_MAPPE = 'lokalhistorier-fri-udgave'
 
@@ -711,4 +730,5 @@ if __name__ == '__main__':
     for f in KOPIER:
         (UD / Path(f).name).write_bytes((ROD / f).read_bytes())
         print(f'Kopieret: fri/{Path(f).name}')
+    lav_startpakke()
     lav_zip()
