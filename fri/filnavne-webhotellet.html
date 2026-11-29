@@ -4,36 +4,36 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Filnavne til webhotellet</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<!-- Filnavne til webhotellet · version 1.0 · ligger i tools/ og bruger ingen filer udefra -->
 <style>
 /* VOICE: venlig, rolig og tydelig – til folk der ikke bryder sig om teknik; store bogstaver, få ord.
    IDEA: "Filnavnet er en nummerplade" – det rettede navn vises som en dansk nummerplade.
    PICTURE: den gule dropzone og de færdige nummerplader er selve billedet.
-   COLOUR and TYPE: hvid grund, sort skrift, nummerpladens røde kant, gul som erhvervspladen; Barlow (DIN-agtig som pladerne).
+   COLOUR and TYPE: hvid grund, sort skrift, nummerpladens røde kant, gul som erhvervspladen; computerens egen skrift, så intet hentes udefra.
    LAYOUT: én rolig kolonne: værktøj øverst, så Må/Må ikke, hvorfor, tjekliste før upload. */
 :root{color-scheme:light dark;
- --bg:light-dark(#ffffff,#141518);--ink:light-dark(#16171a,#f0f0ec);--soft:light-dark(#5a5d63,#a9acb2);
- --line:light-dark(#dcdcd8,#34363b);--panel:light-dark(#f4f4f1,#1d1f23);
- --red:light-dark(#c8102e,#ff5a6e);--yellow:#ffd21f;--yellowink:#1b1a12;--ok:light-dark(#1f7a3a,#5fd389);--warn:light-dark(#9a5b00,#ffc164)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+ --bg:#ffffff;--ink:#16171a;--soft:#5a5d63;--line:#dcdcd8;--panel:#f4f4f1;
+ --red:#c8102e;--yellow:#ffd21f;--yellowink:#1b1a12;--ok:#1f7a3a;--warn:#9a5b00}
+@media(prefers-color-scheme:dark){:root{
+ --bg:#141518;--ink:#f0f0ec;--soft:#a9acb2;--line:#34363b;--panel:#1d1f23;
+ --red:#ff5a6e;--ok:#5fd389;--warn:#ffc164}}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:18px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;overflow-x:clip}
 .wrap{max-width:900px;margin:0 auto}
 .band{padding:clamp(28px,4vw,56px) max(5vw,16px)}
 .band+.band{border-top:1px solid var(--line)}
-h1,h2{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1,h2{font-family:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;font-weight:700;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(34px,6vw,50px)}h2{font-size:clamp(26px,4vw,34px)}
 p{margin:0 0 1em;max-width:62ch}.lead{font-size:20px;color:var(--soft)}
 code,.mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.9em;overflow-wrap:anywhere}
 .drop{display:grid;place-items:center;text-align:center;gap:6px;min-height:200px;padding:28px 18px;border-radius:16px;
  background:var(--yellow);color:var(--yellowink);border:3px dashed #1b1a1255;cursor:pointer;transition:transform .15s}
-.drop strong{font:700 clamp(24px,4vw,32px)/1.1 "Barlow Semi Condensed",sans-serif}
+.drop strong{font:700 clamp(24px,4vw,32px)/1.1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .drop.over{transform:scale(1.015);border-style:solid;border-color:var(--yellowink)}
 .drop:focus-visible,button:focus-visible,input:focus-visible{outline:3px solid var(--red);outline-offset:3px}
 .or{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
 .or input{flex:1 1 260px;font:inherit;font-size:18px;padding:12px 14px;min-height:52px;border:2px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-button{font:600 17px Barlow,sans-serif;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
+button{font:600 17px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;min-height:48px;padding:10px 18px;border-radius:10px;border:2px solid var(--ink);background:var(--ink);color:var(--bg);cursor:pointer}
 button.ghost{background:transparent;color:var(--ink)}
 .small{font-size:15px;color:var(--soft)}
 .keep{margin:18px 0 0;padding:12px 16px;border-left:4px solid var(--red);background:var(--panel);border-radius:0 10px 10px 0;font-size:16px}
@@ -44,8 +44,8 @@ button.ghost{background:transparent;color:var(--ink)}
 .tag{font-weight:600;font-size:15px;padding:3px 10px;border-radius:99px;white-space:nowrap}
 .t-ok{background:#1f7a3a;color:#fff}.t-fix{background:var(--yellow);color:var(--yellowink)}.t-stop{background:var(--red);color:#fff}
 .plate{display:flex;align-items:stretch;margin:14px 0 10px;background:#fff;border:4px solid #c8102e;border-radius:10px;box-shadow:0 2px 0 #0002,0 8px 18px -10px #0006;overflow:hidden}
-.plate .dk{flex:none;width:38px;background:#1d3f99;color:#fff;font:700 14px "Barlow Semi Condensed",sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
-.plate input{flex:1;border:0;background:transparent;color:#111;font:700 clamp(19px,3.4vw,28px)/1 "Barlow Semi Condensed",sans-serif;padding:14px 12px;letter-spacing:.02em;width:100%}
+.plate .dk{flex:none;width:38px;background:#1d3f99;color:#fff;font:700 14px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px}
+.plate input{flex:1;border:0;background:transparent;color:#111;font:700 clamp(19px,3.4vw,28px)/1 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;padding:14px 12px;letter-spacing:.02em;width:100%}
 .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
 .live{font-size:16px;font-weight:600}.live.ok{color:var(--ok)}.live.bad{color:var(--red)}
 ul.notes{margin:12px 0 0;padding:0;list-style:none;display:grid;gap:6px;font-size:16px}
@@ -58,7 +58,7 @@ pre{overflow-x:auto;background:var(--bg);border:1px solid var(--line);border-rad
 .two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .col{border-radius:14px;padding:18px 20px;border:2px solid}
 .col.yes{border-color:var(--ok)}.col.no{border-color:var(--red)}
-.col h3{font:700 24px "Barlow Semi Condensed",sans-serif;margin:0 0 10px}
+.col h3{font:700 24px system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;margin:0 0 10px}
 .col.yes h3{color:var(--ok)}.col.no h3{color:var(--red)}
 .col ul{margin:0;padding-left:1.1em;display:grid;gap:8px}
 .pairs{display:grid;gap:10px;margin-top:20px}
@@ -93,7 +93,7 @@ footer{font-size:14px;color:var(--soft)}
     <button id="go">Ret navnet</button>
   </div>
 
-  <p class="keep"><b>Retter du en fil, der allerede ligger på webhotellet?</b> Så skal den beholde præcis det gamle navn – ellers går links og besøgstal i stykker.</p>
+  <p class="keep"><b>Retter du en fil, der allerede ligger på webhotellet?</b> Så skal den beholde præcis det gamle navn – ellers går links og besøgstal i stykker. Det samme gælder filer, som byggerne har lavet: De har allerede et lovligt navn, som passer med oplysningerne inde i filen.</p>
 
   <div id="results" aria-live="polite"></div>
   <p class="small" style="margin-top:14px">Siden omdøber ikke selve filen. Kopiér det nye navn og omdøb filen på din computer. Du kan rette i nummerpladen, før du kopierer.</p>
@@ -106,7 +106,7 @@ footer{font-size:14px;color:var(--soft)}
       <li>Små bogstaver <code>a–z</code> og tal <code>0–9</code></li>
       <li>Bindestreg <code>-</code> mellem ordene</li>
       <li>Ét punktum – lige før filtypen: <code>.jpg</code></li>
-      <li>Dato først: <code>1968-05-14</code> eller bare <code>1968</code></li>
+      <li>Gerne dato først, når du selv finder på navnet: <code>1968-05-14</code> eller bare <code>1968</code></li>
       <li>Skrive <code>ae</code>, <code>oe</code>, <code>aa</code> for æ, ø, å</li>
       <li>Holde det kort: 3–5 ord</li>
     </ul></div>
@@ -137,7 +137,7 @@ footer{font-size:14px;color:var(--soft)}
   <div class="check" id="check">
     <label><input type="checkbox"> Navnet har kun <code>a–z</code>, <code>0–9</code> og <code>-</code></label>
     <label><input type="checkbox"> Der er præcis ét punktum i navnet</label>
-    <label><input type="checkbox"> Filtypen kan vises i en browser: .html .jpg .webp .png .svg .mp3 .pdf</label>
+    <label><input type="checkbox"> Filtypen kan vises i en browser: .html .jpg .webp .png .svg .mp3 .mp4 .pdf .json</label>
     <label><input type="checkbox"> Filen er gjort lille: billeder under 300–500 KB, PDF under 2–5 MB, singlefile-HTML under 3–5 MB</label>
     <label><input type="checkbox"> Erstatter den en fil på webhotellet? Så har den nøjagtig samme navn som før</label>
   </div>
@@ -147,14 +147,16 @@ footer{font-size:14px;color:var(--soft)}
 <section class="band"><div class="wrap">
   <h2>Har du taget billederne selv?</h2>
   <p>Så skal du <b>ikke</b> rette noget. Lad billedernes navne være, som de er – også <code>IMG_1234.heic</code>. Læg billederne fra én tur i én mappe, og skriv en liste med filnavn og din tekst. Omdøbningen klares senere, når materialet gøres klar til arkiv og web.</p>
-  <footer>Bygget på kravspecifikationen „Filer til webhotel, systemer og deling“ med Bilag 1 og 2.</footer>
+  <footer>Filnavne til webhotellet · version 1.0 · Siden virker uden internet, og intet sendes nogen steder hen.</footer>
 </div></section>
 
 <script>
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const WEB=['html','jpg','webp','png','svg','mp3','pdf'];
+const WEB=['html','jpg','webp','png','svg','mp3','mp4','pdf','json'];
+// Faste navne, som vores værktøjer selv laver (Galleriarkiv, standardens 5.8). De skal blive, som de er.
+const KEEP=['LAES-MIG.txt'];
 const RAW=['heic','heif','tif','tiff','bmp','psd','cr2','cr3','nef','arw','dng','raw','orf','rw2'];
 const WORK=['docx','doc','xlsx','xls','pptx','ppt','zip','odt','ods','odp','pages','key','numbers','rar','7z'];
 const FILL=new Set(['kopi','copy','udkast','endelig','endeligt','final','nyeste','nr','billede','foto','fra','og','i','ved','over','af','paa','til','med','den','det','en','et','de']);
@@ -165,6 +167,11 @@ const pad=n=>String(n).padStart(2,'0');
 function fix(orig){
   const notes=[];let stop=false;
   let name=orig.trim().split(/[\\/]/).pop();
+  if(KEEP.includes(name))return{orig:name,out:name,notes:[['info','Et fast navn fra Galleriarkiv. Lad det være, som det er.']],stop:false,same:true};
+  // Er navnet allerede lovligt, rettes det ikke. Filer fra byggerne har lovlige navne (standardens 5.6),
+  // og et nyt navn ville ikke længere passe med oplysningerne og links inde i filen.
+  if(LEGAL.test(name)&&WEB.includes(name.split('.').pop()))
+    return{orig:name,out:name,notes:[['info','Navnet er allerede lovligt. Lad det være, også selvom datoen ikke står forrest.']],stop:false,same:true};
   let base=name,ext='';
   const i=name.lastIndexOf('.');
   if(i>0&&/^[A-Za-z0-9]{1,5}$/.test(name.slice(i+1))){base=name.slice(0,i);ext=name.slice(i+1)}
@@ -176,7 +183,7 @@ function fix(orig){
   if(RAW.includes(e)){stop=true;notes.push(['stop','.'+e+' kan ikke vises på webben. Gem billedet som .jpg (eller .webp) først.'])}
   else if(WORK.includes(e)){stop=true;notes.push(['stop','.'+e+' er en arbejdsfil. Den hører til på din computer eller fildeling – ikke på webhotellet. Navnet her er til arkivet.'])}
   else if(e==='txt')notes.push(['info','En .txt-følgeseddel hører til i arkivmappen ved siden af sin fil – ikke på webhotellet.'])
-  else if(e&&!WEB.includes(e)){stop=true;notes.push(['stop','.'+e+' er ikke på listen over webfiler (.html .jpg .webp .png .svg .mp3 .pdf).'])}
+  else if(e&&!WEB.includes(e)){stop=true;notes.push(['stop','.'+e+' er ikke på listen over webfiler (.html .jpg .webp .png .svg .mp3 .mp4 .pdf .json).'])}
 
   if(/^(img|dsc|dscn|pxl|mvimg|gopr|dji)[_-]?\d+/i.test(base)||/^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(base))
     notes.push(['info','Det ligner et navn fra telefon eller kamera. Er det råmateriale til arkivet? Så lad navnet være (se nederst).']);
@@ -239,7 +246,7 @@ function card(r,extra){
     <p class="small">Gem teksten i Notesblok/TextEdit med samme navn, bare med .txt til sidst.</p>
     <pre></pre><button class="ghost cps">Kopiér følgesedlen</button></details>`;
   const inp=el.querySelector('input'),live=el.querySelector('.live'),pre=el.querySelector('pre');
-  const upd=()=>{const v=inp.value.trim(),ok=LEGAL.test(v);
+  const upd=()=>{const v=inp.value.trim(),ok=LEGAL.test(v)||KEEP.includes(v);
     live.textContent=ok?'✓ Lovligt navn':'✕ Ikke lovligt endnu';live.className='live '+(ok?'ok':'bad');
     const stem=v.replace(/\.[^.]*$/,'');
     pre.textContent=`Filnavn: ${stem}.txt\n\nFIL: ${v}\nTITEL: \nHVEM: \nHVOR: \nHVORNÅR: \nOPHAV: \nEMNEORD: \nBESKRIVELSE: \nRETTIGHEDER: `;};
