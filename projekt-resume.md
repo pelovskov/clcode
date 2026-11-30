@@ -39,6 +39,7 @@ Projektet startede som "Lokalhistorie på tværs af generationer" i Syd for Bane
 4. **Søgesiderne** læser metadataene og gør filerne søgbare:
    - Søgeside · Bygger laver en søgeside til en mappe med filer;
    - Søgeindeks · Online er en fælles søgeportal på webhotellet, hvor hver forening kan få sin egen visning. En enkel statistik viser, hvor mange der kommer forbi, hvilke historier de åbner, og hvad de søger efter. Den gemmer kun tal, intet om hvem.
+   - Skovapps · Søgeportal (`skovapps/`, november 2026) er en personlig, slanket kopi til Poul Erik Løvskovs eget webhotel på skovapps, hvor private ting og eksperimenter holdes adskilt fra foreningernes. Den tager imod alle singlefile-apps, også dem uden metadata, så de hurtigt kan deles med et link.
 5. **Fælles emneord** (fx Musik og Arkitektur) gør det muligt at finde alt om et emne på tværs af foreningerne. Udgiveren siger, *hvem* der har lavet historien, og emneordet siger, *hvad* den handler om.
 
 ## Hvad findes nu?
@@ -135,3 +136,4 @@ Til begyndere er der startsiden **«Lav dit første album»** (`fri/kom-i-gang-a
 | `CLAUDE.md` | husregler for samarbejdet med Claude |
 | `bygger-dash.html` | forside med links til det hele |
 | `sbtv/LAES-MIG.md` | vejledning til søgeportalen på webhotellet |
+| `skovapps/LAES-MIG.md` | vejledning til den personlige søgeportal på skovapps |
