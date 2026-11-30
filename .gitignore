@@ -10,6 +10,12 @@ sbtv/data/*
 sbtv/filer/*
 !sbtv/filer/.htaccess
 
+# Skovapps · Søgeportal: samme regler som sbtv. Brug skovapps/config-eksempel.php som skabelon.
+skovapps/config.php
+skovapps/data/*
+!skovapps/data/.htaccess
+skovapps/filer/*
+
 # Historiehylden: zip-filerne ligger kun på webhotellet
 afspiller/hylde/*.zip
 

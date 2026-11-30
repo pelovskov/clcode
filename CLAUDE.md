@@ -88,6 +88,8 @@ Efter en ændring skal du beskrive, hvordan jeg selv kan afprøve den i browsere
 
 - `emneord.md` er foreningernes fælles emneord. Udgiveren siger, hvem der har lavet en historie, og de fælles emneord siger, hvad den handler om. Nye emneord skrives på listen, før de tages i brug. Listen står også i `tools/emneord.html`, som skal rettes med. Kør derefter `fri/lav-fri-udgave.py`, så forslagene i den frie udgave (`fri/emneord.html`) følger med.
 
+- `skovapps/` er en personlig, slanket kopi af `sbtv/` til mit eget webhotel (uden foreninger, Piwigo og Roskilde TV, og den tager imod apps uden metadata). Rettelser i `sbtv/` kommer ikke med af sig selv. Rettes noget i `sbtv/`, som også gælder skovapps (fx sikkerhed, login eller søgningen), så spørg, om det skal kopieres med.
+
 - I søgeindekset (`sbtv/`) hører nøglen i `data/foreninger.json` (fx `rmu`) sammen med udgiveren i `PUBLISHERS`. Logoerne skal ligge i `sbtv/grafik/`, ikke i `data/`, som er spærret for besøgende.
 
 ## Sikkerhed
