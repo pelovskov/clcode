@@ -76,7 +76,7 @@ Efter en ændring skal du beskrive, hvordan jeg selv kan afprøve den i browsere
 
 - `tools/fotolab.html` har en kopi af QR-beregningen fra `tools/qr-kode.html` (blokken `var QR = (function(){…})();`), så Fotolab kan lave QR-koder uden internet. Rettes beregningen i det ene værktøj, kopieres den uændret til det andet, og begge afprøves.
 
-- Tegneværktøjet «Tegn på billedet» (pile, numre, rammer, tekst, slør og beskæring) findes i både `vejledning-bygger.html` og `praesentation-bygger.html` (som «Tegn og slør»). Rettes det i den ene, rettes det også i den anden. Den eneste bevidste forskel er, at Præsentation slører med grovere firkanter, så også ansigter bliver uigenkendelige.
+- Tegneværktøjet «Tegn på billedet» (pile, numre, rammer, tekst, slør og beskæring) findes i `vejledning-bygger.html`, `praesentation-bygger.html` og `tools/fotolab.html` (de to sidste som «Tegn og slør»). Rettes det ét sted, rettes det også de andre steder. Den bevidste forskel er, at Præsentation og Fotolab slører med grovere firkanter, så også ansigter bliver uigenkendelige. I Fotolab hedder objektet `tg` i stedet for `tegn` (Fotolab har en funktion `tegn()`), værktøjet ligger i sin egen blok, og kun åbning, lukning og gem er tilpasset.
 
 - «Klip i Lydlab» i `tools/feltoptager.html` åbner `lydlab.html?fra=feltoptager` i samme mappe, og de to sender beskeder til hinanden (`lydlab-klar`, `feltoptager-lyd`, `lydlab-klippet`). Feltoptageren har en kopi af Lydlabs klip med blød overgang (`byggKlip`, 8 ms). Rettes beskederne eller klippet i den ene, rettes den anden med, og begge afprøves. Feltoptager og Lydlab skal altid ligge i samme mappe (også i `fri/`).
 
