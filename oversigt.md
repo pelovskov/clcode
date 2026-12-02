@@ -1,6 +1,6 @@
 # Oversigt over byggere og værktøjer
 
-Status: 18. oktober 2026 · Builder-standard version 2.26 (`builder-standard.md`)
+Status: 18. oktober 2026 · Builder-standard version 2.27 (`builder-standard.md`)
 
 Versionsnummeret står i byggerens eller værktøjets topbar (eller, hvor der ikke er en topbar, i en kommentar øverst i filen). **Filformat** er det tal, en bygger skriver i sine færdige filer som `builderVersion`. Det tælles op, når formatet ændres, og en bygger afviser filer med et lavere tal end sit eget.
 
@@ -11,7 +11,7 @@ Byggerne laver en færdig fil, som kan gemmes, deles og åbnes uden internet. De
 | Navn | Fil | Version | Filformat | Laver | dc.type |
 |---|---|---|---|---|---|
 | Sidebygger | `side-bygger.html` | 1.8 | 1 | artikelside om gader, steder og mennesker | Text |
-| Album · Bygger | `album-bygger.html` | 3.3 | 3 | billedalbum med grid og lightbox | Image |
+| Album · Bygger | `album-bygger.html` | 3.4 | 3 | billedalbum med grid og lightbox. Kan låses med en kode, så billeder og tekster kun kan ses med koden, mens titel og Dublin Core stadig kan findes (standardens 5.9) | Image |
 | Enkeltbillede · Bygger | `enkeltbillede-bygger.html` | 3.3 | 3 | ét billede i høj kvalitet med tekst og Exif | Image |
 | Før og Nu · Bygger | `foer-og-nu-bygger.html` | 2.2 | 2 | to billeder fra samme sted, rettet ind oven på hinanden, med skyder eller overtoning | Image |
 | Bogbygger | `bog-bygger.html` | 4.3 | 4 | e-bog med forside og kapitler | Text |

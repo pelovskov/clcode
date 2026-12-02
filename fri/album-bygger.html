@@ -32,12 +32,18 @@
   .check input{ width:18px; height:18px; margin:1px 0 0; flex:0 0 18px; accent-color:var(--accent-ui, #385261); cursor:pointer; }
   .check span strong{ font-weight:650; }
   .hint code{ background:#e5dfcd; padding:1px 5px; border-radius:3px; font-size:13px; }
-  input[type=text], input[type=url], textarea{
+  input[type=text], input[type=url], input[type=password], textarea{
     width:100%; padding:11px 13px; border:1px solid var(--line); background:#fff;
     border-radius:3px; font-family:var(--sans); font-size:15.5px; color:var(--ink);
   }
   textarea{ min-height:150px; resize:vertical; line-height:1.6; }
-  input[type=text]:focus, input[type=url]:focus, textarea:focus, select:focus{ outline:2px solid var(--rust); outline-offset:1px; }
+  /* Lås albummet med en kode */
+  .laas-felter{ margin-top:12px; padding:14px 16px; border:1px solid var(--line); border-radius:6px; background:#fbf8f0; }
+  .laas-felter[hidden], .laas-op[hidden]{ display:none; }
+  .laas-advarsel{ margin-top:12px; padding:10px 13px; border-left:4px solid var(--rust); background:#f7f0e4; font-size:13.5px; line-height:1.55; color:var(--ink); }
+  .laas-op{ margin-top:12px; display:flex; flex-wrap:wrap; gap:10px; align-items:center; }
+  .laas-op input{ flex:1 1 200px; }
+  input[type=text]:focus, input[type=url]:focus, input[type=password]:focus, textarea:focus, select:focus{ outline:2px solid var(--rust); outline-offset:1px; }
   button:focus-visible, summary:focus-visible{ outline:2px solid var(--rust); outline-offset:2px; }
   select{
     width:100%; padding:11px 13px; border:1px solid var(--line); background:#fff;
@@ -143,7 +149,7 @@
 
 <div class="topbar">
   <h1>Album · Bygger</h1>
-  <span>Lav et billedalbum som én fil, hvor billederne kan klikkes store · kører lokalt, ingen server · version 3.3 · fri udgave</span>
+  <span>Lav et billedalbum som én fil, hvor billederne kan klikkes store · kører lokalt, ingen server · version 3.4 · fri udgave</span>
 </div>
 
 <div class="layout">
@@ -156,6 +162,10 @@
         <p class="slip">Træk filen hertil, eller vælg en fil:</p>
         <input type="file" id="loadPage" accept=".html,text/html">
         <div class="status" id="loadStatus">Ingen fil valgt</div>
+        <div class="laas-op" id="laasOp" hidden>
+          <input type="password" id="laasOpKode" autocomplete="off" aria-label="Koden til det låste album">
+          <button class="btn" id="laasOpKnap" type="button">Lås op</button>
+        </div>
       </div>
       <div class="hint">Vælg en albumfil (.html), som er lavet med denne udgave af værktøjet, for at hente den ind i formularen og rette videre i den. Alt kommer med: billeder, tekster, tema og Dublin Core-felter. Album fra de tidligere udgaver kan ikke indlæses og skal laves om.</div>
     </div>
@@ -246,6 +256,25 @@
         <div><input type="text" id="homeUrl" placeholder="index.html" aria-label="Adresse for hjem-knappen"></div>
       </div>
       <div class="hint"><strong>Automatisk</strong> er det normale valg: filen finder selv ud af, om den ligger sammen med en forside, og viser først da knappen. Åbnes den alene, bliver knappen væk af sig selv. I forhåndsvisningen vises den altid, så du kan se, hvor den sidder.</div>
+    </div>
+
+    <!-- 5b. Lås albummet -->
+    <div class="sectionhead">Lås albummet (valgfri)</div>
+
+    <div class="field">
+      <label class="check"><input type="checkbox" id="laasTil">
+        <span><strong>Lås albummet med en kode</strong>, så billederne og teksterne kun kan ses af dem, der kender koden.</span></label>
+      <div class="laas-felter" id="laasFelter" hidden>
+        <div class="row2">
+          <div><label for="laasKode">Koden</label><input type="password" id="laasKode" autocomplete="new-password"></div>
+          <div><label for="laasKode2">Skriv koden igen</label><input type="password" id="laasKode2" autocomplete="new-password"></div>
+        </div>
+        <label class="check" style="margin-top:10px"><input type="checkbox" id="laasVis"><span>Vis koden</span></label>
+        <div class="status" id="laasStatus" aria-live="polite" style="margin-top:8px; font-size:13.5px; font-weight:600"></div>
+        <div class="hint">Mindst 6 tegn. Et ord eller en lille sætning er bedre end tal, fx <em>Bager-Hansen-1956</em>. Send koden for sig, fx i en sms, og ikke i samme mail som albummet.</div>
+        <div class="laas-advarsel"><strong>Glemmer du koden, kan albummet ikke åbnes igen.</strong> Heller ikke af os. Gem derfor altid dine egne billeder.
+          <br><br><strong>Det kan ses uden koden:</strong> titlen, stedet og Dublin Core-felterne, så albummet stadig kan findes, fx i søgeportalen. Beskrivelsen i Dublin Core udfyldes af sig selv fra albummets beskrivelse, så ret den, hvis beskrivelsen er privat. Billederne, billedteksterne, beskrivelsen og knappen i bunden kan kun ses med koden.</div>
+      </div>
     </div>
 
     <!-- 6. Nederst på den færdige side -->
@@ -437,6 +466,20 @@ figure{margin:0;}
 #toTop:focus-visible{outline:3px solid var(--accent); outline-offset:3px;}
 #toTop svg{width:22px; height:22px; margin:0 auto; display:block;}
 @media (max-width:640px){ .lb-prev, .lb-next{width:44px; height:44px; font-size:18px;} }
+.laas-boks{margin:30px auto 10px; padding:24px 22px; border:1px solid var(--line); border-radius:10px; background:var(--surface); box-shadow:0 3px 10px var(--shadow); text-align:center;}
+.laas-boks[hidden]{display:none;}
+.laas-ikon{width:48px; height:48px; color:var(--accent); margin:0 auto 6px; display:block;}
+.laas-boks h2{font-size:1.3em; color:var(--ink); margin:0 0 6px;}
+.laas-boks p{margin:0 0 14px; color:var(--body);}
+.laas-form{display:flex; flex-wrap:wrap; gap:10px; justify-content:center;}
+.laas-form input{flex:1 1 12em; max-width:20em; font:inherit; font-size:1.05em; padding:12px 14px; border:2px solid var(--line); border-radius:8px; background:#fff; color:#1a1a1a;}
+.laas-form input:focus-visible{outline:3px solid var(--accent); outline-offset:2px;}
+.laas-form button{background:var(--accent); color:var(--on-accent); border:none; border-radius:8px; font:inherit; font-weight:700; font-size:1.05em; padding:12px 24px; min-height:48px; cursor:pointer;}
+.laas-form button:hover{background:var(--accent-dark);}
+.laas-form button:focus-visible{outline:3px solid var(--accent); outline-offset:3px;}
+.laas-form button:disabled{opacity:.6; cursor:wait;}
+.laas-besked{min-height:1.5em; margin:12px 0 0 !important; font-weight:700; color:var(--accent-dark) !important;}
+body.dark .laas-besked{color:var(--ink) !important;}
 @media print{ .site-head, #toTop, .lightbox, .save-wrap, .save-note{display:none !important;} body{background:#fff;} }
 </script>
 
@@ -462,24 +505,28 @@ figure{margin:0;}
   toTop.addEventListener("click", function(){ window.scrollTo({top:0, behavior:"smooth"}); });
 
   /* --- Lysboks med bladring --- */
-  var figures = Array.prototype.slice.call(document.querySelectorAll("figure.shot"));
-  var shots = figures.map(function(fig){
-    var cap = fig.querySelector("figcaption");
-    var strong = cap ? cap.querySelector("b") : null;
-    var body = cap ? cap.querySelector("span") : null;
-    var img = fig.querySelector("img");
-    return { src: img.getAttribute("src"), alt: img.getAttribute("alt") || "",
-             title: strong ? strong.textContent : "", description: body ? body.textContent : "" };
-  });
+  var figures = [], shots = [];
   var lightbox = document.getElementById("lightbox");
   var lbImg = document.getElementById("lbImg");
   var lbCap = document.getElementById("lbCap");
   var current = 0, lastFocused = null;
 
-  figures.forEach(function(fig, i){
-    var btn = fig.querySelector(".thumb");
-    if (btn) btn.addEventListener("click", function(){ openLb(i, btn); });
-  });
+  // Billederne samles her. Et låst album gør det først, når det er låst op.
+  function samlBilleder(){
+    figures = Array.prototype.slice.call(document.querySelectorAll("figure.shot"));
+    shots = figures.map(function(fig){
+      var cap = fig.querySelector("figcaption");
+      var strong = cap ? cap.querySelector("b") : null;
+      var body = cap ? cap.querySelector("span") : null;
+      var img = fig.querySelector("img");
+      return { src: img.getAttribute("src"), alt: img.getAttribute("alt") || "",
+               title: strong ? strong.textContent : "", description: body ? body.textContent : "" };
+    });
+    figures.forEach(function(fig, i){
+      var btn = fig.querySelector(".thumb");
+      if (btn) btn.addEventListener("click", function(){ openLb(i, btn); });
+    });
+  }
   function openLb(i, trigger){
     lastFocused = trigger || document.activeElement;
     showShot(i);
@@ -515,6 +562,59 @@ figure{margin:0;}
   document.getElementById("lbPrev").addEventListener("click", function(){ showShot(current - 1); });
   lightbox.addEventListener("click", function(e){ if (e.target === lightbox) closeLb(); });
 
+  /* --- Låst album ---
+     Billederne og teksterne ligger krypteret i <script id="album-laas"> (AES-GCM,
+     nøglen udledes af koden med PBKDF2-SHA256). Uden koden kan de ikke læses,
+     heller ikke ved at åbne filen i et tekstprogram. */
+  var laasEl = document.getElementById("album-laas");
+  var laastKopi = null;     // filen, som den så ud, før den blev låst op (til «Gem filen»)
+  function b64(s){ var bin = atob(s), u = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+  if (laasEl){
+    document.addEventListener("DOMContentLoaded", function(){ laastKopi = document.documentElement.cloneNode(true); });
+    var L = JSON.parse(laasEl.textContent);
+    var form = document.getElementById("laasForm"), felt = document.getElementById("laasKode"),
+        knap = document.getElementById("laasKnap"), besked = document.getElementById("laasBesked");
+    if (!window.crypto || !crypto.subtle){
+      besked.textContent = "Albummet kan ikke låses op her. Åbn filen direkte på din computer eller fra en adresse, der begynder med https.";
+      knap.disabled = true;
+    }
+    form.addEventListener("submit", function(e){
+      e.preventDefault();
+      if (!felt.value){ felt.focus(); return; }
+      knap.disabled = true; besked.textContent = "Låser op …";
+      var tekst = new TextEncoder();
+      crypto.subtle.importKey("raw", tekst.encode(felt.value.normalize("NFC")), "PBKDF2", false, ["deriveKey"])
+      .then(function(base){
+        return crypto.subtle.deriveKey({ name:"PBKDF2", salt:b64(L.salt), iterations:L.iter, hash:"SHA-256" },
+          base, { name:"AES-GCM", length:256 }, false, ["decrypt"]);
+      }).then(function(nøgle){
+        return crypto.subtle.decrypt({ name:"AES-GCM", iv:b64(L.tekst.iv) }, nøgle, b64(L.tekst.ct)).then(function(buf){
+          var data = JSON.parse(new TextDecoder().decode(buf));
+          var mål = document.getElementById("laasIndhold");
+          mål.innerHTML = data.html;
+          return Promise.all(L.billeder.map(function(b, i){
+            return crypto.subtle.decrypt({ name:"AES-GCM", iv:b64(b.iv) }, nøgle, b64(b.ct)).then(function(bytes){
+              var img = mål.querySelector('img[data-laas="' + i + '"]');
+              if (img) img.setAttribute("src", URL.createObjectURL(new Blob([bytes], { type: b.type || "image/jpeg" })));
+            });
+          })).then(function(){
+            document.getElementById("laasBoks").hidden = true;
+            mål.hidden = false;
+            samlBilleder();
+            var forste = mål.querySelector(".thumb");
+            if (forste) forste.focus();
+          });
+        });
+      }).catch(function(){
+        knap.disabled = false;
+        besked.textContent = "Koden passer ikke. Prøv igen.";
+        felt.select();
+      });
+    });
+  } else {
+    samlBilleder();
+  }
+
   /* --- Gem filen: en ren kopi af albummet, som det var, da det blev lavet --- */
   var dlBtn = document.getElementById("dlBtn");
   if (dlBtn) dlBtn.addEventListener("click", function(){
@@ -536,7 +636,15 @@ figure{margin:0;}
     lightbox.setAttribute("aria-hidden", "true");
     lbImg.setAttribute("src", "");
     lbCap.textContent = "";
-    var full = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    var full;
+    if (laasEl && laastKopi){
+      // Et låst album gemmes altid låst, også når det er låst op her.
+      var kopiBar = laastKopi.querySelector("#topbar");
+      if (kopiBar && kopiBar.getAttribute("data-mode") === "auto") kopiBar.classList.remove("show");
+      full = "<!DOCTYPE html>\n" + laastKopi.outerHTML;
+    } else {
+      full = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+    }
     if (bar2 && barWasShown) bar2.classList.add("show");
     if (wasDark){
       document.body.classList.add("dark");
@@ -599,7 +707,8 @@ figure{margin:0;}
 
 <script>
 /* ==========================================================================
-   Album · Bygger — version 3.3, efter Builder-standard 2.3 (oktober 2026)
+   Album · Bygger — version 3.4, efter Builder-standard 2.3 (oktober 2026)
+   3.4: Albummet kan låses med en kode (december 2026). Se laasAlbum().
    3.1: læser også sidecar-filer fra Billedarkiv (afsnit 8.1).
    Referenceimplementering: Sidebygger (side-bygger.html, v1.3)
    ========================================================================== */
@@ -619,6 +728,7 @@ const state = {
   ctaText:'', ctaUrl:'',
   homeMode:'auto', homeLabel:'', homeUrl:'',
   visGem:true, visOmFil:true,
+  laasTil:false, laasKode:'', laasKode2:'',
   taellerBlock:'',
   favicon:'', faviconFor:''
 };
@@ -888,7 +998,30 @@ function buildDcSection(dc){
 
 /* ---------- Det færdige album ---------- */
 
-function buildAlbumHTML(s, isPreview){
+/* Den del af albummet, som et låst album gemmer krypteret: beskrivelsen,
+   billederne med tekster og knappen i bunden. Er albummet låst, får billederne
+   ingen src, men et nummer (data-laas), så de kan sættes ind, når det er låst op. */
+function buildPrivatHtml(s, shown, laast){
+  const figures = shown.map((img, i) => {
+    const alt = img.alt || img.title || '';
+    const cap = (img.title || img.description)
+      ? '<figcaption>' + (img.title ? '<b>' + escapeHtml(img.title) + '</b>' : '')
+        + (img.description ? '<span>' + escapeHtml(img.description) + '</span>' : '') + '</figcaption>'
+      : '';
+    return '<figure class="shot">'
+      + '<button class="thumb" type="button" aria-label="Vis billedet i stort format' + (img.title ? ': ' + escapeHtml(img.title) : ' nummer ' + (i + 1)) + '">'
+      + '<img ' + (laast ? 'data-laas="' + i + '"' : 'src="' + img.src + '"') + ' alt="' + escapeHtml(alt) + '" loading="lazy"></button>'
+      + cap + '</figure>';
+  }).join('\n');
+  const descHtml = mdToHtml(s.description);
+  const introBlock = descHtml ? '<div class="intro">\n' + descHtml + '\n</div>' : '';
+  const ctaBlock = (s.ctaText.trim() && s.ctaUrl.trim())
+    ? '<div class="cta-wrap narrow"><a class="cta-btn" href="' + escapeHtml(s.ctaUrl.trim()) + '" target="_blank" rel="noopener">' + escapeHtml(s.ctaText.trim()) + '</a></div>'
+    : '';
+  return { introBlock: introBlock, grid: '<div class="grid">\n' + figures + '\n</div>\n', ctaBlock: ctaBlock };
+}
+
+function buildAlbumHTML(s, isPreview, laas){
   const t = THEMES[s.theme] || THEMES.vinter;
   const dc = collectDublinCore();
   const dcMeta = buildDcMetaTags(dc);
@@ -914,22 +1047,7 @@ function buildAlbumHTML(s, isPreview){
     trimmed = ready.length - PREVIEW_MAX;
   }
 
-  const figures = shown.map((img, i) => {
-    const alt = img.alt || img.title || '';
-    const cap = (img.title || img.description)
-      ? '<figcaption>' + (img.title ? '<b>' + escapeHtml(img.title) + '</b>' : '')
-        + (img.description ? '<span>' + escapeHtml(img.description) + '</span>' : '') + '</figcaption>'
-      : '';
-    return '<figure class="shot">'
-      + '<button class="thumb" type="button" aria-label="Vis billedet i stort format' + (img.title ? ': ' + escapeHtml(img.title) : ' nummer ' + (i + 1)) + '">'
-      + '<img src="' + img.src + '" alt="' + escapeHtml(alt) + '" loading="lazy"></button>'
-      + cap + '</figure>';
-  }).join('\n');
-
-  const descHtml = mdToHtml(s.description);
-  const ctaBlock = (s.ctaText.trim() && s.ctaUrl.trim())
-    ? '<div class="cta-wrap narrow"><a class="cta-btn" href="' + escapeHtml(s.ctaUrl.trim()) + '" target="_blank" rel="noopener">' + escapeHtml(s.ctaText.trim()) + '</a></div>'
-    : '';
+  const priv = buildPrivatHtml(s, shown, false);
 
   const saveBlock = (s.visGem === false) ? '' : '<div class="save-wrap narrow"><button class="save-btn" id="dlBtn" type="button">'
     + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7.5 10.5L12 15l4.5-4.5"/><path d="M4 20h16"/></svg>'
@@ -945,7 +1063,15 @@ function buildAlbumHTML(s, isPreview){
     : '';
 
   // Afsnit 5.1: kildedata. Rå Markdown, ingen billeddata — billederne læses tilbage fra dokumentet.
-  const sourceData = {
+  // Er albummet låst, ligger beskrivelsen, knappen i bunden og billedteksterne i den krypterede del (laas).
+  const sourceData = laas ? {
+    format: FORMAT_NAME, builderVersion: BUILDER_VERSION, laast: true,
+    theme: s.theme, title: s.title, place: s.place,
+    shareImage: s.shareImage,
+    homeMode: homeMode, homeLabel: s.homeLabel, homeUrl: s.homeUrl,
+    visGem: s.visGem !== false, visOmFil: s.visOmFil !== false,
+    dublinCore: dc
+  } : {
     format: FORMAT_NAME, builderVersion: BUILDER_VERSION,
     theme: s.theme, title: s.title, place: s.place, description: s.description,
     shareImage: s.shareImage,
@@ -957,7 +1083,18 @@ function buildAlbumHTML(s, isPreview){
   };
 
   const share = s.shareImage.trim();
-  const ogDesc = stripMdToPlain(s.description, 200);
+  const ogDesc = laas ? stripMdToPlain(dc.description || '', 200) : stripMdToPlain(s.description, 200);
+  const laasBlock = laas
+    ? '<div class="laas-boks narrow" id="laasBoks">'
+      + '<svg class="laas-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>'
+      + '<h2>Albummet er låst</h2>'
+      + '<p>Skriv koden for at se billederne. Har du ikke fået koden, så spørg den, der har sendt dig albummet.</p>'
+      + '<form class="laas-form" id="laasForm" autocomplete="off">'
+      + '<input type="password" id="laasKode" aria-label="Koden til albummet" autocomplete="off">'
+      + '<button type="submit" id="laasKnap">Lås op</button></form>'
+      + '<p class="laas-besked" id="laasBesked" role="status" aria-live="polite"></p>'
+      + '</div>\n<div id="laasIndhold" hidden></div>\n'
+    : '';
   const taellerBlock = (s.taellerBlock && !isPreview) ? '\n' + s.taellerBlock + '\n' : '';
   const cfg = { homeMode: homeMode, homeUrl: homeUrl, fileName: safeName + '.html' };
 
@@ -970,8 +1107,9 @@ function buildAlbumHTML(s, isPreview){
 + (ogDesc ? '<meta property="og:description" content="' + escapeHtml(ogDesc) + '">\n' : '')
 + (share ? '<meta property="og:image" content="' + escapeHtml(share) + '">\n<meta name="twitter:card" content="summary_large_image">\n' : '')
 + dcMeta + '\n'
-+ ((ready.length && s.faviconFor === ready[0].src) ? '<link rel="icon" href="' + s.favicon + '">\n' : '')
++ ((!laas && ready.length && s.faviconFor === ready[0].src) ? '<link rel="icon" href="' + s.favicon + '">\n' : '')
 + '<script type="application/json" id="builder-source-data">' + safeJson(sourceData) + '<\/script>\n'
++ (laas ? '<script type="application/json" id="album-laas">' + safeJson(laas) + '<\/script>\n' : '')
 + '<style>\n'
 + ':root{\n'
 + '  --accent:' + t.accent + '; --accent-dark:' + t.accentDark + '; --on-accent:' + t.onAccent + ';\n'
@@ -1002,11 +1140,12 @@ function buildAlbumHTML(s, isPreview){
 + '<div class="narrow">'
 + '<h1>' + escapeHtml(pageTitle) + '</h1>'
 + (s.place.trim() ? '<p class="location">' + escapeHtml(s.place.trim()) + '</p>' : '')
-+ (descHtml ? '<div class="intro">\n' + descHtml + '\n</div>' : '')
++ (laas ? '' : priv.introBlock)
 + (trimmed ? '<p class="preview-note">Forhåndsvisningen viser de første ' + PREVIEW_MAX + ' billeder. Alle ' + ready.length + ' kommer med i den færdige fil.</p>' : '')
++ (isPreview && s.laasTil ? '<p class="preview-note">Albummet bliver låst med koden, når du gemmer det. Forhåndsvisningen viser det, som det ser ud, når det er låst op.</p>' : '')
 + '</div>\n'
-+ '<div class="grid">\n' + figures + '\n</div>\n'
-+ ctaBlock + saveBlock + dcBlock
++ (laas ? laasBlock : priv.grid + priv.ctaBlock)
++ saveBlock + dcBlock
 + '\n</main>\n' + footBlock
 + '<button id="toTop" type="button" aria-label="Til toppen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 14l6-6 6 6"/></svg></button>\n'
 + '<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-hidden="true" aria-label="Billedvisning">'
@@ -1019,6 +1158,84 @@ function buildAlbumHTML(s, isPreview){
 + taellerBlock
 + '</body>\n</html>';
 }
+
+/* ---------- Lås albummet med en kode ----------
+   Samme kryptering som Pengeskab: AES-GCM med en 256-bit nøgle, der udledes af
+   koden med PBKDF2-SHA256. Hvert billede krypteres for sig, så filen ikke bliver
+   større end et almindeligt album. Se standarden, afsnittet om låste filer. */
+const LAAS_ITER = 600000;
+const LAAS_MIN = 6;
+function tilB64(bytes){
+  const u = bytes instanceof Uint8Array ? bytes : new Uint8Array(bytes);
+  let bin = '';
+  for (let i = 0; i < u.length; i += 0x8000) bin += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return btoa(bin);
+}
+function fraB64(str){ const bin = atob(str); const u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); return u; }
+async function laasNoegle(kode, salt, iter, brug){
+  const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(kode.normalize('NFC')), 'PBKDF2', false, ['deriveKey']);
+  return crypto.subtle.deriveKey({ name:'PBKDF2', salt: salt, iterations: iter, hash:'SHA-256' }, base, { name:'AES-GCM', length:256 }, false, [brug]);
+}
+async function laasAlbum(s, ready, kode){
+  const salt = crypto.getRandomValues(new Uint8Array(16));
+  const noegle = await laasNoegle(kode, salt, LAAS_ITER, 'encrypt');
+  async function krypter(bytes){
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const ct = await crypto.subtle.encrypt({ name:'AES-GCM', iv: iv }, noegle, bytes);
+    return { iv: tilB64(iv), ct: tilB64(ct) };
+  }
+  const priv = buildPrivatHtml(s, ready, true);
+  const indhold = {
+    html: '<div class="narrow">' + priv.introBlock + '</div>\n' + priv.grid + priv.ctaBlock,
+    description: s.description,
+    cta: { text: s.ctaText, url: s.ctaUrl },
+    images: ready.map(img => ({ title: img.title || '', description: img.description || '', alt: img.alt || '', takenTime: img.takenTime || null }))
+  };
+  const tekst = await krypter(new TextEncoder().encode(JSON.stringify(indhold)));
+  const billeder = [];
+  for (const img of ready){
+    const m = /^data:([^;,]+);base64,/.exec(img.src);
+    const b = await krypter(fraB64(img.src.slice(img.src.indexOf(',') + 1)));
+    b.type = m ? m[1] : 'image/jpeg';
+    billeder.push(b);
+  }
+  return { v:1, kdf:'PBKDF2-SHA256', iter: LAAS_ITER, salt: tilB64(salt), tekst: tekst, billeder: billeder };
+}
+async function laasOpAlbum(laas, kode){
+  const noegle = await laasNoegle(kode, fraB64(laas.salt), laas.iter, 'decrypt');
+  const tekst = await crypto.subtle.decrypt({ name:'AES-GCM', iv: fraB64(laas.tekst.iv) }, noegle, fraB64(laas.tekst.ct));
+  const indhold = JSON.parse(new TextDecoder().decode(tekst));
+  const srcs = [];
+  for (const b of laas.billeder){
+    const bytes = await crypto.subtle.decrypt({ name:'AES-GCM', iv: fraB64(b.iv) }, noegle, fraB64(b.ct));
+    srcs.push('data:' + (b.type || 'image/jpeg') + ';base64,' + tilB64(bytes));
+  }
+  return { indhold: indhold, srcs: srcs };
+}
+function laasFejl(){
+  if (!state.laasTil) return '';
+  if (!window.crypto || !crypto.subtle) return 'Albummet kan ikke låses i denne browser. Åbn byggeren direkte fra computeren eller fra en adresse, der begynder med https.';
+  if (state.laasKode.length < LAAS_MIN) return 'Koden skal være mindst ' + LAAS_MIN + ' tegn.';
+  if (state.laasKode !== state.laasKode2) return 'De to koder er ikke ens. Skriv koden igen i begge felter.';
+  return '';
+}
+function visLaas(){
+  $('laasFelter').hidden = !$('laasTil').checked;
+  const k = $('laasKode').value, k2 = $('laasKode2').value, st = $('laasStatus');
+  if (!$('laasTil').checked || !k) { st.textContent = ''; return; }
+  if (k.length < LAAS_MIN) { st.textContent = 'Koden skal være mindst ' + LAAS_MIN + ' tegn.'; st.style.color = '#7d2c1a'; }
+  else if (k2 && k !== k2) { st.textContent = 'De to koder er ikke ens.'; st.style.color = '#7d2c1a'; }
+  else if (k === k2) { st.textContent = 'Koden er klar. Albummet bliver låst, når du trykker «Generér album».'; st.style.color = '#3f4a34'; }
+  else st.textContent = '';
+}
+['laasTil','laasKode','laasKode2'].forEach(id => {
+  $(id).addEventListener('input', () => { visLaas(); renderPreview(); });
+  $(id).addEventListener('change', () => { visLaas(); renderPreview(); });
+});
+$('laasVis').addEventListener('change', () => {
+  const t = $('laasVis').checked ? 'text' : 'password';
+  $('laasKode').type = t; $('laasKode2').type = t;
+});
 
 /* ---------- Forhåndsvisning, størrelse og knapper ---------- */
 
@@ -1054,6 +1271,9 @@ function readForm(){
   state.homeUrl = $('homeUrl').value;
   state.visGem = $('visGem').checked;
   state.visOmFil = $('visOmFil').checked;
+  state.laasTil = $('laasTil').checked;
+  state.laasKode = $('laasKode').value;
+  state.laasKode2 = $('laasKode2').value;
 }
 
 function checkReady(){
@@ -1604,6 +1824,58 @@ $('loadPage').addEventListener('change', async (e) => {
       return;
     }
 
+    $('laasOp').hidden = true;
+    laastVenter = null;
+    if (data.laast){
+      const laasScript = doc.getElementById('album-laas');
+      if (!laasScript){ $('loadStatus').textContent = 'Filen er låst, men den låste del mangler.'; e.target.value = ''; return; }
+      laastVenter = { data: data, laas: JSON.parse(laasScript.textContent), text: text, name: file.name };
+      $('loadStatus').textContent = 'Albummet er låst. Skriv koden, og tryk «Lås op».';
+      $('loadStatus').className = 'status pending';
+      $('laasOp').hidden = false;
+      $('laasOpKode').value = '';
+      $('laasOpKode').focus();
+      return;
+    }
+    const srcs = Array.from(doc.querySelectorAll('figure.shot img')).map(im => im.getAttribute('src') || '');
+    anvendIndlaest(data, srcs, text, file.name);
+  } catch(err){
+    $('loadStatus').textContent = 'Fejl ved indlæsning: ' + err.message;
+    $('loadStatus').className = 'status pending';
+  }
+});
+
+let laastVenter = null;
+async function laasOpIndlaest(){
+  if (!laastVenter) return;
+  const kode = $('laasOpKode').value;
+  if (!kode){ $('laasOpKode').focus(); return; }
+  if (!window.crypto || !crypto.subtle){ $('loadStatus').textContent = 'Albummet kan ikke låses op i denne browser.'; return; }
+  $('laasOpKnap').disabled = true;
+  $('loadStatus').textContent = 'Låser op …';
+  try {
+    const r = await laasOpAlbum(laastVenter.laas, kode);
+    const data = Object.assign({}, laastVenter.data, {
+      description: r.indhold.description || '', cta: r.indhold.cta || {}, images: r.indhold.images || []
+    });
+    anvendIndlaest(data, r.srcs, laastVenter.text, laastVenter.name);
+    // Albummet bliver ved med at være låst med samme kode, når det gemmes igen.
+    $('laasTil').checked = true; $('laasKode').value = kode; $('laasKode2').value = kode;
+    visLaas(); renderPreview();
+    $('laasOp').hidden = true;
+    laastVenter = null;
+  } catch(err){
+    $('loadStatus').textContent = 'Koden passer ikke. Prøv igen.';
+    $('loadStatus').className = 'status pending';
+    $('laasOpKode').select();
+  }
+  $('laasOpKnap').disabled = false;
+}
+$('laasOpKnap').addEventListener('click', laasOpIndlaest);
+$('laasOpKode').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); laasOpIndlaest(); } });
+
+function anvendIndlaest(data, srcs, text, fileName){
+  {
     setField('albumTitle', data.title);
     setField('albumPlace', data.place);
     setField('albumDesc', data.description);
@@ -1619,8 +1891,7 @@ $('loadPage').addEventListener('change', async (e) => {
     publisherFixed = '';
     fillDcFields(data.dublinCore || {});
 
-    // Teksterne kommer fra kildedata, selve billederne fra dokumentet.
-    const srcs = Array.from(doc.querySelectorAll('figure.shot img')).map(im => im.getAttribute('src') || '');
+    // Teksterne kommer fra kildedata, selve billederne fra dokumentet (eller fra den låste del).
     const texts = data.images || [];
     images = [];
     srcs.forEach((src, i) => {
@@ -1632,16 +1903,16 @@ $('loadPage').addEventListener('change', async (e) => {
     });
 
     state.taellerBlock = extractTaellerBlock(text);
-    $('loadStatus').textContent = 'Indlæst: ' + file.name + ' · ' + images.length + (images.length === 1 ? ' billede' : ' billeder')
+    // Et album uden lås indlæses uden lås, også hvis der stod en kode i felterne.
+    if (!data.laast){ $('laasTil').checked = false; $('laasKode').value = ''; $('laasKode2').value = ''; visLaas(); }
+    $('loadStatus').textContent = 'Indlæst: ' + fileName + ' · ' + images.length + (images.length === 1 ? ' billede' : ' billeder')
+      + (data.laast ? ' · albummet er låst op og bliver låst igen med samme kode, når du gemmer' : '')
       + (state.taellerBlock ? ' · tællerkoden er fundet og følger med i den nye fil' : '')
       + (publisherFixed ? ' · udgiveren "' + publisherFixed + '"' : '');
     $('loadStatus').className = 'status';
     render();
-  } catch(err){
-    $('loadStatus').textContent = 'Fejl ved indlæsning: ' + err.message;
-    $('loadStatus').className = 'status pending';
   }
-});
+}
 
 /* ---------- Gem ---------- */
 
@@ -1665,10 +1936,20 @@ $('generateBtn').addEventListener('click', async () => {
     syncAutoDc();
     if (!images.length){ showMsg('Tilføj mindst ét billede, før du genererer albummet.', 'err'); return; }
     if (pendingCount()){ showMsg('Vent, til alle billeder er færdigbehandlet.', 'err'); return; }
-    const html = buildAlbumHTML(state, false);
+    const fejl = laasFejl();
+    if (fejl){ showMsg(fejl, 'err'); $('laasFelter').hidden = false; $('laasKode').focus(); return; }
+    let laas = null;
+    if (state.laasTil){
+      showMsg('Låser albummet …', 'ok');
+      $('generateBtn').disabled = true;
+      try { laas = await laasAlbum(state, images.filter(x => !x.pending && x.src), state.laasKode); }
+      finally { checkReady(); }
+    }
+    const html = buildAlbumHTML(state, false, laas);
     const name = slugify(state.title, 'album') + '.html';
     downloadBlob(html, 'text/html', name);
     showMsg('Albummet er genereret og downloadet som ' + name + ' (' + fmtBytes(html.length) + '). Det kan åbnes direkte i browseren uden internet.'
+      + (laas ? ' Albummet er låst. Husk koden, og send den for sig.' : '')
       + (state.taellerBlock ? ' Tællerkoden fra den indlæste fil står stadig nederst i filen.' : ''), 'ok');
   } catch(err){
     showMsg('Der gik noget galt: ' + err.message, 'err');
@@ -1723,7 +2004,7 @@ render();
 })();
 
 (function(){
-  var INDLAES = { loadPage:1, loadInput:1, loadPlayer:1 };
+  var INDLAES = { loadPage:1, loadInput:1, loadPlayer:1, laasOpKode:1 };
   var aendret = false;
   function marker(e){
     var el = e.target;

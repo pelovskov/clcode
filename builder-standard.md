@@ -1,7 +1,7 @@
 # Builder-standard
 
 **Fælles specifikation for værktøjskassen**
-Version 2.26 · november 2026
+Version 2.27 · december 2026
 
 Referenceimplementering: **Sidebygger** (`side-bygger.html`, version 1.5).
 Når noget er i tvivl, er det referencefilen der gælder.
@@ -516,6 +516,33 @@ roskilde-domkirke/                ← hovedalbummet, navn efter 5.6
 - Kun titler, beskrivelser og fotograf kommer med, se regel 7.
 - SFB-afspilleren skal kunne vise et galleriarkiv som zip-fil. Det kan den fra version 0.9: Hovedalbummet bliver ét kort, og underalbummene åbnes inde fra det. Zip-filen må være lavet med Galleriarkiv eller med fx Finders «Komprimer».
 
+### 5.9 Låst fil: billeder og tekster bag en kode
+
+En bygger kan tilbyde at låse filen med en kode, så indholdet kun kan ses af dem, der kender koden. Det er «lidt privatliv», fx når billederne endnu ikke er tjekket for rettigheder, eller når et album kun er til familien. Det er ikke stærk sikkerhed. Indtil videre har kun **Album · Bygger** (fra 3.4) en lås.
+
+**Det kan ses uden koden:** titlen, stedet og de 15 Dublin Core-felter (både i `<head>` og i «Om denne fil»), så filen stadig kan findes og arkiveres, også i søgeportalen. «Gem filen» virker også uden koden.
+**Det kan kun ses med koden:** billederne, billedteksterne, beskrivelsen og knappen i bunden. Der er ingen favicon, og `og:description` laves ud fra `dc.description`. Søgeindekset finder derfor heller ikke noget billede at lave en miniature af.
+
+**Sådan låses det.** Indholdet krypteres med browserens indbyggede Web Crypto: AES-GCM med en 256-bit nøgle, som udledes af koden med PBKDF2-SHA256 (600.000 gentagelser og et tilfældigt salt på 16 bytes), som i Pengeskab. Koden normaliseres med NFC. Teksterne og den private HTML krypteres samlet, og hvert billede krypteres for sig med sin egen IV, så filen ikke bliver større end en almindelig fil. Den låste del ligger i sin egen blok:
+
+```html
+<script type="application/json" id="album-laas">
+{ "v": 1, "kdf": "PBKDF2-SHA256", "iter": 600000, "salt": "…",
+  "tekst": { "iv": "…", "ct": "…" },
+  "billeder": [ { "iv": "…", "ct": "…", "type": "image/jpeg" } ] }
+</script>
+```
+
+`builder-source-data` får `"laast": true` og indeholder kun det, der må ses uden koden. Beskrivelse, knap og billedtekster ligger i `tekst` sammen med den private HTML, hvor billederne har `data-laas="nummer"` i stedet for `src`.
+
+**Regler:**
+- Koden skal være mindst 6 tegn, og den skrives to gange. Byggeren foreslår et ord eller en lille sætning frem for tal.
+- Byggeren siger tydeligt, at **en glemt kode ikke kan genskabes**, og hvad der kan ses uden koden, også at `dc.description` udfyldes af sig selv fra beskrivelsen.
+- Når filen låses op, vises indholdet med billederne som `blob:`-adresser. «Gem filen» gemmer altid filen, som den var, før den blev låst op, så den forbliver låst.
+- Byggeren kan indlæse en låst fil, når koden skrives. Filen låses så igen med samme kode, når den gemmes, medmindre låsen slås fra.
+- Kan browseren ikke kryptere (fx en side uden https), siger filen det i stedet for at fejle stille.
+- Låsen er en valgfri tilføjelse. `builderVersion` tælles derfor ikke op, så alle filer fra før kan indlæses som hidtil.
+
 ---
 
 ## 6. Markdown i tekstfelter
@@ -748,6 +775,9 @@ Udgiverlisten i prompten skal altid svare til `PUBLISHERS` i 4.1. Kommer der en 
 ---
 
 ## 12. Ændringslog
+
+**Version 2.27 — december 2026.**
+- Nyt afsnit 5.9: **Låst fil.** En bygger kan låse billeder og tekster med en kode (AES-GCM, PBKDF2-SHA256, 600.000 gentagelser). Titel, sted og Dublin Core kan stadig ses, så filen kan findes i søgeportalen. Først i Album · Bygger 3.4 (også i den frie udgave). `builderVersion` er uændret (3), fordi låsen er valgfri.
 
 **Version 2.26 — november 2026.**
 - Afsnit 7: feltet **Indlæs eksisterende … (valgfri)** tager imod en fil med træk og slip, og en fil, der slippes et andet sted på siden, åbnes ikke af browseren. Gælder alle 13 byggere med feltet: Sidebygger 1.8, Album 3.3, Bog 4.3, Enkeltbillede 3.3, Før og nu 2.2, Henvisning 2.2, Lydfortælling 4.2, Mediekort 2.2, Piwigo Album 2.2, Podcastserie 1.1, Præsentation 1.2, Samling 2.2 og Vejledning 2.1. Filformatet er uændret.

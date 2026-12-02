@@ -77,6 +77,8 @@ Den frie udgave laves automatisk ud fra foreningernes byggere, så forbedringer 
 
 Til begyndere er der startsiden **«Lav dit første album»** (`fri/kom-i-gang-album.html`, november 2026). Idéen kom fra workshops med seniorer, hvor flere blev overvældede af de mange muligheder. Siden viser kun det, der skal bruges, i tre trin med skærmbilleder: Album først og bagefter Enkeltbillede, Før og Nu og Fotolab. Den kan hentes for sig som en lille startpakke (`fri/kom-i-gang-album.zip`). Siden virkede så godt, at der kom en startside nr. 2: **«Lav dit første talende billede»** (`fri/kom-i-gang-lyd.html`, november 2026), hvor man optager en fortælling om et gammelt billede med Feltoptageren, klipper i Lydlab og laver et mediekort. Den har sin egen startpakke (`fri/kom-i-gang-lyd.zip`).
 
+**Låste album (december 2026).** Efter ønske fra brugere kan et album i Album · Bygger låses med en kode, fx når billederne endnu skal tjekkes for rettigheder, eller albummet kun er til familien. Billeder og tekster krypteres som i Pengeskab, mens titel, sted og Dublin Core stadig kan ses og findes i søgeportalen. Det er «lidt privatliv», ikke stærk sikkerhed, og en glemt kode kan ikke genskabes (standardens 5.9). Virker det godt, kan låsen komme i flere byggere, fx Enkeltbillede.
+
 ## Det, projektet holder fast i
 
 - **Én fil pr. værktøj og pr. resultat.** Intet skal installeres, og intet afhænger af fremmede tjenester.
