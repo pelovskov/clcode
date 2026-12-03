@@ -31,6 +31,7 @@
   .check{ display:flex; align-items:flex-start; gap:10px; cursor:pointer; font-weight:400; text-transform:none; letter-spacing:0; font-size:14.5px; line-height:1.45; }
   .check input{ width:18px; height:18px; margin:1px 0 0; flex:0 0 18px; accent-color:var(--accent-ui, #385261); cursor:pointer; }
   .check span strong{ font-weight:650; }
+  .check[hidden]{ display:none; }
   .hint code{ background:#e5dfcd; padding:1px 5px; border-radius:3px; font-size:13px; }
   input[type=text], input[type=url], input[type=password], textarea{
     width:100%; padding:11px 13px; border:1px solid var(--line); background:#fff;
@@ -149,7 +150,7 @@
 
 <div class="topbar">
   <h1>Album · Bygger</h1>
-  <span>Lav et billedalbum som én fil, hvor billederne kan klikkes store · kører lokalt, ingen server · version 3.4</span>
+  <span>Lav et billedalbum som én fil, hvor billederne kan klikkes store · kører lokalt, ingen server · version 3.5</span>
 </div>
 
 <div class="layout">
@@ -249,6 +250,16 @@
     </div>
     <div class="imggrid" id="grid"></div>
     <p class="empty-note" id="emptyNote">Der er ingen billeder endnu. Tryk på "Tilføj billeder" for at vælge nogle.</p>
+
+    <div class="field" style="margin-top:16px">
+      <div class="check-row">
+        <label class="check"><input type="checkbox" id="blandTil">
+          <span><strong>Bland billederne, hver gang albummet åbnes</strong></span></label>
+        <label class="check" id="blandForsteRaekke" hidden><input type="checkbox" id="blandForste" checked>
+          <span>Det første billede bliver stående først</span></label>
+      </div>
+      <div class="hint">Til album, hvor rækkefølgen ikke betyder noget. Hver gang nogen åbner albummet, kommer billederne i en ny rækkefølge, så det føles, som om der er noget nyt at se. Din egen rækkefølge bliver gemt i filen, så den er der stadig, hvis du slår blandingen fra igen.</div>
+    </div>
 
     <!-- 4. Knap i bunden -->
     <div class="sectionhead">Knap i bunden (valgfri)</div>
@@ -533,8 +544,27 @@ body.dark .laas-besked{color:var(--ink) !important;}
   var lbCap = document.getElementById("lbCap");
   var current = 0, lastFocused = null;
 
+  /* --- Bland billederne, hver gang albummet åbnes (valgfrit) ---
+     Din egen rækkefølge huskes (oprindelig), så «Gem filen» gemmer den. */
+  var oprindelig = null;
+  function blandBilleder(){
+    var grid = document.querySelector(".grid");
+    if (!CFG.bland || !grid) return;
+    var alle = Array.prototype.slice.call(grid.querySelectorAll("figure.shot"));
+    oprindelig = alle.slice();
+    var fast = CFG.blandForste ? alle.shift() : null;
+    for (var i = alle.length - 1; i > 0; i--){ var j = Math.floor(Math.random() * (i + 1)); var t = alle[i]; alle[i] = alle[j]; alle[j] = t; }
+    if (fast) alle.unshift(fast);
+    alle.forEach(function(f){ grid.appendChild(f); });
+  }
+  function iOrden(liste){
+    var grid = document.querySelector(".grid");
+    if (grid && liste) liste.forEach(function(f){ grid.appendChild(f); });
+  }
+
   // Billederne samles her. Et låst album gør det først, når det er låst op.
   function samlBilleder(){
+    blandBilleder();
     figures = Array.prototype.slice.call(document.querySelectorAll("figure.shot"));
     shots = figures.map(function(fig){
       var cap = fig.querySelector("figcaption");
@@ -665,7 +695,11 @@ body.dark .laas-besked{color:var(--ink) !important;}
       if (kopiBar && kopiBar.getAttribute("data-mode") === "auto") kopiBar.classList.remove("show");
       full = "<!DOCTYPE html>\n" + laastKopi.outerHTML;
     } else {
+      // Gem din egen rækkefølge, ikke den tilfældige.
+      var blandet = oprindelig ? figures.slice() : null;
+      if (oprindelig) iOrden(oprindelig);
       full = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      if (blandet) iOrden(blandet);
     }
     if (bar2 && barWasShown) bar2.classList.add("show");
     if (wasDark){
@@ -729,7 +763,8 @@ body.dark .laas-besked{color:var(--ink) !important;}
 
 <script>
 /* ==========================================================================
-   Album · Bygger — version 3.4, efter Builder-standard 2.3 (oktober 2026)
+   Album · Bygger — version 3.5, efter Builder-standard 2.3 (oktober 2026)
+   3.5: Billederne kan blandes, hver gang albummet åbnes (december 2026). Se blandBilleder().
    3.4: Albummet kan låses med en kode (december 2026). Se laasAlbum().
    3.1: læser også sidecar-filer fra Billedarkiv (afsnit 8.1).
    Referenceimplementering: Sidebygger (side-bygger.html, v1.3)
@@ -751,6 +786,7 @@ const state = {
   homeMode:'auto', homeLabel:'', homeUrl:'',
   visGem:true, visOmFil:true,
   laasTil:false, laasKode:'', laasKode2:'',
+  bland:false, blandForste:true,
   taellerBlock:'',
   favicon:'', faviconFor:''
 };
@@ -1137,6 +1173,7 @@ function buildAlbumHTML(s, isPreview, laas){
     shareImage: s.shareImage,
     homeMode: homeMode, homeLabel: s.homeLabel, homeUrl: s.homeUrl,
     visGem: s.visGem !== false, visOmFil: s.visOmFil !== false,
+    bland: !!s.bland, blandForste: s.blandForste !== false,
     dublinCore: dc
   } : {
     format: FORMAT_NAME, builderVersion: BUILDER_VERSION,
@@ -1146,6 +1183,7 @@ function buildAlbumHTML(s, isPreview, laas){
     images: ready.map(img => ({ title: img.title || '', description: img.description || '', alt: img.alt || '', takenTime: img.takenTime || null })),
     homeMode: homeMode, homeLabel: s.homeLabel, homeUrl: s.homeUrl,
     visGem: s.visGem !== false, visOmFil: s.visOmFil !== false,
+    bland: !!s.bland, blandForste: s.blandForste !== false,
     dublinCore: dc
   };
 
@@ -1163,7 +1201,10 @@ function buildAlbumHTML(s, isPreview, laas){
       + '</div>\n<div id="laasIndhold" hidden></div>\n'
     : '';
   const taellerBlock = (s.taellerBlock && !isPreview) ? '\n' + s.taellerBlock + '\n' : '';
+  // Blandingen sker først, når den færdige fil åbnes. I forhåndsvisningen ville
+  // billederne ellers hoppe rundt ved hvert tastetryk.
   const cfg = { homeMode: homeMode, homeUrl: homeUrl, fileName: safeName + '.html' };
+  if (s.bland && !isPreview){ cfg.bland = true; cfg.blandForste = s.blandForste !== false; }
 
   return '<!DOCTYPE html>\n<html lang="' + escapeHtml(pageLang) + '">\n<head>\n'
 + '<meta charset="UTF-8">\n'
@@ -1209,6 +1250,7 @@ function buildAlbumHTML(s, isPreview, laas){
 + (s.place.trim() ? '<p class="location">' + escapeHtml(s.place.trim()) + '</p>' : '')
 + (laas ? '' : priv.introBlock)
 + (trimmed ? '<p class="preview-note">Forhåndsvisningen viser de første ' + PREVIEW_MAX + ' billeder. Alle ' + ready.length + ' kommer med i den færdige fil.</p>' : '')
++ (isPreview && s.bland ? '<p class="preview-note">Billederne blandes, hver gang den færdige fil åbnes' + (s.blandForste !== false ? ', men det første billede bliver stående først' : '') + '. Her vises din egen rækkefølge.</p>' : '')
 + (isPreview && s.laasTil ? '<p class="preview-note">Albummet bliver låst med koden, når du gemmer det. Forhåndsvisningen viser det, som det ser ud, når det er låst op.</p>' : '')
 + '</div>\n'
 + (laas ? laasBlock : priv.grid + priv.ctaBlock)
@@ -1338,6 +1380,9 @@ function readForm(){
   state.homeUrl = $('homeUrl').value;
   state.visGem = $('visGem').checked;
   state.visOmFil = $('visOmFil').checked;
+  state.bland = $('blandTil').checked;
+  state.blandForste = $('blandForste').checked;
+  $('blandForsteRaekke').hidden = !state.bland;
   state.laasTil = $('laasTil').checked;
   state.laasKode = $('laasKode').value;
   state.laasKode2 = $('laasKode2').value;
@@ -1362,7 +1407,7 @@ function renderPreview(){
 }
 
 ['albumTitle','albumPlace','albumDesc','shareImage','ctaText','ctaUrl',
- 'homeMode','homeLabel','homeUrl','visGem','visOmFil'].forEach(id => {
+ 'homeMode','homeLabel','homeUrl','visGem','visOmFil','blandTil','blandForste'].forEach(id => {
   const el = $(id);
   if (!el) return;
   el.addEventListener('input', renderPreview);
@@ -1954,6 +1999,8 @@ function anvendIndlaest(data, srcs, text, fileName){
     setField('homeUrl', data.homeUrl);
     $('visGem').checked = data.visGem !== false;
     $('visOmFil').checked = data.visOmFil !== false;
+    $('blandTil').checked = !!data.bland;
+    $('blandForste').checked = data.blandForste !== false;
     selectTheme(data.theme || 'original');
     publisherFixed = '';
     fillDcFields(data.dublinCore || {});
