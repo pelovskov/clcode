@@ -30,6 +30,7 @@ Lægger du en app op igen med samme filnavn, bliver den gamle skiftet ud, og lin
 | `index.php` | Søgesiden. Den er offentlig. |
 | `upload.php` | Læg filer op (kræver login). |
 | `admin.php` | Slet filer, byg søgesiden forfra, ret overskrift, opret og luk redaktører, se hvem der har gjort hvad. |
+| `projekter.php` | Læg sider op til mappen `projekter/` i roden af webhotellet (til hjemmesiden skovapps.dk). De kommer **ikke** på søgesiden. Kun for superadmins. |
 | `statistik.php` | Besøg, mest åbnede filer og søgeord. Kræver login. |
 | `vis.php` | Mellemstation, som tæller et klik og straks åbner filen. Søgesiden linker hertil. |
 | `tilfaeldig.php` | Åbner en tilfældig fil. `tilfaeldig.php?type=Software` vælger kun blandt apps. |
@@ -66,6 +67,23 @@ Får du **500 Internal Server Error** på filerne i `filer/`, tillader webhotell
 - Lægger du filer op eller sletter du dem med FTP, så tryk **Byg søgesiden forfra** på admin-siden.
 - Fem forkerte adgangskoder fra samme sted giver 15 minutters pause.
 - Statistikken gemmer kun tal: ingen IP-adresser og ingen cookies.
+
+## Projektsider til hjemmesiden
+
+Hjemmesiden skovapps.dk viser projekter, hvis sider (fx lavet i Sidebyggeren) ligger i mappen `projekter/` i roden af webhotellet, ved siden af `apps/`.
+Dem kan du lægge op på siden **Projekter** (`projekter.php`) med træk og slip, ligesom på upload-siden:
+
+- Kun superadmins kan se og bruge siden, fordi filerne lægges uden for søgeportalens egen mappe.
+- Siderne bliver **ikke** indekseret og kommer ikke på søgesiden eller i offline-kopien.
+- En side med samme navn som en eksisterende erstatter den gamle, også hvis store og små bogstaver er forskellige. Linket er det samme.
+- Kun `.html`- og `.htm`-filer, der ligner en HTML-side, tages imod. `index.html` kan ikke lægges op her.
+- Slettede sider lægges i `data/papirkurv/` med `projekter_` i navnet og kan hentes tilbage med FTP.
+- Siden viser alle sider i mappen, også dem, der er lagt op med FTP.
+
+Mappen `projekter/` skal findes og må gerne have samme rettigheder som `filer/`. Ligger den et andet sted end ved siden af `apps/`,
+så skriv stien i `config.php` (se `config-eksempel.php`).
+
+Sider fra Byggerne med billeder og lyd indeni kan være store. Tjek grænsen under knappen: den sættes af webhotellet (`upload_max_filesize` og `post_max_size`).
 
 ## Offline-kopi
 
