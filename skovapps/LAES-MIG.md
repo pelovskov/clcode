@@ -30,7 +30,7 @@ Lægger du en app op igen med samme filnavn, bliver den gamle skiftet ud, og lin
 | `index.php` | Søgesiden. Den er offentlig. |
 | `upload.php` | Læg filer op (kræver login). |
 | `admin.php` | Slet filer, byg søgesiden forfra, ret overskrift, opret og luk redaktører, se hvem der har gjort hvad. |
-| `projekter.php` | Læg sider op til mappen `projekter/` i roden af webhotellet (til hjemmesiden skovapps.dk). De kommer **ikke** på søgesiden. Kun for superadmins. |
+| `projekter.php` | Læg sider op til mappen `projekter/` og hjemmesidens `site.json` i roden af webhotellet (til hjemmesiden skovapps.dk). De kommer **ikke** på søgesiden. Kun for superadmins. |
 | `statistik.php` | Besøg, mest åbnede filer og søgeord. Kræver login. |
 | `vis.php` | Mellemstation, som tæller et klik og straks åbner filen. Søgesiden linker hertil. |
 | `tilfaeldig.php` | Åbner en tilfældig fil. `tilfaeldig.php?type=Software` vælger kun blandt apps. |
@@ -79,6 +79,15 @@ Dem kan du lægge op på siden **Projekter** (`projekter.php`) med træk og slip
 - Kun `.html`- og `.htm`-filer, der ligner en HTML-side, tages imod. `index.html` kan ikke lægges op her.
 - Slettede sider lægges i `data/papirkurv/` med `projekter_` i navnet og kan hentes tilbage med FTP.
 - Siden viser alle sider i mappen, også dem, der er lagt op med FTP.
+
+### site.json
+
+Samme side har en boks til hjemmesidens indholdsfil `site.json`, som ligger i roden af webhotellet. Gem filen på hjemmesidens redigeringsside, og træk den ned i boksen (eller vælg den og tryk **Læg site.json op**).
+
+- Filen kontrolleres først. Er den ikke gyldig JSON, bliver den gamle liggende, og du får at vide hvorfor.
+- Den gamle `site.json` gemmes altid som sikkerhedskopi i `data/site-json/`. De 10 nyeste bliver gemt.
+- Under **Sikkerhedskopier** kan du hente en tidligere udgave tilbage med ét klik.
+- Ligger `site.json` et andet sted, så skriv stien i `config.php` som `$SITE_JSON`.
 
 Mappen `projekter/` skal findes og må gerne have samme rettigheder som `filer/`. Ligger den et andet sted end ved siden af `apps/`,
 så skriv stien i `config.php` (se `config-eksempel.php`).

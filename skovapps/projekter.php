@@ -6,6 +6,8 @@
    indekseret. En side med samme navn som en eksisterende erstatter den gamle.
    Slettede sider lægges i data/papirkurv/. Kun for superadmins, fordi siderne
    lægges uden for søgeportalens egen mappe.
+   Her kan også hjemmesidens site.json lægges op. Den kontrolleres (skal være gyldig
+   JSON), og den gamle gemmes først som sikkerhedskopi, så den kan hentes tilbage.
    ========================================================================= */
 
 require __DIR__ . '/faelles.php';
@@ -52,6 +54,49 @@ function projekt_titel(string $sti, string $navn): string
         if ($t !== '') return mb_substr($t, 0, 150);
     }
     return $navn;
+}
+
+/* ---- site.json ---- */
+function site_kopier(): array
+{
+    $ud = [];
+    foreach (is_dir(SITE_BACKUP) ? (scandir(SITE_BACKUP) ?: []) : [] as $f) {
+        if (preg_match('/^\d{4}-\d{2}-\d{2}_\d{6}_site\.json$/', $f)) $ud[] = $f;
+    }
+    rsort($ud);   // nyeste først (navnet begynder med dato og tid)
+    return $ud;
+}
+
+/* Gemmer den nuværende site.json som sikkerhedskopi og rydder op, så kun de nyeste bliver. */
+function site_tag_kopi(): bool
+{
+    if (!is_file(SITE_JSON)) return true;
+    if (!is_dir(SITE_BACKUP) && !@mkdir(SITE_BACKUP, 0755, true)) return false;
+    $navn = date('Y-m-d_His') . '_site.json';
+    if (!copy(SITE_JSON, SITE_BACKUP . '/' . $navn)) return false;
+    foreach (array_slice(site_kopier(), SITE_KOPIER) as $gammel) @unlink(SITE_BACKUP . '/' . $gammel);
+    return true;
+}
+
+/* Kontrollerer indholdet og skriver det som site.json. Returnerer en fejltekst eller ''. */
+function site_skriv(string $indhold): string
+{
+    if (strlen($indhold) > 2 * 1024 * 1024) return 'filen er for stor til at være en site.json';
+    $indhold = preg_replace('/^\xEF\xBB\xBF/', '', $indhold);   // BOM fra nogle teksteditorer
+    $data = json_decode($indhold, true);
+    if (!is_array($data) || ($data && array_keys($data) === range(0, count($data) - 1))) {
+        return json_last_error() !== JSON_ERROR_NONE
+            ? 'filen er ikke gyldig JSON, så den er ikke lagt op (' . json_last_error_msg() . '). Den gamle site.json er urørt'
+            : 'filen er gyldig JSON, men ligner ikke en site.json. Den gamle er urørt';
+    }
+    $mappe = dirname(SITE_JSON);
+    if (!is_dir($mappe) || !is_writable($mappe)) return 'serveren må ikke skrive i ' . $mappe;
+    if (!site_tag_kopi()) return 'den gamle site.json kunne ikke gemmes som sikkerhedskopi, så intet er ændret';
+    $tmp = $mappe . '/.site-' . bin2hex(random_bytes(6));
+    if (file_put_contents($tmp, $indhold) === false) return 'filen kunne ikke gemmes på serveren';
+    @chmod($tmp, 0644);
+    if (!rename($tmp, SITE_JSON)) { @unlink($tmp); return 'filen kunne ikke gemmes på serveren'; }
+    return '';
 }
 
 /* ---- Én fil ---- */
@@ -115,6 +160,8 @@ function haandter_projekt(string $origNavn, string $tmp, int $fejlkode, string $
 $resultater = [];
 $generelFejl = '';
 $besked = '';
+$siteBesked = '';
+$siteFejl = '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $laengde = (int)($_SERVER['CONTENT_LENGTH'] ?? 0);
@@ -123,6 +170,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                      . menneske_str(maks_upload()) . '). Læg færre eller mindre filer op ad gangen.';
     } elseif (!csrf_ok()) {
         $generelFejl = 'Siden var udløbet. Genindlæs siden og prøv igen.';
+    } elseif (($_POST['handling'] ?? '') === 'site') {
+        $f = $_FILES['site'] ?? null;
+        if (!$f || is_array($f['name']) || (int)$f['error'] === UPLOAD_ERR_NO_FILE) {
+            $siteFejl = 'Vælg først en site.json.';
+        } elseif ((int)$f['error'] !== UPLOAD_ERR_OK || !is_uploaded_file((string)$f['tmp_name'])) {
+            $siteFejl = 'Filen kom ikke helt frem. Prøv igen.';
+        } elseif (!preg_match('/\.json$/i', (string)$f['name'])) {
+            $siteFejl = 'Det skal være en .json-fil, fx site.json.';
+        } else {
+            $fejl = med_laas(fn() => site_skriv((string)file_get_contents((string)$f['tmp_name'])));
+            if ($fejl !== '') {
+                $siteFejl = ucfirst($fejl) . '.';
+            } else {
+                log_haendelse($bruger, 'lagde site.json op');
+                $siteBesked = 'site.json er lagt op, og hjemmesiden bruger den nu. Den gamle er gemt som sikkerhedskopi.';
+            }
+        }
+    } elseif (($_POST['handling'] ?? '') === 'gendan') {
+        $navn = (string)($_POST['kopi'] ?? '');
+        if (!in_array($navn, site_kopier(), true)) {
+            $siteFejl = 'Sikkerhedskopien findes ikke længere.';
+        } else {
+            $fejl = med_laas(fn() => site_skriv((string)file_get_contents(SITE_BACKUP . '/' . $navn)));
+            if ($fejl !== '') {
+                $siteFejl = ucfirst($fejl) . '.';
+            } else {
+                log_haendelse($bruger, 'hentede site.json tilbage fra ' . $navn);
+                $siteBesked = 'site.json er hentet tilbage fra kopien ' . $navn . '. Den, der lå der før, er også gemt som kopi.';
+            }
+        }
     } elseif (($_POST['handling'] ?? '') === 'slet') {
         $navn = rens_filnavn((string)($_POST['fil'] ?? ''));
         if ($navn === null || !is_file(PROJEKT_MAPPE . '/' . $navn)) {
@@ -176,7 +253,11 @@ if (is_dir(PROJEKT_MAPPE)) {
     uasort($sider, fn($a, $b) => $b['tid'] <=> $a['tid']);
 }
 
-side_top('Projektsider', 'Sider til hjemmesidens projekter. De kommer ikke på søgesiden.', $bruger, 'projekter');
+$siteFindes = is_file(SITE_JSON);
+$siteKopier = site_kopier();
+$siteUrl = '../' . basename(SITE_JSON);
+
+side_top('Projekter', 'Hjemmesidens projektsider og site.json. De kommer ikke på søgesiden.', $bruger, 'projekter');
 ?>
 
 <section class="panel" aria-labelledby="h-upload">
@@ -235,6 +316,92 @@ side_top('Projektsider', 'Sider til hjemmesidens projekter. De kommer ikke på s
 <?php endif; ?>
   </div>
 </section>
+
+<?php if ($siteBesked !== '' || $siteFejl !== ''): ?>
+<script>addEventListener("DOMContentLoaded", () => document.getElementById("siteSektion").scrollIntoView());</script>
+<?php endif; ?>
+<section class="panel" aria-labelledby="h-site" id="siteSektion">
+  <h2 id="h-site">Hjemmesidens site.json</h2>
+  <p>Al tekst på hjemmesiden ligger i <code>site.json</code> i roden af webhotellet. Gem filen fra
+  hjemmesidens redigeringsside, og læg den op her. Den bliver kontrolleret først: er den ikke gyldig,
+  bliver den gamle liggende. Den gamle gemmes altid som sikkerhedskopi, så du kan fortryde.</p>
+<?php if ($siteFindes): ?>
+  <p class="hint">Nuværende: <a href="<?= h($siteUrl) ?>" target="_blank" rel="noopener"><?= h(basename(SITE_JSON)) ?></a>
+  · <?= h(menneske_str((int)filesize(SITE_JSON))) ?> · ændret <?= h(dansk_tid((int)filemtime(SITE_JSON))) ?></p>
+<?php else: ?>
+  <p class="hint">Der ligger ingen <code>site.json</code> i <code><?= h(dirname(SITE_JSON)) ?></code> endnu.</p>
+<?php endif; ?>
+
+<?php if ($siteBesked !== ''): ?>
+  <div class="besked" role="status" style="margin-bottom:.8rem"><p><?= h($siteBesked) ?></p></div>
+<?php endif; ?>
+<?php if ($siteFejl !== ''): ?>
+  <div class="besked fejl-b" role="alert" style="margin-bottom:.8rem"><p><?= h($siteFejl) ?></p></div>
+<?php endif; ?>
+  <form id="siteForm" method="post" action="projekter.php" enctype="multipart/form-data">
+    <?= csrf_felt() ?>
+    <input type="hidden" name="handling" value="site">
+    <label for="siteFil" class="felt">Vælg site.json</label>
+    <input id="siteFil" name="site" type="file" accept=".json,application/json">
+    <button class="rolig" type="button" id="siteVaelg" hidden>Vælg site.json</button>
+    <span class="hint" id="siteValgt"></span>
+    <div id="siteZone" class="site-zone" hidden>Træk site.json herned – så lægges den op med det samme</div>
+    <div class="filvalg">
+      <button class="stor" type="submit">Læg site.json op</button>
+    </div>
+  </form>
+
+<?php if ($siteKopier): ?>
+  <details class="filvis">
+    <summary>Sikkerhedskopier (<?= count($siteKopier) ?>)</summary>
+    <p class="hint">De <?= SITE_KOPIER ?> nyeste gemmes. «Hent tilbage» lægger kopien ind som site.json igen.</p>
+    <ul class="liste">
+<?php foreach ($siteKopier as $k):
+        $ts = DateTime::createFromFormat('Y-m-d_His', substr($k, 0, 17)); ?>
+      <li><span class="hoved">
+        <span class="t"><?= h($ts ? dansk_tid($ts->getTimestamp()) : $k) ?></span>
+        <span class="m"><?= h($k) ?> · <?= h(menneske_str((int)filesize(SITE_BACKUP . '/' . $k))) ?></span>
+      </span>
+      <form method="post" action="projekter.php" onsubmit="return confirm('Hent site.json tilbage fra denne kopi?')">
+        <?= csrf_felt() ?>
+        <input type="hidden" name="handling" value="gendan">
+        <input type="hidden" name="kopi" value="<?= h($k) ?>">
+        <button class="rolig" type="submit">Hent tilbage</button>
+      </form></li>
+<?php endforeach; ?>
+    </ul>
+  </details>
+<?php endif; ?>
+</section>
+
+<style>
+.site-zone{border:3px dashed var(--line);border-radius:10px;padding:1.1rem 1rem;text-align:center;
+  color:var(--muted);font-size:1rem;margin-top:.7rem}
+.site-zone.over{border-color:var(--accent);background:var(--paper-dim);color:var(--ink)}
+</style>
+<script>
+/* Træk site.json ned i feltet, så sendes den med det samme. */
+(function(){
+  const form = document.getElementById("siteForm");
+  const input = document.getElementById("siteFil");
+  const zone = document.getElementById("siteZone");
+  const vaelg = document.getElementById("siteVaelg"), valgt = document.getElementById("siteValgt");
+  input.classList.add("visuelt-skjult"); input.tabIndex = -1;
+  form.querySelector('label[for="siteFil"]').classList.add("visuelt-skjult");
+  vaelg.hidden = false; zone.hidden = false;
+  vaelg.addEventListener("click", () => input.click());
+  input.addEventListener("change", () => { valgt.textContent = input.files[0] ? " " + input.files[0].name : ""; });
+  ["dragenter","dragover"].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.add("over"); }));
+  ["dragleave","drop"].forEach(t => zone.addEventListener(t, e => { e.preventDefault(); zone.classList.remove("over"); }));
+  zone.addEventListener("drop", e => {
+    const f = Array.from(e.dataTransfer.files).find(x => /\.json$/i.test(x.name));
+    if (!f){ zone.textContent = "Det var ikke en .json-fil. Prøv igen."; return; }
+    const dt = new DataTransfer(); dt.items.add(f); input.files = dt.files;
+    zone.textContent = "Sender " + f.name + " …";
+    form.submit();
+  });
+})();
+</script>
 
 <section class="panel" aria-labelledby="h-sider" id="siderSektion">
   <h2 id="h-sider">Sider i projekter/ (<?= count($sider) ?>)</h2>
