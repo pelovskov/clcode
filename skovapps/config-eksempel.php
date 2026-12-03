@@ -34,5 +34,7 @@ $TILLAD_HASH_SIDE = true;
    $PROJEKT_URL er adressen til mappen set fra søgeportalen. */
 // $PROJEKT_MAPPE = __DIR__ . '/../projekter';
 // $PROJEKT_URL   = '../projekter';
+/* Hjemmesidens site.json, som også kan lægges op på siden «Projekter». Standard er roden af webhotellet. */
+// $SITE_JSON     = __DIR__ . '/../site.json';
 
 date_default_timezone_set('Europe/Copenhagen');

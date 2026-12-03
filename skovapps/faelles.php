@@ -42,6 +42,11 @@ define('THUMB_MAPPE',   FIL_MAPPE . '/thumbs');               // små billeder t
 define('PROJEKT_MAPPE', rtrim((string)($PROJEKT_MAPPE ?? dirname(__DIR__) . '/projekter'), '/'));
 define('PROJEKT_URL',   rtrim((string)($PROJEKT_URL ?? '../projekter'), '/') . '/');
 define('PROJEKT_LOG',   DATA_MAPPE . '/projekter.json');      // hvem lagde hvilken projektside op
+/* Hjemmesidens indholdsfil site.json i roden af webhotellet. Kan lægges op på siden projekter.php.
+   Den gamle fil gemmes først som sikkerhedskopi i data/site-json/ (de 10 nyeste). */
+define('SITE_JSON',     (string)($SITE_JSON ?? dirname(__DIR__) . '/site.json'));
+define('SITE_BACKUP',   DATA_MAPPE . '/site-json');
+const SITE_KOPIER = 10;
 const THUMB_B = 240;
 const THUMB_H = 180;
 
