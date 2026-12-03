@@ -29,4 +29,10 @@ $STANDARD_UNDERTITEL = 'Poul Erik Løvskov';
    Sæt til false, når alle brugere er oprettet. */
 $TILLAD_HASH_SIDE = true;
 
+/* Mappen til hjemmesidens projektsider (siden «Projekter»). Standard er mappen projekter/
+   ved siden af søgeportalens mappe, fx public_html/projekter. Ret kun, hvis den ligger et andet sted.
+   $PROJEKT_URL er adressen til mappen set fra søgeportalen. */
+// $PROJEKT_MAPPE = __DIR__ . '/../projekter';
+// $PROJEKT_URL   = '../projekter';
+
 date_default_timezone_set('Europe/Copenhagen');

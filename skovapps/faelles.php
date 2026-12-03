@@ -36,6 +36,12 @@ define('LOGIN_FORSOEG', DATA_MAPPE . '/login-forsoeg.json');
 define('BRUGER_FIL',    DATA_MAPPE . '/brugere.json');        // redaktører, oprettet på admin-siden
 define('STATISTIK_FIL', DATA_MAPPE . '/statistik.json');     // besøg, klik og søgeord (kun tal)
 define('THUMB_MAPPE',   FIL_MAPPE . '/thumbs');               // små billeder til søgesiden (240 × 180 px)
+/* Mappen projekter/ i roden af webhotellet (ved siden af denne mappe). Her ligger sider til
+   det lille CMS, fx lavet i Sidebyggeren. De lægges op på siden projekter.php og kommer
+   IKKE på søgesiden. Kan ændres i config.php med $PROJEKT_MAPPE og $PROJEKT_URL. */
+define('PROJEKT_MAPPE', rtrim((string)($PROJEKT_MAPPE ?? dirname(__DIR__) . '/projekter'), '/'));
+define('PROJEKT_URL',   rtrim((string)($PROJEKT_URL ?? '../projekter'), '/') . '/');
+define('PROJEKT_LOG',   DATA_MAPPE . '/projekter.json');      // hvem lagde hvilken projektside op
 const THUMB_B = 240;
 const THUMB_H = 180;
 
@@ -1471,7 +1477,10 @@ function side_top(string $titel, string $sub, ?string $bruger, string $aktiv = '
     $nav = '';
     if ($bruger !== null) {
         $pkt = [['index.php', 'Søgesiden', ''], ['upload.php', 'Læg filer op', 'upload'], ['statistik.php', 'Statistik', 'statistik']];
-        if (er_admin($bruger)) $pkt[] = ['admin.php', 'Admin', 'admin'];
+        if (er_admin($bruger)) {
+            $pkt[] = ['projekter.php', 'Projekter', 'projekter'];
+            $pkt[] = ['admin.php', 'Admin', 'admin'];
+        }
         $nav = '<nav aria-label="Menu"><ul>';
         foreach ($pkt as [$url, $txt, $id]) {
             $nav .= '<li><a href="' . $url . '"' . ($id !== '' && $id === $aktiv ? ' aria-current="page"' : '')
