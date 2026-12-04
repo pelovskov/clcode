@@ -1,7 +1,7 @@
 # Builder-standard
 
 **Fælles specifikation for værktøjskassen**
-Version 2.28 · december 2026
+Version 2.29 · december 2026
 
 Referenceimplementering: **Sidebygger** (`side-bygger.html`, version 1.5).
 Når noget er i tvivl, er det referencefilen der gælder.
@@ -561,9 +561,9 @@ Alle apps understøtter den samme lille delmængde.
 | `[tekst](https://…)` | link, åbner i nyt faneblad |
 | `---` | vandret streg |
 | `` `kode` `` | kode med baggrund |
-| `+++ Læs mere om …` … `+++` | et felt, der kan foldes ud (kun Sidebygger indtil videre, se nedenfor) |
+| `+++ Læs mere om …` … `+++` | et felt, der kan foldes ud (se nedenfor) |
 
-**Læs mere (`+++`).** En linje, der begynder med `+++`, åbner et felt, som er foldet sammen, når siden åbnes. Ordene efter `+++` bliver knappens tekst; står der intet, hedder knappen «Læs mere». En linje med kun `+++` lukker feltet, og en ny `+++`-linje med tekst lukker det forrige felt og åbner et nyt. Et felt, der ikke lukkes, slutter ved tekstens slutning. Inde i feltet virker al den øvrige Markdown, også `##`. Feltet bliver til `<details class="fold"><summary>…</summary>…</details>`, så det virker med tastatur og skærmlæser uden script. Den færdige fil folder feltet ud, når man følger et link (fx fra menuen) til en overskrift inde i det, og folder alle felter ud ved udskrift. «Gem filen» gemmer felterne foldet sammen. Reglen findes indtil videre kun i Sidebygger (fra 1.9); de andre byggere får den efterhånden, og så rettes tabellen.
+**Læs mere (`+++`).** En linje, der begynder med `+++`, åbner et felt, som er foldet sammen, når siden åbnes. Ordene efter `+++` bliver knappens tekst; står der intet, hedder knappen «Læs mere». En linje med kun `+++` lukker feltet, og en ny `+++`-linje med tekst lukker det forrige felt og åbner et nyt. Et felt, der ikke lukkes, slutter ved tekstens slutning. Inde i feltet virker al den øvrige Markdown, også `##`. Feltet bliver til `<details class="fold"><summary>…</summary>…</details>`, så det virker med tastatur og skærmlæser uden script. Den færdige fil folder feltet ud, når man følger et link (fx fra menuen) til en overskrift inde i det, og folder alle felter ud ved udskrift. «Gem filen» gemmer felterne foldet sammen. `+++`-linjerne kommer ikke med i den automatiske beskrivelse (`dc.description`, `og:description`); teksten inde i feltet gør. Reglen findes i Sidebygger (fra 1.9), Album 3.6, Piwigo Album 2.4, Bog 4.4, Lydfortælling 4.3 og Mediekort 2.3. De øvrige byggere har korte tekstfelter og får den, hvis der bliver brug for det.
 
 Tekst escapes før oversættelsen. Derfor skal reglerne matche den escapede tekst: et citat genkendes som `&gt;` i starten af linjen, ikke som `>`. Sidens titel er `<h1>`, så et enkelt `#` giver også `<h2>`. Hjælpeteksten viser syntaksen med eksempler.
 
@@ -778,6 +778,9 @@ Udgiverlisten i prompten skal altid svare til `PUBLISHERS` i 4.1. Kommer der en 
 ---
 
 ## 12. Ændringslog
+
+**Version 2.29 — december 2026.**
+- Afsnit 6: **Læs mere** (`+++`) findes nu også i Album 3.6, Piwigo Album 2.4, Bog 4.4, Lydfortælling 4.3 og Mediekort 2.3. `+++`-linjerne tages ud af den automatiske beskrivelse i alle seks byggere (Sidebygger 1.10). Filformatet er uændret.
 
 **Version 2.28 — december 2026.**
 - Afsnit 6: ny Markdown-regel **Læs mere** (`+++ titel` … `+++`), der folder tekst sammen i et felt, som læseren selv kan folde ud. Først i Sidebygger 1.9. Filformatet er uændret.

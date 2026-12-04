@@ -116,7 +116,7 @@
 
 <div class="topbar">
   <h1>Bogbygger</h1>
-  <span>Lav en e-bog som én selvstændig fil med forside, kapitler og metadata · kører lokalt, ingen server · version 4.3 · fri udgave</span>
+  <span>Lav en e-bog som én selvstændig fil med forside, kapitler og metadata · kører lokalt, ingen server · version 4.4 · fri udgave</span>
 </div>
 
 <div class="layout">
@@ -213,7 +213,7 @@
     <div class="field">
       <label for="manuscript">Bogens tekst</label>
       <textarea id="manuscript" style="min-height:320px" placeholder="## Kapitel 1&#10;&#10;Her starter fortællingen …"></textarea>
-      <div class="hint">Hver linje der starter med <code>#</code> eller <code>##</code> begynder et nyt kapitel og kommer med i kapitellisten. Du kan også skrive <code>###</code> for en underoverskrift, <code>**fed**</code>, <code>*kursiv*</code>, <code>-</code> for punktliste, <code>1.</code> for nummereret liste, <code>&gt;</code> for citat, <code>[tekst](https://…)</code> for et link, <code>---</code> for en streg og <code>`kode`</code>. Tabeller og tegnede kasser kan ikke bruges. Skriv dem om til punktlister.</div>
+      <div class="hint">Hver linje der starter med <code>#</code> eller <code>##</code> begynder et nyt kapitel og kommer med i kapitellisten. Du kan også skrive <code>###</code> for en underoverskrift, <code>**fed**</code>, <code>*kursiv*</code>, <code>-</code> for punktliste, <code>1.</code> for nummereret liste, <code>&gt;</code> for citat, <code>[tekst](https://…)</code> for et link, <code>---</code> for en streg og <code>`kode`</code>. Tabeller og tegnede kasser kan ikke bruges. Skriv dem om til punktlister. <strong>Læs mere:</strong> en linje med <code>+++ Læs mere om …</code> folder teksten nedenunder sammen, så læseren selv kan folde den ud. Slut med en linje, hvor der kun står <code>+++</code>.</div>
     </div>
 
     <div class="field">
@@ -507,6 +507,7 @@ function escapeHtml(str){
 
 function stripMdToPlain(md, maxLen){
   let t = (md || '')
+    .replace(/^\s*\+{3}.*$/gm, ' ')          // «Læs mere»-linjer (+++) kommer ikke med
     .replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '$1')
     .replace(/[#>*_`~]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -539,7 +540,7 @@ function inlineMd(s){
 function mdToHtml(md){
   if (!md) return '';
   const lines = escapeHtml(md).replace(/\r\n?/g, '\n').split('\n');
-  let html = '', inUl = false, inOl = false, para = [], quote = [];
+  let html = '', inUl = false, inOl = false, para = [], quote = [], inFold = false;
 
   function flushPara(){ if (para.length){ html += '<p>' + inlineMd(para.join('<br>')) + '</p>'; para = []; } }
   function flushQuote(){ if (quote.length){ html += '<blockquote><p>' + inlineMd(quote.join('<br>')) + '</p></blockquote>'; quote = []; } }
@@ -552,6 +553,15 @@ function mdToHtml(md){
   for (const line of lines){
     let m;
     if (/^\s*$/.test(line)){ flushAll(); continue; }
+    // «Læs mere»: +++ med en titel åbner et felt, der kan foldes ud. +++ alene lukker det.
+    if ((m = line.match(/^\+{3}\s*(.*)$/))){
+      flushAll();
+      const titel = m[1].trim();
+      if (inFold){ html += '</details>'; inFold = false; if (!titel) continue; }
+      html += '<details class="fold"><summary>' + inlineMd(titel || 'Læs mere') + '</summary>';
+      inFold = true;
+      continue;
+    }
     if ((m = line.match(/^\s*&gt;\s?(.*)$/))){
       flushPara(); closeLists(); quote.push(m[1]); continue;
     }
@@ -581,6 +591,7 @@ function mdToHtml(md){
     para.push(line);
   }
   flushAll();
+  if (inFold) html += '</details>';
   return html;
 }
 
@@ -890,6 +901,15 @@ function buildBookHTML(s, isPreview){
 + '#toTop svg{width:22px; height:22px; margin:0 auto; display:block;}\n'
 + '#toTop:focus-visible{outline:3px solid var(--acc-text); outline-offset:3px;}\n'
 + '@media (prefers-reduced-motion: reduce){ *{transition:none !important; scroll-behavior:auto !important;} }\n'
++ '.fold{margin:6px 0 20px; border-left:4px solid var(--accent); padding:0 0 0 14px; text-align:left;}\n'
++ '.fold > summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 0; font-weight:700; color:var(--accent);}\n'
++ '.fold > summary::-webkit-details-marker{display:none;}\n'
++ '.fold > summary::before{content:"▸"; display:inline-block; font-size:1.1em; transition:transform .2s;}\n'
++ '.fold[open] > summary::before{transform:rotate(90deg);}\n'
++ '.fold > summary:hover{text-decoration:underline;}\n'
++ '.fold > summary:focus-visible{outline:3px solid var(--accent); outline-offset:3px;}\n'
++ '.fold[open] > summary{margin-bottom:8px;}\n'
++ '@media (prefers-reduced-motion:reduce){ .fold > summary::before{transition:none;} }\n'
 + '@media print{ .site-head, #toTop, .pagenav, .save-wrap, .save-note, .start-btn{display:none !important;} body{background:#fff;} .chapter{break-before:page;} }\n'
 + '</style>\n</head>\n<body' + bodyClass + ' data-default-mode="' + defMode + '">\n'
 + '<header class="site-head">\n<div class="head-inner">\n'
@@ -1025,6 +1045,11 @@ function buildBookHTML(s, isPreview){
 + '  }\n'
 + '  if (document.readyState === "complete") setTimeout(restorePos, 30);\n'
 + '  else window.addEventListener("load", function(){ setTimeout(restorePos, 60); });\n'
++ '  /* --- Læs mere (+++ i Markdown): udskrift folder alle felter ud --- */\n'
++ '  function alleFold(){ return Array.prototype.slice.call(document.querySelectorAll("details.fold")); }\n'
++ '  var foldLukket = [];\n'
++ '  window.addEventListener("beforeprint", function(){ foldLukket = alleFold().filter(function(d){ return !d.open; }); foldLukket.forEach(function(d){ d.open = true; }); });\n'
++ '  window.addEventListener("afterprint", function(){ foldLukket.forEach(function(d){ d.open = false; }); foldLukket = []; });\n'
 + '  /* --- Gem filen: en ren kopi af bogen, som den var da den blev lavet --- */\n'
 + '  var dlBtn = document.getElementById("dlBtn");\n'
 + '  if (dlBtn) dlBtn.addEventListener("click", function(){\n'
@@ -1043,7 +1068,9 @@ function buildBookHTML(s, isPreview){
 + '    closeMenu();\n'
 + '    current.forEach(function(a){ a.removeAttribute("aria-current"); });\n'
 + '    pagePrev.disabled = false; pageNext.disabled = false;\n'
++ '    var foldAabne = alleFold().filter(function(d){ return d.open; }); foldAabne.forEach(function(d){ d.open = false; });\n'
 + '    var full = "<!DOCTYPE html>\\n" + root.outerHTML;\n'
++ '    foldAabne.forEach(function(d){ d.open = true; });\n'
 + '    if (bar2 && barWasShown) bar2.classList.add("show");\n'
 + '    showMode(modeWas);\n'
 + '    if (fsWas) root.style.setProperty("--fs", fsWas);\n'

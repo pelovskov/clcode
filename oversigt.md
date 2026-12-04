@@ -1,6 +1,6 @@
 # Oversigt over byggere og værktøjer
 
-Status: 18. oktober 2026 · Builder-standard version 2.28 (`builder-standard.md`)
+Status: 18. oktober 2026 · Builder-standard version 2.29 (`builder-standard.md`)
 
 Versionsnummeret står i byggerens eller værktøjets topbar (eller, hvor der ikke er en topbar, i en kommentar øverst i filen). **Filformat** er det tal, en bygger skriver i sine færdige filer som `builderVersion`. Det tælles op, når formatet ændres, og en bygger afviser filer med et lavere tal end sit eget.
 
@@ -10,18 +10,18 @@ Byggerne laver en færdig fil, som kan gemmes, deles og åbnes uden internet. De
 
 | Navn | Fil | Version | Filformat | Laver | dc.type |
 |---|---|---|---|---|---|
-| Sidebygger | `side-bygger.html` | 1.9 | 1 | artikelside om gader, steder og mennesker. Lange tekster kan foldes sammen med `+++ Læs mere` | Text |
-| Album · Bygger | `album-bygger.html` | 3.5 | 3 | billedalbum med grid og lightbox. Billederne kan blandes, hver gang albummet åbnes (med det første billede fast, hvis man vil). Kan låses med en kode, så billeder og tekster kun kan ses med koden, mens titel og Dublin Core stadig kan findes (standardens 5.9) | Image |
+| Sidebygger | `side-bygger.html` | 1.10 | 1 | artikelside om gader, steder og mennesker. Lange tekster kan foldes sammen med `+++ Læs mere` | Text |
+| Album · Bygger | `album-bygger.html` | 3.6 | 3 | billedalbum med grid og lightbox. Billederne kan blandes, hver gang albummet åbnes (med det første billede fast, hvis man vil). Kan låses med en kode, så billeder og tekster kun kan ses med koden, mens titel og Dublin Core stadig kan findes (standardens 5.9). Lange tekster kan foldes sammen med `+++ Læs mere` | Image |
 | Enkeltbillede · Bygger | `enkeltbillede-bygger.html` | 3.3 | 3 | ét billede i høj kvalitet med tekst og Exif | Image |
 | Før og Nu · Bygger | `foer-og-nu-bygger.html` | 2.2 | 2 | to billeder fra samme sted, rettet ind oven på hinanden, med skyder eller overtoning | Image |
-| Bogbygger | `bog-bygger.html` | 4.3 | 4 | e-bog med forside og kapitler | Text |
-| Lydfortælling · Bygger | `lydfortaelling-bygger.html` | 4.2 | 4 | lydafspiller med billede og tekst | Sound |
-| Mediekort · Bygger | `mediekort-bygger.html` | 2.2 | 1 | kort til en video, en podcast eller et talende billede. En videofil kan ligge i mappen ved siden af kortet (mappeformatet, standardens 5.7) med en reserve på nettet og et kontroltal (SHA-256), og hele mappen kan gemmes som én zip-fil | MovingImage eller Sound |
+| Bogbygger | `bog-bygger.html` | 4.4 | 4 | e-bog med forside og kapitler. Lange tekster kan foldes sammen med `+++ Læs mere` | Text |
+| Lydfortælling · Bygger | `lydfortaelling-bygger.html` | 4.3 | 4 | lydafspiller med billede og tekst. Lange tekster kan foldes sammen med `+++ Læs mere` | Sound |
+| Mediekort · Bygger | `mediekort-bygger.html` | 2.3 | 1 | kort til en video, en podcast eller et talende billede. En videofil kan ligge i mappen ved siden af kortet (mappeformatet, standardens 5.7) med en reserve på nettet og et kontroltal (SHA-256), og hele mappen kan gemmes som én zip-fil. Lange tekster kan foldes sammen med `+++ Læs mere` | MovingImage eller Sound |
 | Præsentation · Bygger | `praesentation-bygger.html` | 1.5 | 1 | billedshow til foredrag og oplæg, med pile, fuld skærm og automatisk visning. Hvert billede kan have et link, som vises som en knap i forevisningen (eller åbnes med L). En rød pegeprik med en kort hale følger musen eller trackpadden (knappen «Pegeprik» eller tasten R), så man kan pege uden laserpointer og med ansigtet mod publikum | Image. «Tegn og slør» ved hvert billede: pile, numre, rammer, tekst, slør til ansigter og adresser, og beskæring |
 | Henvisning · Bygger | `henvisning-bygger.html` | 2.2 | 2 | "skilt" der sender videre til en side på nettet | Text (kan ændres) |
 | Samling · Bygger | `samling-bygger.html` | 2.2 | 2 | forside der binder 2–6 færdige filer sammen | Collection |
 | Podcastserie · Bygger | `podcastserie-bygger.html` | 1.1 | 1 | én side med afspilningsliste til en serie på 2–6 lydafsnit, med lydfilerne i mappen ved siden af (mappeformatet), reserve på nettet og kontroltal. Afsnit kan hentes fra færdige mediekort | Sound |
-| Piwigo Albumbygger | `piwigo-album-bygger.html` | 2.3 | 1 | billedalbum hentet fra et album i et Piwigo-galleri | Image. Forstår `?album=NUMMER`, så albummet udfyldes og hentes med det samme |
+| Piwigo Albumbygger | `piwigo-album-bygger.html` | 2.4 | 1 | billedalbum hentet fra et album i et Piwigo-galleri. Lange tekster kan foldes sammen med `+++ Læs mere` | Image. Forstår `?album=NUMMER`, så albummet udfyldes og hentes med det samme |
 | Vejledningsbygger | `vejledning-bygger.html` | 2.3 | 1 | trin-for-trin vejledning, hvor hvert trin har et skærmbillede (sat ind med ⌘V, med pile, numre, rammer, tekst, sløring og beskæring tegnet direkte i byggeren), en video eller kun tekst og en forklaring | Text |
 
 **Piwigo Albumbygger** skal ligge på galleriets egen webadresse for at kunne hente fra Piwigo. De andre kører lokalt.
@@ -82,7 +82,7 @@ I mappen `fri/` ligger **Lokalhistorier · fri udgave** til enkeltpersoner, skol
 | SFB-afspiller | `afspiller/` | afspiller historier direkte fra zip-filer (mappeformatet), uden udpakning. Kan lægges på hjemmeskærmen som en app (PWA) og virker uden internet. Historiehylden på webhotellet henter historier ind i appen med ét tryk. Version 0.13, prøveudgave. Adminsiden i `afspiller/admin/` (login, upload i stykker, flyt og slet) passer hylden uden FTP. Kan også vise et galleriarkiv. Mappen er selvstændig og kan blive sit eget projekt. Se `afspiller/LAES-MIG.md` |
 | Pengeskab | `pengeskab/` | krypteret notefil til private: logins, adgangskoder, webadresser, kontonumre og noter, låst med brugernavn og adgangskode (AES-256). `pengeskab.html` er værktøjet (version 1.4, med faner, fx én pr. person, og en knap, der henter noter fra et andet pengeskab, også et fra en ældre udgave), og `index.html` er arket til private med QR-kode og knappen «Hent Pengeskab». Gem ny udgave henter en ny, krypteret kopi af filen. Har intet med lokalhistorie at gøre og ligger derfor i sin egen mappe. Følger ikke Builder-standarden og har bevidst ingen metadata |
 | Formidling | `formidling/` | præsentationsmateriale, der kan ses på skærmen og printes som ét A4-ark. `fri-til-alle.html` er et ark til enkeltpersoner, familier og små foreninger om den frie udgave («Har du en historie i skuffen?»), `fri-til-skoler.html` er et ark til skoler, `fri-udgave.html` er den grundige side til alle med trin, idéer, afsnittet «I skolen» og spørgsmål og svar, `forening.html` og `forening-ark.html` er den grundige side og arket til foreninger, med pladser til tre videoer `overblik.html` fortæller om hele projektet og idéen bag, og `projekt-dashboard.html` er en farverig oversigt med grafik, tidslinje og planer, som også kan vises som præsentation med piletasterne (afløser de ældre sider start.html og index.html fra Syd for Banen) |
-| Builder-standarden | `builder-standard.md` | fælles regler for byggerne, version 2.28 |
+| Builder-standarden | `builder-standard.md` | fælles regler for byggerne, version 2.29 |
 | Projektresumé | `projekt-resume.md` | kort fortælling om hele projektet til idéudvikling og sparring med mennesker og Claude |
 | Fælles emneord | `emneord.md` | emneord, som alle foreninger staver ens, fx Musik og Arkitektur, så man kan finde et emne på tværs af foreningerne |
 | Husregler | `CLAUDE.md` | regler for samarbejdet med Claude |
