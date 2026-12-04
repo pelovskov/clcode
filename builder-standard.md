@@ -1,7 +1,7 @@
 # Builder-standard
 
 **Fælles specifikation for værktøjskassen**
-Version 2.27 · december 2026
+Version 2.28 · december 2026
 
 Referenceimplementering: **Sidebygger** (`side-bygger.html`, version 1.5).
 Når noget er i tvivl, er det referencefilen der gælder.
@@ -561,6 +561,9 @@ Alle apps understøtter den samme lille delmængde.
 | `[tekst](https://…)` | link, åbner i nyt faneblad |
 | `---` | vandret streg |
 | `` `kode` `` | kode med baggrund |
+| `+++ Læs mere om …` … `+++` | et felt, der kan foldes ud (kun Sidebygger indtil videre, se nedenfor) |
+
+**Læs mere (`+++`).** En linje, der begynder med `+++`, åbner et felt, som er foldet sammen, når siden åbnes. Ordene efter `+++` bliver knappens tekst; står der intet, hedder knappen «Læs mere». En linje med kun `+++` lukker feltet, og en ny `+++`-linje med tekst lukker det forrige felt og åbner et nyt. Et felt, der ikke lukkes, slutter ved tekstens slutning. Inde i feltet virker al den øvrige Markdown, også `##`. Feltet bliver til `<details class="fold"><summary>…</summary>…</details>`, så det virker med tastatur og skærmlæser uden script. Den færdige fil folder feltet ud, når man følger et link (fx fra menuen) til en overskrift inde i det, og folder alle felter ud ved udskrift. «Gem filen» gemmer felterne foldet sammen. Reglen findes indtil videre kun i Sidebygger (fra 1.9); de andre byggere får den efterhånden, og så rettes tabellen.
 
 Tekst escapes før oversættelsen. Derfor skal reglerne matche den escapede tekst: et citat genkendes som `&gt;` i starten af linjen, ikke som `>`. Sidens titel er `<h1>`, så et enkelt `#` giver også `<h2>`. Hjælpeteksten viser syntaksen med eksempler.
 
@@ -775,6 +778,9 @@ Udgiverlisten i prompten skal altid svare til `PUBLISHERS` i 4.1. Kommer der en 
 ---
 
 ## 12. Ændringslog
+
+**Version 2.28 — december 2026.**
+- Afsnit 6: ny Markdown-regel **Læs mere** (`+++ titel` … `+++`), der folder tekst sammen i et felt, som læseren selv kan folde ud. Først i Sidebygger 1.9. Filformatet er uændret.
 
 **Version 2.27 — december 2026.**
 - Nyt afsnit 5.9: **Låst fil.** En bygger kan låse billeder og tekster med en kode (AES-GCM, PBKDF2-SHA256, 600.000 gentagelser). Titel, sted og Dublin Core kan stadig ses, så filen kan findes i søgeportalen. Først i Album · Bygger 3.4 (også i den frie udgave). `builderVersion` er uændret (3), fordi låsen er valgfri.
