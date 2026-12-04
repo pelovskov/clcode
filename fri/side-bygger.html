@@ -120,7 +120,7 @@
 
 <div class="topbar">
   <h1>Sidebygger</h1>
-  <span>Lav en artikelside om en gade, et sted eller et menneske · kører lokalt, ingen server · version 1.8 · fri udgave</span>
+  <span>Lav en artikelside om en gade, et sted eller et menneske · kører lokalt, ingen server · version 1.9 · fri udgave</span>
 </div>
 
 <div class="layout">
@@ -258,7 +258,7 @@
     <div class="field">
       <label for="articleText">Artikeltekst</label>
       <textarea id="articleText" style="min-height:320px" placeholder="Skriv din tekst her.&#10;&#10;## En gade født af velfærdsstaten&#10;&#10;Historien om Astersvej begynder i 1960'erne …"></textarea>
-      <div class="hint">Markdown: <code>##</code> giver et afsnit med overskrift, <code>###</code> en underoverskrift, <code>**fed**</code>, <code>*kursiv*</code>, <code>-</code> for punktliste, <code>&gt;</code> for citat. Hver <code>##</code>-overskrift bliver automatisk til et punkt i menuen øverst på siden.</div>
+      <div class="hint">Markdown: <code>##</code> giver et afsnit med overskrift, <code>###</code> en underoverskrift, <code>**fed**</code>, <code>*kursiv*</code>, <code>-</code> for punktliste, <code>&gt;</code> for citat. Hver <code>##</code>-overskrift bliver automatisk til et punkt i menuen øverst på siden.<br><strong>Læs mere:</strong> en linje med <code>+++ Læs mere om værkstedet</code> folder teksten nedenunder sammen, så læseren selv kan folde den ud. Slut med en linje, hvor der kun står <code>+++</code>.</div>
     </div>
 
     <div class="sectionhead">Galleri (maks 3 billeder)</div>
@@ -660,7 +660,7 @@ function mdToHtml(md, withIds){
   if (!md) return '';
   const escaped = escapeHtml(md);
   const lines = escaped.split('\n');
-  let html = '', inUl = false, inOl = false, para = [], hCount = 0;
+  let html = '', inUl = false, inOl = false, para = [], hCount = 0, inFold = false;
 
   function flushPara(){
     if (para.length){ html += '<p>' + inlineMd(para.join('<br>')) + '</p>'; para = []; }
@@ -673,6 +673,15 @@ function mdToHtml(md, withIds){
   for (const line of lines){
     if (/^\s*$/.test(line)){ flushPara(); closeLists(); continue; }
     let m;
+    // «Læs mere»: +++ med en titel åbner et felt, der kan foldes ud. +++ alene lukker det.
+    if ((m = line.match(/^\+{3}\s*(.*)$/))){
+      flushPara(); closeLists();
+      const titel = m[1].trim();
+      if (inFold){ html += '</details>'; inFold = false; if (!titel) continue; }
+      html += '<details class="fold"><summary>' + inlineMd(titel || 'Læs mere') + '</summary>';
+      inFold = true;
+      continue;
+    }
     if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){
       flushPara(); closeLists(); html += '<hr>'; continue;
     }
@@ -710,6 +719,7 @@ function mdToHtml(md, withIds){
     para.push(line);
   }
   flushPara(); closeLists();
+  if (inFold) html += '</details>';
   return html;
 }
 
@@ -973,6 +983,15 @@ function buildPageHTML(s, isPreview){
 + '.article a{color:var(--accent);}\n'
 + '.article blockquote{margin:20px 0; padding:6px 0 6px 18px; border-left:4px solid var(--fact-line); color:var(--quote); font-style:italic;}\n'
 + '.article hr{border:none; border-top:1px solid var(--line); margin:30px 0;}\n'
++ '.fold{margin:6px 0 22px; border-left:4px solid var(--accent); padding:0 0 0 16px;}\n'
++ '.fold > summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 0; font-weight:700; color:var(--accent);}\n'
++ '.fold > summary::-webkit-details-marker{display:none;}\n'
++ '.fold > summary::before{content:"\\25B8"; display:inline-block; font-size:1.1em; transition:transform .2s;}\n'
++ '.fold[open] > summary::before{transform:rotate(90deg);}\n'
++ '.fold > summary:hover{text-decoration:underline;}\n'
++ '.fold > summary:focus-visible{outline:3px solid var(--accent); outline-offset:3px;}\n'
++ '.fold[open] > summary{margin-bottom:8px;}\n'
++ '@media (prefers-reduced-motion:reduce){ .fold > summary::before{transition:none;} }\n'
 + '.gal-grid{display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:16px;}\n'
 + '.gal-item{background:var(--surface); border:1px solid var(--line); border-radius:8px; padding:8px; cursor:zoom-in; box-shadow:0 3px 10px var(--shadow);}\n'
 + '.gal-item img{width:100%; height:auto; display:block; border-radius:5px;}\n'
@@ -1085,6 +1104,23 @@ function buildPageHTML(s, isPreview){
 + '    closeLb();\n'
 + '    if (infoModal) infoModal.setAttribute("hidden","");\n'
 + '  });\n'
++ '  /* --- Læs mere (+++ i Markdown): et link til en overskrift inde i et felt folder det ud --- */\n'
++ '  var folds = Array.prototype.slice.call(document.querySelectorAll("details.fold"));\n'
++ '  function aabnTil(id){\n'
++ '    var el = id ? document.getElementById(id) : null;\n'
++ '    var d = el && el.closest ? el.closest("details.fold") : null;\n'
++ '    while (d){ d.open = true; d = d.parentElement ? d.parentElement.closest("details.fold") : null; }\n'
++ '  }\n'
++ '  document.addEventListener("click", function(e){\n'
++ '    var a = e.target && e.target.closest ? e.target.closest("a") : null;\n'
++ '    var h = a ? a.getAttribute("href") || "" : "";\n'
++ '    if (h.charAt(0) === "#") aabnTil(h.slice(1));\n'
++ '  }, true);\n'
++ '  if (location.hash) aabnTil(decodeURIComponent(location.hash.slice(1)));\n'
++ '  window.addEventListener("hashchange", function(){ aabnTil(decodeURIComponent(location.hash.slice(1))); });\n'
++ '  var foldLukket = [];\n'
++ '  window.addEventListener("beforeprint", function(){ foldLukket = folds.filter(function(d){ return !d.open; }); foldLukket.forEach(function(d){ d.open = true; }); });\n'
++ '  window.addEventListener("afterprint", function(){ foldLukket.forEach(function(d){ d.open = false; }); foldLukket = []; });\n'
 + '  /* --- Gem filen: en kopi af siden som den var, da den blev lavet --- */\n'
 + '  var dlBtn = document.getElementById("dlBtn");\n'
 + '  if (dlBtn) dlBtn.addEventListener("click", function(){\n'
@@ -1100,7 +1136,10 @@ function buildPageHTML(s, isPreview){
 + '    document.documentElement.style.removeProperty("--fs");\n'
 + '    toTop.classList.remove("show");\n'
 + '    if (menu) menu.setAttribute("hidden", "");\n'
++ '    var foldAabne = folds.filter(function(d){ return d.open; });\n'
++ '    foldAabne.forEach(function(d){ d.open = false; });\n'
 + '    var full = "<!DOCTYPE html>\\n" + document.documentElement.outerHTML;\n'
++ '    foldAabne.forEach(function(d){ d.open = true; });\n'
 + '    if (bar2 && barWasShown) bar2.classList.add("show");\n'
 + '    if (wasDark) document.body.classList.add("dark");\n'
 + '    if (fsWas) document.documentElement.style.setProperty("--fs", fsWas);\n'
