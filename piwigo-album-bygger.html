@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Piwigo Albumbygger</title>
 <!--
-  Piwigo Albumbygger · version 2.3 · følger Builder-standard 1.6
+  Piwigo Albumbygger · version 2.4 · følger Builder-standard 1.6 (2.4: Læs mere-felter med +++)
   Bevidste afvigelser fra standarden:
   - Hentningen fra Piwigo kræver, at filen ligger på galleriets egen webadresse
     (fx https://sfbbilleder.eu/piwigo-album-bygger.html). Åbnet fra computeren kan
@@ -157,7 +157,7 @@
 
 <div class="topbar">
   <h1>Piwigo Albumbygger</h1>
-  <span>Hent et album fra Piwigo og byg et billedalbum i én fil · skal ligge på galleriets egen webadresse · version 2.3</span>
+  <span>Hent et album fra Piwigo og byg et billedalbum i én fil · skal ligge på galleriets egen webadresse · version 2.4</span>
 </div>
 
 <div class="layout">
@@ -273,7 +273,7 @@
     <div class="field">
       <label for="desc">Beskrivelse</label>
       <textarea id="desc" placeholder="Skriv om albummet …"></textarea>
-      <div class="hint">Udfyldes fra Piwigo. Markdown: <code>## Overskrift</code>, <code>### Underoverskrift</code>, <code>**fed**</code>, <code>*kursiv*</code>, <code>- punkt</code>, <code>1. punkt</code>, <code>&gt; citat</code>, <code>[tekst](https://…)</code>, <code>---</code> for vandret streg og <code>`kode`</code>.</div>
+      <div class="hint">Udfyldes fra Piwigo. Markdown: <code>## Overskrift</code>, <code>### Underoverskrift</code>, <code>**fed**</code>, <code>*kursiv*</code>, <code>- punkt</code>, <code>1. punkt</code>, <code>&gt; citat</code>, <code>[tekst](https://…)</code>, <code>---</code> for vandret streg og <code>`kode`</code>. <strong>Læs mere:</strong> en linje med <code>+++ Læs mere om …</code> folder teksten nedenunder sammen, så læseren selv kan folde den ud. Slut med en linje, hvor der kun står <code>+++</code>.</div>
     </div>
 
     <div class="field">
@@ -565,6 +565,7 @@ function escapeHtml(str){
 
 function stripMdToPlain(md, maxLen){
   let t = (md || '')
+    .replace(/^\s*\+{3}.*$/gm, ' ')          // «Læs mere»-linjer (+++) kommer ikke med
     .replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '$1')
     .replace(/[#>*_`~]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -617,7 +618,7 @@ function inlineMd(s){
 function mdToHtml(md){
   if (!md) return '';
   const lines = escapeHtml(md).replace(/\r/g,'').split('\n');
-  let html = '', inUl = false, inOl = false, para = [];
+  let html = '', inUl = false, inOl = false, para = [], inFold = false;
   function flushPara(){
     if (para.length){ html += '<p>' + inlineMd(para.join('<br>')) + '</p>'; para = []; }
   }
@@ -627,6 +628,16 @@ function mdToHtml(md){
   }
   for (const line of lines){
     if (/^\s*$/.test(line)){ flushPara(); closeLists(); continue; }
+    // «Læs mere»: +++ med en titel åbner et felt, der kan foldes ud. +++ alene lukker det.
+    let fm;
+    if ((fm = line.match(/^\+{3}\s*(.*)$/))){
+      flushPara(); closeLists();
+      const titel = fm[1].trim();
+      if (inFold){ html += '</details>'; inFold = false; if (!titel) continue; }
+      html += '<details class="fold"><summary>' + inlineMd(titel || 'Læs mere') + '</summary>';
+      inFold = true;
+      continue;
+    }
     let m;
     if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){ flushPara(); closeLists(); html += '<hr>'; continue; }
     if ((m = line.match(/^(#{1,4})\s+(.*)$/))){
@@ -658,6 +669,7 @@ function mdToHtml(md){
     para.push(line);
   }
   flushPara(); closeLists();
+  if (inFold) html += '</details>';
   return html;
 }
 
@@ -1231,6 +1243,15 @@ h1{font-size:2.15em; line-height:1.18; margin:0 0 10px; color:var(--ink); font-w
 .lb button:focus-visible{outline:3px solid #fff; outline-offset:2px;}
 @media (max-height:560px){ .lb .txt{max-height:18vh; padding:6px 16px 8px;} }
 @media (max-width:600px){ .lb button{padding:8px 14px; font-size:16px;} .lb .nav{gap:8px;} h1{font-size:1.75em;} main{padding:24px 16px 10px;} .grid{grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); gap:12px;} }
+.fold{margin:6px 0 20px; border-left:4px solid var(--accent); padding:0 0 0 14px; text-align:left;}
+.fold > summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 0; font-weight:700; color:var(--accent);}
+.fold > summary::-webkit-details-marker{display:none;}
+.fold > summary::before{content:"▸"; display:inline-block; font-size:1.1em; transition:transform .2s;}
+.fold[open] > summary::before{transform:rotate(90deg);}
+.fold > summary:hover{text-decoration:underline;}
+.fold > summary:focus-visible{outline:3px solid var(--accent); outline-offset:3px;}
+.fold[open] > summary{margin-bottom:8px;}
+@media (prefers-reduced-motion:reduce){ .fold > summary::before{transition:none;} }
 @media print{ .site-head, #toTop, .lb, .save-wrap, .save-note{display:none !important;} body{background:#fff;} }
 `;
 
@@ -1287,6 +1308,11 @@ h1{font-size:2.15em; line-height:1.18; margin:0 0 10px; color:var(--ink); font-w
     if (e.key === "ArrowRight") vis(cur + 1);
   });
 
+  /* --- Læs mere (+++ i Markdown): udskrift folder alle felter ud --- */
+  function alleFold(){ return Array.prototype.slice.call(document.querySelectorAll("details.fold")); }
+  var foldLukket = [];
+  window.addEventListener("beforeprint", function(){ foldLukket = alleFold().filter(function(d){ return !d.open; }); foldLukket.forEach(function(d){ d.open = true; }); });
+  window.addEventListener("afterprint", function(){ foldLukket.forEach(function(d){ d.open = false; }); foldLukket = []; });
   /* --- Gem filen: en ren kopi af albummet, som det var, da det blev lavet --- */
   var dlBtn = document.getElementById("dlBtn");
   if (dlBtn) dlBtn.addEventListener("click", function(){
@@ -1302,7 +1328,9 @@ h1{font-size:2.15em; line-height:1.18; margin:0 0 10px; color:var(--ink); font-w
     document.getElementById("iconSun").style.display = "none";
     document.documentElement.style.removeProperty("--fs");
     toTop.classList.remove("show");
+    var foldAabne = alleFold().filter(function(d){ return d.open; }); foldAabne.forEach(function(d){ d.open = false; });
     var full = "<!DOCTYPE html>\\n" + document.documentElement.outerHTML;
+    foldAabne.forEach(function(d){ d.open = true; });
     if (bar2 && barWasShown) bar2.classList.add("show");
     if (wasDark){
       document.body.classList.add("dark");

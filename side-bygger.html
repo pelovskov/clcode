@@ -120,7 +120,7 @@
 
 <div class="topbar">
   <h1>Sidebygger</h1>
-  <span>Lav en artikelside om en gade, et sted eller et menneske · kører lokalt, ingen server · version 1.9</span>
+  <span>Lav en artikelside om en gade, et sted eller et menneske · kører lokalt, ingen server · version 1.10</span>
 </div>
 
 <div class="layout">
@@ -699,6 +699,7 @@ function escapeHtml(str){
 
 function stripMdToPlain(md, maxLen){
   let t = (md || '')
+    .replace(/^\s*\+{3}.*$/gm, ' ')          // «Læs mere»-linjer (+++) kommer ikke med
     .replace(/[#>*_`~]/g, ' ')
     .replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '$1')
     .replace(/\s+/g, ' ')

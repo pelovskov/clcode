@@ -148,7 +148,7 @@
 
 <div class="topbar">
   <h1>Mediekort · Bygger</h1>
-  <span>Lav et kort til en video, en podcast eller et talende billede, med kapitler og udskrift · kører lokalt, ingen server · version 2.2 · fri udgave</span>
+  <span>Lav et kort til en video, en podcast eller et talende billede, med kapitler og udskrift · kører lokalt, ingen server · version 2.3 · fri udgave</span>
 </div>
 
 <div class="layout">
@@ -334,7 +334,7 @@
     <div class="field">
       <label for="fText">Beskrivelse</label>
       <textarea id="fText" placeholder="Fortæl kort, hvad udsendelsen handler om …"></textarea>
-      <div class="hint">Du kan skrive: <code>**fed**</code>, <code>*kursiv*</code>, <code>## Overskrift</code>, <code>### Mindre overskrift</code>, <code>- punkt</code>, <code>1. punkt</code>, <code>&gt; citat</code>, <code>[tekst](https://…)</code>, <code>---</code> for en streg og <code>`kode`</code>.</div>
+      <div class="hint">Du kan skrive: <code>**fed**</code>, <code>*kursiv*</code>, <code>## Overskrift</code>, <code>### Mindre overskrift</code>, <code>- punkt</code>, <code>1. punkt</code>, <code>&gt; citat</code>, <code>[tekst](https://…)</code>, <code>---</code> for en streg og <code>`kode`</code>. <strong>Læs mere:</strong> en linje med <code>+++ Læs mere om …</code> folder teksten nedenunder sammen, så læseren selv kan folde den ud. Slut med en linje, hvor der kun står <code>+++</code>.</div>
     </div>
 
     <div class="field">
@@ -473,7 +473,7 @@
 
 <script>
 /* =======================================================================
-   Mediekort · Bygger — version 2.2
+   Mediekort · Bygger — version 2.3 (2.3: Læs mere-felter med +++ i tekstfelterne)
    2.1: at gemme hele mappen som zip-fil tæller som at gemme kortet, så
         browseren ikke advarer, når man lukker byggeren bagefter.
    2.0: kontroltal (SHA-256) for videofilen i mappen (Builder-standard 5.7,
@@ -628,6 +628,7 @@ function slugify(s, fallback){
 
 function stripMdToPlain(md, maxLen){
   let t = (md || '')
+    .replace(/^\s*\+{3}.*$/gm, ' ')          // «Læs mere»-linjer (+++) kommer ikke med
     .replace(/\[([^\]]+)\]\((https?:\/\/[^\s)]+)\)/g, '$1')
     .replace(/[#>*_`~]/g, ' ')
     .replace(/\s+/g, ' ')
@@ -650,7 +651,7 @@ function inlineMd(s){
 function mdToHtml(md){
   if (!md) return '';
   const lines = escapeHtml(md).split('\n');
-  let html = '', inUl = false, inOl = false, para = [];
+  let html = '', inUl = false, inOl = false, para = [], inFold = false;
   function flushPara(){ if (para.length){ html += '<p>' + inlineMd(para.join('<br>')) + '</p>'; para = []; } }
   function closeLists(){
     if (inUl){ html += '</ul>'; inUl = false; }
@@ -659,6 +660,15 @@ function mdToHtml(md){
   for (const line of lines){
     let m;
     if (/^\s*$/.test(line)){ flushPara(); closeLists(); continue; }
+    // «Læs mere»: +++ med en titel åbner et felt, der kan foldes ud. +++ alene lukker det.
+    if ((m = line.match(/^\+{3}\s*(.*)$/))){
+      flushPara(); closeLists();
+      const titel = m[1].trim();
+      if (inFold){ html += '</details>'; inFold = false; if (!titel) continue; }
+      html += '<details class="fold"><summary>' + inlineMd(titel || 'Læs mere') + '</summary>';
+      inFold = true;
+      continue;
+    }
     if (/^\s*(-{3,}|\*{3,}|_{3,})\s*$/.test(line)){ flushPara(); closeLists(); html += '<hr>'; continue; }
     if ((m = line.match(/^(#{1,4})\s+(.*)$/))){
       flushPara(); closeLists();
@@ -689,6 +699,7 @@ function mdToHtml(md){
     para.push(line);
   }
   flushPara(); closeLists();
+  if (inFold) html += '</details>';
   return html;
 }
 
@@ -1915,6 +1926,11 @@ function mediekortRuntime(C){
     Array.prototype.forEach.call(document.querySelectorAll("details.udskrift"), function(d){ d.setAttribute("open", ""); });
   });
 
+  /* --- Læs mere (+++ i Markdown): udskrift folder alle felter ud --- */
+  function alleFold(){ return Array.prototype.slice.call(document.querySelectorAll("details.fold")); }
+  var foldLukket = [];
+  window.addEventListener("beforeprint", function(){ foldLukket = alleFold().filter(function(d){ return !d.open; }); foldLukket.forEach(function(d){ d.open = true; }); });
+  window.addEventListener("afterprint", function(){ foldLukket.forEach(function(d){ d.open = false; }); foldLukket = []; });
   /* --- Gem filen: en ren kopi, som den var, da den blev åbnet --- */
   var dlBtn = byId("dlBtn");
   if (dlBtn) dlBtn.addEventListener("click", function(){
@@ -2387,6 +2403,15 @@ function buildPageHTML(s, opts){
 + '#toTop.show{opacity:1; pointer-events:auto;}\n'
 + '#toTop svg{width:22px; height:22px; margin:0 auto; display:block;}\n'
 + '@media (prefers-reduced-motion:reduce){ *{transition:none !important;} }\n'
++ '.fold{margin:6px 0 20px; border-left:4px solid var(--accent); padding:0 0 0 14px; text-align:left;}\n'
++ '.fold > summary{cursor:pointer; list-style:none; display:flex; align-items:center; gap:10px; min-height:44px; padding:6px 0; font-weight:700; color:var(--accent);}\n'
++ '.fold > summary::-webkit-details-marker{display:none;}\n'
++ '.fold > summary::before{content:"▸"; display:inline-block; font-size:1.1em; transition:transform .2s;}\n'
++ '.fold[open] > summary::before{transform:rotate(90deg);}\n'
++ '.fold > summary:hover{text-decoration:underline;}\n'
++ '.fold > summary:focus-visible{outline:3px solid var(--accent); outline-offset:3px;}\n'
++ '.fold[open] > summary{margin-bottom:8px;}\n'
++ '@media (prefers-reduced-motion:reduce){ .fold > summary::before{transition:none;} }\n'
 + '@media print{ .site-head, #toTop, .play, .zoom-btn, .lightbox, .audiobox, .fallback, .offline, .save-wrap, .save-note, .cta-wrap{display:none !important;} body{background:#fff;} .udskrift-body{font-size:0.95em;} }\n'
 + '</style>\n</head>\n<body>\n'
 + '<header class="site-head">\n<div class="head-inner">\n'
