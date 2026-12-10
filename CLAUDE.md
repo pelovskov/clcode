@@ -72,6 +72,8 @@ Efter en ændring skal du beskrive, hvordan jeg selv kan afprøve den i browsere
 
 - `tools/rtv-arbejdsliste.html` og `sbtv/rtv-skabelon.html` laves af `tools/lav-rtv-arbejdsliste.py` ud fra det offentlige `roskilde-tv-videoarkiv.html`. Når arkivet opdateres, køres opskriften igen. `sbtv/rtv.php` viser skabelonen med fælles prikker for dem, der er logget ind, og grøn kommer af sig selv fra `video`-feltet i søgeindekset (Mediekorts `videoId`). Arbejdslisten (med knappen «Lav mediekort») linkes kun fra dashboardet, aldrig fra portalen. Knappen bruger `mediekort-bygger.html?yt=…&titel=…`, så den adresse skal Mediekort blive ved med at forstå.
 
+- `album-lomme-bygger.html` (Album · Lommeudgave) har sin egen, enkle brugerflade, men laver albummet med en kopi af kernen fra `album-bygger.html` (stilarket og scriptet til den færdige fil, `buildAlbumHTML` og de funktioner, den bruger). Kernen kopieres af `tools/lav-album-lomme.py` mellem mærkerne `KERNE FRA ALBUM · BYGGER`, og den frie udgave laves af `fri/lav-fri-udgave.py`, som kalder opskriften til sidst. Ændres Album · Bygger, køres `python3 tools/lav-album-lomme.py` (og den frie opskrift), så albummerne bliver ens. Ret aldrig i kernen i hånden.
+
 - `tools/feltoptager.html` laver lydfortællinger i **Lydfortælling · Byggerens filformat** og skriver selv `builderVersion`. Tælles `BUILDER_VERSION` op i `lydfortaelling-bygger.html`, skal `builderVersion` i Feltoptageren rettes med, ellers afviser byggeren filerne.
 
 - `tools/fotolab.html` har en kopi af QR-beregningen fra `tools/qr-kode.html` (blokken `var QR = (function(){…})();`), så Fotolab kan lave QR-koder uden internet. Rettes beregningen i det ene værktøj, kopieres den uændret til det andet, og begge afprøves.
