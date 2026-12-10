@@ -150,7 +150,7 @@
 
 <div class="topbar">
   <h1>Album · Bygger</h1>
-  <span>Lav et billedalbum som én fil, hvor billederne kan klikkes store · kører lokalt, ingen server · version 3.6</span>
+  <span>Lav et billedalbum som én fil, hvor billederne kan klikkes store · kører lokalt, ingen server · version 3.7</span>
 </div>
 
 <div class="layout">
@@ -484,6 +484,8 @@ figure{margin:0;}
 .site-foot p{max-width:760px; margin:0 auto; padding:20px 18px; text-align:center; font-size:14.5px;}
 .lightbox{position:fixed; inset:0; background:rgba(18,16,13,0.95); display:none; align-items:center; justify-content:center; padding:20px; z-index:100;}
 .lightbox.open{display:flex;}
+.lightbox, .lightbox img{touch-action:pan-y pinch-zoom; -webkit-user-select:none; user-select:none;}
+.lightbox img{-webkit-user-drag:none;}
 .lightbox figure{margin:0; max-width:min(92vw, 1040px); max-height:92vh; display:flex; flex-direction:column; align-items:center;}
 .lightbox img{max-width:100%; max-height:72vh; object-fit:contain; border-radius:4px; background:#000;}
 .lightbox figcaption{color:#F4F0E6; font-size:16.5px; margin-top:16px; max-width:70ch; white-space:pre-line; text-align:center;}
@@ -621,7 +623,28 @@ body.dark .laas-besked{color:var(--ink) !important;}
   document.getElementById("lbClose").addEventListener("click", closeLb);
   document.getElementById("lbNext").addEventListener("click", function(){ showShot(current + 1); });
   document.getElementById("lbPrev").addEventListener("click", function(){ showShot(current - 1); });
-  lightbox.addEventListener("click", function(e){ if (e.target === lightbox) closeLb(); });
+  lightbox.addEventListener("click", function(e){
+    if (strøget){ strøget = false; return; }   // et strøg er ikke et klik på baggrunden
+    if (e.target === lightbox) closeLb();
+  });
+
+  /* --- Stryg til siden på telefon og tablet for næste eller forrige billede --- */
+  var strøgStart = null, strøget = false;
+  lightbox.addEventListener("pointerdown", function(e){
+    if (e.target.closest && e.target.closest(".lb-btn")) return;
+    strøgStart = { x: e.clientX, y: e.clientY };
+  });
+  lightbox.addEventListener("pointerup", function(e){
+    if (!strøgStart) return;
+    var dx = e.clientX - strøgStart.x, dy = e.clientY - strøgStart.y;
+    strøgStart = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3){
+      strøget = true;
+      setTimeout(function(){ strøget = false; }, 400);
+      showShot(current + (dx < 0 ? 1 : -1));
+    }
+  });
+  lightbox.addEventListener("pointercancel", function(){ strøgStart = null; });
 
   /* --- Låst album ---
      Billederne og teksterne ligger krypteret i <script id="album-laas"> (AES-GCM,
@@ -781,6 +804,7 @@ body.dark .laas-besked{color:var(--ink) !important;}
 /* ==========================================================================
    Album · Bygger — version 3.6, efter Builder-standard 2.3 (oktober 2026)
    3.6: Læs mere-felter med +++ i beskrivelsen (december 2026).
+   3.7: Stryg til siden i lysboksen på telefon og tablet (december 2026).
    3.5: Billederne kan blandes, hver gang albummet åbnes (december 2026). Se blandBilleder().
    3.4: Albummet kan låses med en kode (december 2026). Se laasAlbum().
    3.1: læser også sidecar-filer fra Billedarkiv (afsnit 8.1).
