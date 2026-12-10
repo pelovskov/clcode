@@ -742,6 +742,9 @@ if __name__ == '__main__':
     for f in KOPIER:
         (UD / Path(f).name).write_bytes((ROD / f).read_bytes())
         print(f'Kopieret: fri/{Path(f).name}')
+    # Album · Lommeudgave får kernen fra den frie Album · Bygger, som lige er lavet.
+    import runpy
+    runpy.run_path(str(ROD / 'tools' / 'lav-album-lomme.py'), run_name='__main__')
     for mappe, filer in STARTPAKKER:
         lav_startpakke(mappe, filer)
     lav_zip()

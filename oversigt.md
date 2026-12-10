@@ -12,6 +12,7 @@ Byggerne laver en færdig fil, som kan gemmes, deles og åbnes uden internet. De
 |---|---|---|---|---|---|
 | Sidebygger | `side-bygger.html` | 1.10 | 1 | artikelside om gader, steder og mennesker. Lange tekster kan foldes sammen med `+++ Læs mere` | Text |
 | Album · Bygger | `album-bygger.html` | 3.6 | 3 | billedalbum med grid og lightbox. Billederne kan blandes, hver gang albummet åbnes (med det første billede fast, hvis man vil). Kan låses med en kode, så billeder og tekster kun kan ses med koden, mens titel og Dublin Core stadig kan findes (standardens 5.9). Lange tekster kan foldes sammen med `+++ Læs mere` | Image |
+| Album · Lommeudgave | `album-lomme-bygger.html` | 0.1 | 3 | prøveudgave: en helt enkel albumbygger til telefonen, bygget som Feltoptageren med ét trin pr. skærm og uden forhåndsvisning. Vælg billeder, skriv en tekst til hvert, giv albummet et navn, gem eller del. Laver et almindeligt album (samme format som Album · Bygger), som kan rettes videre i den store bygger. Kernen kopieres fra Album · Bygger af `tools/lav-album-lomme.py` | Image |
 | Enkeltbillede · Bygger | `enkeltbillede-bygger.html` | 3.3 | 3 | ét billede i høj kvalitet med tekst og Exif | Image |
 | Før og Nu · Bygger | `foer-og-nu-bygger.html` | 2.2 | 2 | to billeder fra samme sted, rettet ind oven på hinanden, med skyder eller overtoning | Image |
 | Bogbygger | `bog-bygger.html` | 4.4 | 4 | e-bog med forside og kapitler. Lange tekster kan foldes sammen med `+++ Læs mere` | Text |
