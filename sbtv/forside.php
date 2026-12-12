@@ -64,6 +64,12 @@ $uploads    = laes_json(UPLOAD_LOG, []);
 $navnFraUdgiver = [];
 foreach ($foreninger as $f) $navnFraUdgiver[$f['udgiver']] = $f['navn'];
 
+/* Fliserne vises i en ny, tilfældig rækkefølge, hver gang forsiden åbnes,
+   så ingen forening altid står nederst (det er langt at rulle på en telefon).
+   Rækkefølgen i data/foreninger.json bruges ikke til andet. */
+$fliser = $foreninger;
+shuffle($fliser);
+
 /* Antal og typer pr. udgiver, og hvilke typer der findes i alt. */
 $prUdgiver = [];
 $typerIAlt = [];
@@ -112,6 +118,7 @@ $samarbejde = count($navne) > 1
     : ($navne[0] ?? '');
 
 header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-cache');   // ny rækkefølge af fliserne ved hvert besøg
 header('Referrer-Policy: same-origin');
 ?><!DOCTYPE html>
 <html lang="da">
@@ -345,7 +352,7 @@ img.ls{background:none;display:block}
   <p class="forklaring">Vælg en forening, så søger du kun i deres arkiv. På søgesiden kan du altid vælge alle foreninger igen.</p>
 
   <div class="deltagere">
-  <?php foreach ($foreninger as $f):
+  <?php foreach ($fliser as $f):
       $stat  = $prUdgiver[$f['udgiver']] ?? ['antal' => 0, 'typer' => []];
       $antal = (int)($stat['antal'] ?? 0);
       $typer = array_values(array_filter($typeOrden, fn($t) => isset($stat['typer'][$t])));
