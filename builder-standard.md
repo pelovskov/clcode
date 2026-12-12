@@ -1,7 +1,7 @@
 # Builder-standard
 
 **Fælles specifikation for værktøjskassen**
-Version 2.29 · december 2026
+Version 2.30 · december 2026
 
 Referenceimplementering: **Sidebygger** (`side-bygger.html`, version 1.5).
 Når noget er i tvivl, er det referencefilen der gælder.
@@ -293,6 +293,7 @@ dc.publisher vises som en rulleliste, aldrig som frit tekstfelt, med standardval
 ```js
 const PUBLISHERS = [
   { name:'cirkler',                                 prefix:'CIR'  },
+  { name:'Egnshistorisk Forening i Gundsø',         prefix:'EFG'  },
   { name:'Historisk Samfund for Roskilde Amt',      prefix:'HSR'  },
   { name:'Privat',                                  prefix:'PRIV' },
   { name:'Roskilde Musik',                          prefix:'RMU'  },
@@ -734,6 +735,7 @@ REGLER
 - Dato: helst ÅÅÅÅ-MM-DD. ÅÅÅÅ-MM, ÅÅÅÅ eller "ca. ÅÅÅÅ" er også i orden.
 - Udgiver: KUN én af disse, stavet præcis sådan:
   cirkler
+  Egnshistorisk Forening i Gundsø
   Historisk Samfund for Roskilde Amt
   Privat
   Roskilde Musik
@@ -778,6 +780,9 @@ Udgiverlisten i prompten skal altid svare til `PUBLISHERS` i 4.1. Kommer der en 
 ---
 
 ## 12. Ændringslog
+
+**Version 2.30 — december 2026.**
+- Afsnit 4.1 og 11.4: ny udgiver **Egnshistorisk Forening i Gundsø** (præfiks EFG), den syvende forening i den fælles søgeportal. Listen er kopieret uændret til alle 13 byggere, Galleriarkiv og Metadata-hjælper. Filformatet er uændret.
 
 **Version 2.29 — december 2026.**
 - Afsnit 6: **Læs mere** (`+++`) findes nu også i Album 3.6, Piwigo Album 2.4, Bog 4.4, Lydfortælling 4.3 og Mediekort 2.3. `+++`-linjerne tages ud af den automatiske beskrivelse i alle seks byggere (Sidebygger 1.10). Filformatet er uændret.
