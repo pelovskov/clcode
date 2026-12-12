@@ -35,7 +35,7 @@ Værktøjerne ligger i mappen `tools/`. De følger ikke Builder-standarden, men 
 |---|---|---|---|
 | Søgeside · Bygger | `tools/soegeside-bygger.html` | 1.4 | laver en søgeside ud af en mappe med færdige filer |
 | Metadata-hjælper | `tools/metadata-hjaelper.html` | 1.3 | laver en AI-prompt til Dublin Core og kontrollerer svaret |
-| Fælles emneord | `tools/emneord.html` | 1.0 | de fælles emneord fra `emneord.md` som en side med søgning og en kopiér-knap ved hvert ord |
+| Fælles emneord | `tools/emneord.html` | 1.1 | de fælles emneord fra `emneord.md` som en side med søgning og en kopiér-knap ved hvert ord |
 | Feltoptager | `tools/feltoptager.html` | 2.1 | optager lyd, rydder op og gemmer som mp3 eller som lydfortælling (HTML). «Klip i Lydlab» åbner Lydlab, og klippet kommer tilbage til Feltoptageren |
 | Lydlab | `tools/lydlab.html` | 3 | gør en lydoptagelse klar: mono, jævn lyd og fast lydstyrke, ud kommer en mp3. «Klip og trim» klipper begyndelse og slutning væk eller et stykke ud midt i (en pause, en hoste), med lyt, fortryd og zoom til præcise klip |
 | Lydlab · Samling | `tools/lydlab-samling.html` | 1 | lægger flere numre (fx sange fra et kassettebånd) sammen til én mp3. Hvert nummer gøres klar som i Lydlab og får samme lydstyrke, og der er kort pause, blød overgang eller ingen pause imellem. Gemmer også en nummerliste med tidspunkter |
