@@ -10,7 +10,7 @@ En lille serie udsendelser, hvor vi i en rolig samtale fortæller, hvorfor lokal
 
 ## Hvorfor Roskilde TV?
 
-- **Roskilde TV er allerede med.** Stationen er en af de seks foreninger i den fælles søgeportal, og der findes en arbejdsliste over alle 3.048 udsendelser, hvor hver video kan blive til et mediekort.
+- **Roskilde TV er allerede med.** Stationen er en af de syv foreninger i den fælles søgeportal, og der findes en arbejdsliste over alle 3.048 udsendelser, hvor hver video kan blive til et mediekort.
 - **Det går begge veje.** Udsendelserne bliver selv lokalhistorie og kan komme i søgeportalen som mediekort, med kapitler og udskrift.
 - **Seerne er de rigtige.** Mange af dem, der ser Roskilde TV, har fotos i skuffen og fortællinger, der bør gemmes.
 

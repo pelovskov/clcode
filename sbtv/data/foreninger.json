@@ -66,6 +66,16 @@
             "beskrivelse": "Cirkler er for dig, der gerne vil lære nye mennesker at kende.",
             "hjemmeside": "https://cirkler.dk/",
             "logo": "grafik/cirkler-logo.png"
+        },
+        {
+            "noegle": "efg",
+            "navn": "Egnshistorisk Forening i Gundsø",
+            "udgiver": "Egnshistorisk Forening i Gundsø",
+            "slags": "Egnshistorisk forening",
+            "forkortelse": "EFG",
+            "beskrivelse": "I Egnshistorisk Forening i Gundsø arbejder vi med at bevare og fortælle om egnens spændende historie og vores fortidsminder.",
+            "hjemmeside": "https://egnshistorie.dk/",
+            "logo": "grafik/efglogo.png"
         }
     ]
 }
