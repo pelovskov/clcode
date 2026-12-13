@@ -1,7 +1,7 @@
 # Builder-standard
 
 **Fælles specifikation for værktøjskassen**
-Version 2.30 · december 2026
+Version 2.31 · december 2026
 
 Referenceimplementering: **Sidebygger** (`side-bygger.html`, version 1.5).
 Når noget er i tvivl, er det referencefilen der gælder.
@@ -27,6 +27,7 @@ Værktøjskassen består af flere små, uafhængige builder-apps:
 | Podcastserie · Bygger | én side med afspilningsliste til en serie på 2-6 lydafsnit, med lydfilerne i mappeformatet (5.7) | Sound |
 | Henvisning · Bygger | "skilt" der sender videre til en ekstern side | Text som standard; vælges efter det, der henvises til |
 | Vejledningsbygger | trin-for-trin vejledning med skærmbilleder, video eller tekst i hvert trin | Text |
+| Byvandring · Bygger | byvandring med nummererede stop, gangrute og gåtid, eller et stedkort med alle steder, med billeder, lyd og tekst indeni (se 5.10) | InteractiveResource |
 | PWA · Bygger | samler færdige filer til en app til hjemmeskærmen | afklares |
 | Metadata-hjælper | ingen fil; laver en AI-prompt til Dublin Core og kontrollerer svaret (se afsnit 11) | - |
 | Galleriarkiv (`tools/galleriarkiv.html`, v1.0, se 5.8) | en mappe med et helt album fra Piwigo, med underalbum, billeder og tekster | Collection |
@@ -544,6 +545,17 @@ En bygger kan tilbyde at låse filen med en kode, så indholdet kun kan ses af d
 - Kan browseren ikke kryptere (fx en side uden https), siger filen det i stedet for at fejle stille.
 - Låsen er en valgfri tilføjelse. `builderVersion` tælles derfor ikke op, så alle filer fra før kan indlæses som hidtil.
 
+### 5.10 Byvandring · Bygger: bevidste afvigelser
+
+Byvandring · Bygger (`byvandring-bygger.html`, fra 1.1) laver en byvandring med nummererede stop, indtegnet gangrute, afstand og gåtid, eller et stedkort med alle steder og et kategorifilter. Den færdige fil har billeder, lyd og tekst indeni og følger standarden for Dublin Core (afsnit 4, dc.type InteractiveResource), `PUBLISHERS`, temaerne, hjem-knappen (5.3), «Gem filen» og «Om denne fil» (5.4) og mørk tilstand og skriftstørrelse (5.5). Ved hvert billede og hver lydfil er der et felt til ophav («Foto:» og «Fortalt af»).
+
+Den afviger bevidst på disse punkter:
+- **Kortet kræver internet.** Kortprogrammet Leaflet ligger inde i både byggeren og den færdige fil, men kortbillederne hentes fra OpenStreetMap og Esri, og byggerens adressesøgning bruger Nominatim og Photon. Uden net virker oversigten med billeder, lyd og tekst stadig, og kortet tegner ruten og stoppene uden baggrund. Tjenesternes vilkår for brug skal overholdes.
+- **Eget filformat.** Den færdige fil har sine data i `<script id="appData" type="application/json">` (schemaVersion 2) i stedet for `builder-source-data`. Byggeren kan indlæse en færdig byvandring igen (knappen «Importér»), også de ældre fra prøveudgaven.
+- **Projekterne gemmes også i browseren** (IndexedDB), så en guide kan arbejde over flere dage. Det er ikke en sikkerhedskopi: Byggeren har «Gem .json» og «Eksportér HTML», og det er filerne, der skal gemmes.
+- **Byggerens layout** har kort, liste og redigering ved siden af hinanden i stedet for formular og forhåndsvisning (afsnit 2). Forhåndsvisningen åbnes med en knap, som computer eller mobil.
+- **«Gem filen»** gemmer den kopi af siden, som blev læst ind, før kortet og listerne blev tegnet. «Besøgt» og skriftstørrelse huskes kun i browseren og kommer ikke med i filen.
+
 ---
 
 ## 6. Markdown i tekstfelter
@@ -780,6 +792,9 @@ Udgiverlisten i prompten skal altid svare til `PUBLISHERS` i 4.1. Kommer der en 
 ---
 
 ## 12. Ændringslog
+
+**Version 2.31 — december 2026.**
+- Afsnit 1 og nyt afsnit 5.10: **Byvandring · Bygger** (`byvandring-bygger.html`, v1.1, dc.type InteractiveResource) med dens bevidste afvigelser: kortbilleder og adressesøgning kræver net, eget filformat (`appData`), projekter gemt i browseren og et andet layout. Den følger standarden for Dublin Core, udgivere, temaer, hjem-knap, «Gem filen», «Om denne fil» og mørk tilstand.
 
 **Version 2.30 — december 2026.**
 - Afsnit 4.1 og 11.4: ny udgiver **Egnshistorisk Forening i Gundsø** (præfiks EFG), den syvende forening i den fælles søgeportal. Listen er kopieret uændret til alle 13 byggere, Galleriarkiv og Metadata-hjælper. Filformatet er uændret.
