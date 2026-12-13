@@ -653,6 +653,7 @@ def lav_byvandring():
     s = erstat(s, r'<title>Byvandring · Bygger</title>', '<title>Byvandring · Bygger · fri udgave</title>', navn=fil)
     s = erstat(s, r'(· version [0-9.]+)(</p>)', r'\1 · fri udgave\2', navn=fil)
     s = s.replace('(f.eks. Syd for Banens fotoarkiv)', '(f.eks. eget foto eller familiens album)')
+    s = erstat(s, r'href="tools/feltoptager\.html"', 'href="feltoptager.html"', navn=fil)   # samme mappe i fri/
     for ord_ in ("'original'", "'historisk'", 'Syd for Banen'):
         if ord_ in s:
             sys.exit(f"{fil}: der står stadig {ord_}")

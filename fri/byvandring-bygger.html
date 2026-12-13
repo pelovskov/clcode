@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Byvandring · Bygger · fri udgave</title>
-  <!-- Byvandring · Bygger · version 1.1 (december 2026)
+  <!-- Byvandring · Bygger · version 1.2 (december 2026)
+       1.2: «Gå turen hjemmefra» og «Vejen hertil» ved hvert stop.
        1.1: «Gem filen», hjem-knap, «Om denne fil» og mørk tilstand i den færdige byvandring.
        Laver en byvandring med nummererede stop og gangrute, eller et stedkort med alle steder,
        som én HTML-fil med billeder, lyd og tekst indeni. Bygget videre på en prøveudgave
@@ -2080,7 +2081,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         </div>
         <div>
           <h1>Byvandring · Bygger</h1>
-          <p>Byvandringer og stedkort med billeder og lyd · version 1.1 · fri udgave</p>
+          <p>Byvandringer og stedkort med billeder og lyd · version 1.2 · fri udgave</p>
         </div>
       </div>
 
@@ -2325,6 +2326,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
                 <span>Lyd / Speak</span>
                 <span class="form-hint">Kort fortælling (MP3/M4A) – valgfrit</span>
               </span>
+              <p class="form-hint" style="margin:0 0 0.4rem;">Tip: Optag fortællingen ved stoppet med <a href="feltoptager.html" target="_blank" rel="noopener">Feltoptageren</a>, klip den i Lydlab, og vælg mp3-filen her.</p>
               <div class="media-box">
                 <div id="audioDropzone" class="media-dropzone">
                   <div class="media-dropzone-text">
@@ -2355,6 +2357,15 @@ svg.leaflet-image-layer.leaflet-interactive path {
                   <input id="ptAudioCredit" type="text" class="field-input" placeholder="Fortalt af (f.eks. guide Hanne Jensen)">
                 </div>
               </div>
+            </div>
+
+            <!-- VEJEN HERTIL (kun byvandring) -->
+            <div class="form-group" id="ptWayGroup">
+              <label for="ptWay" class="form-label">
+                <span>Vejen hertil (valgfri)</span>
+                <span class="form-hint">Kort vejvisning fra forrige stop, fx «Gå ned ad Skolegade og ind i Byparken». Vises på turen og læses op hjemmefra.</span>
+              </label>
+              <textarea id="ptWay" class="field-textarea" style="min-height: 60px;"></textarea>
             </div>
 
             <!-- MARKDOWN TEKSTFELT -->
@@ -2478,6 +2489,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
           <label class="checkbox-row">
             <input type="checkbox" id="projVisOmFil" checked>
             <span>Vis den foldede liste «Om denne fil» (Dublin Core)</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="projHomeTour" checked>
+            <span>Tilbyd «Gå turen hjemmefra» (byvandring): stoppene vises ét ad gangen, og fortællingerne afspilles efter hinanden</span>
           </label>
 
           <details class="form-group" id="dcDetails" style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.6rem 0.8rem;">
@@ -2681,6 +2696,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           audioUrl: p.audioUrl || '',
           audioData: p.audioData || '',
           audioMeta: p.audioMeta || null,
+          wayText: p.wayText || '',
           markdown: p.markdown || ''
         };
       }
@@ -2698,6 +2714,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           homeUrl: proj.homeUrl || '',
           visGem: proj.visGem !== false,
           visOmFil: proj.visOmFil !== false,
+          homeTour: proj.homeTour !== false,
           defaultLayer: proj.defaultLayer === 'satellite' ? 'satellite' : 'street',
           imageQuality: IMAGE_PROFILES[proj.imageQuality] ? proj.imageQuality : 'standard',
           showLocate: proj.showLocate !== false,
@@ -3053,6 +3070,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       const elPtAudioPlayer = document.getElementById('ptAudioPlayer');
 
       const elPtMarkdown = document.getElementById('ptMarkdown');
+      const elPtWay = document.getElementById('ptWay');
       const elPtMarkdownPreview = document.getElementById('ptMarkdownPreview');
       const elMdWriteTabBtn = document.getElementById('mdWriteTabBtn');
       const elMdPreviewTabBtn = document.getElementById('mdPreviewTabBtn');
@@ -4355,6 +4373,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           ? `Stop ${idx + 1} af ${project.points.length}`
           : 'Redigerer punkt';
         elPtCategoryGroup.style.display = project.mode === 'map' ? 'flex' : 'none';
+        document.getElementById('ptWayGroup').style.display = project.mode === 'walk' ? 'flex' : 'none';
 
         elPtName.value = pt.name || '';
         elPtCategory.value = pt.category || '';
@@ -4366,6 +4385,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         elPtAudioCredit.value = pt.audioCredit || '';
         elPtAudioUrl.value = pt.audioUrl || '';
         elPtMarkdown.value = pt.markdown || '';
+        elPtWay.value = pt.wayText || '';
 
         setMarkdownMode('write');
         refreshEditorMediaUI(pt);
@@ -4397,6 +4417,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         pt.audioCredit = elPtAudioCredit.value.trim();
         pt.audioUrl = elPtAudioUrl.value.trim();
         pt.markdown = elPtMarkdown.value;
+        pt.wayText = elPtWay.value.trim();
 
         const rawCoord = elPtCoords.value.trim();
         if (!rawCoord) {
@@ -4414,7 +4435,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         renderMapOverlays(false);
       }
 
-      [elPtName, elPtCategory, elPtAddress, elPtImageCaption, elPtImageCredit, elPtAudioCredit, elPtMarkdown].forEach((input) => {
+      [elPtName, elPtCategory, elPtAddress, elPtImageCaption, elPtImageCredit, elPtAudioCredit, elPtWay, elPtMarkdown].forEach((input) => {
         input.addEventListener('input', updateSelectedPointFromForm);
       });
 
@@ -4670,7 +4691,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         });
       })();
       [['projHomeMode','homeMode','value'],['projHomeLabel','homeLabel','value'],['projHomeUrl','homeUrl','value'],
-       ['projVisGem','visGem','checked'],['projVisOmFil','visOmFil','checked']].forEach(([id, felt, egenskab]) => {
+       ['projVisGem','visGem','checked'],['projVisOmFil','visOmFil','checked'],['projHomeTour','homeTour','checked']].forEach(([id, felt, egenskab]) => {
         const el = document.getElementById(id);
         const gem = () => { const pr = getProject(); pr[felt] = egenskab === 'checked' ? el.checked : el.value.trim(); saveProjects(); };
         el.addEventListener('input', gem); el.addEventListener('change', gem);
@@ -4729,6 +4750,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         document.getElementById('projHomeUrl').value = project.homeUrl || '';
         document.getElementById('projVisGem').checked = project.visGem !== false;
         document.getElementById('projVisOmFil').checked = project.visOmFil !== false;
+        document.getElementById('projHomeTour').checked = project.homeTour !== false;
         elProjTitle.value = project.title || '';
         elProjSubtitle.value = project.subtitle || '';
         elModeMapBtn.setAttribute('aria-pressed', String(project.mode === 'map'));
@@ -4945,6 +4967,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
             audioUrl,
             audioData,
             audioMeta: audioData ? audioMeta : null,
+            wayText: p.wayText || '',
             markdown: p.markdown || ''
           });
         });
@@ -5086,6 +5109,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           defaultLayer: project.defaultLayer === 'satellite' ? 'satellite' : 'street',
           imageQuality: IMAGE_PROFILES[project.imageQuality] ? project.imageQuality : 'standard',
           showLocate: project.showLocate !== false,
+          homeTour: project.homeTour !== false,
           enableTTS: project.enableTTS !== false,
           intro: project.intro || '',
           dublinCore,
@@ -5109,6 +5133,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
             audioSrc: p.audioData || p.audioUrl || '',
             audioMeta: p.audioData && p.audioMeta ? p.audioMeta : null,
             audioDuration: p.audioMeta && p.audioMeta.duration ? p.audioMeta.duration : 0,
+            wayText: p.wayText || '',
             markdown: p.markdown || ''
           })),
           route: getEffectiveRouteCoords(project)
@@ -5194,6 +5219,26 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .meta-row dd { margin: 0.1rem 0 0; font-size: 0.92em; overflow-wrap: anywhere; }
     .dc-tag { font-weight: 400; color: var(--text-muted); font-size: 0.88em; }
     @media print { .app-header .header-tools, .save-wrap, .save-note { display: none !important; } }
+    /* --- Vejen hertil og «Gå turen hjemmefra» --- */
+    .way-box { margin: 0.6rem 0 0.9rem; padding: 0.6rem 0.8rem; border-left: 4px solid var(--primary); background: var(--primary-light); border-radius: var(--radius-sm); font-size: 0.95em; }
+    body.dark .way-box { background: var(--surface-subtle); }
+    .tour-start { width: 100%; min-height: 56px; font-size: 1.1rem; margin: 0 0 0.9rem; }
+    .tour { position: fixed; inset: 0; z-index: 3000; background: var(--bg); color: var(--text); display: flex; flex-direction: column; }
+    .tour[hidden] { display: none; }
+    .tour-top { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; padding: 0.6rem 1rem; background: var(--primary); color: #ffffff; font-weight: 700; }
+    .tour-body { flex: 1; overflow-y: auto; padding: 1rem; max-width: 760px; width: 100%; margin: 0 auto; }
+    .tour-body img { display: block; width: 100%; max-height: 46vh; object-fit: contain; border-radius: var(--radius-sm); background: var(--surface-subtle); }
+    .tour-cap { margin: 0.35rem 0 0; font-size: 0.85em; color: var(--text-muted); }
+    .tour-body img[hidden], .tour-cap[hidden] { display: none; }
+    .tour-body h2 { font-size: 1.6rem; line-height: 1.2; margin: 0.8rem 0 0.4rem; }
+    .tour-text { font-size: 1.08rem; }
+    .tour-map { height: 170px; margin-top: 1rem; border-radius: var(--radius-sm); border: 1px solid var(--border); }
+    .tour-map[hidden] { display: none; }
+    .tour-status { margin: 0; padding: 0.5rem 1rem; text-align: center; font-weight: 700; min-height: 2.4em; background: var(--surface); border-top: 1px solid var(--border); }
+    .tour-ctrl { display: flex; gap: 0.6rem; padding: 0.6rem 1rem calc(0.8rem + env(safe-area-inset-bottom)); background: var(--surface); }
+    .tour-ctrl .btn { flex: 1; min-height: 56px; font-size: 1.1rem; }
+    .tour-ctrl .btn[hidden] { display: none; }
+    @media print { .tour, .tour-start { display: none !important; } }
     .hdr-btn {
       min-height: 44px; min-width: 44px; padding: 0.4rem 0.85rem;
       border-radius: var(--radius-sm); border: 2px solid rgba(255,255,255,0.45);
@@ -5446,6 +5491,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <div class="sidebar-scroll">
         <div id="overviewView">
           <div id="walkIntroBox" class="md-content" style="margin-bottom: 0.9rem; display:none;"></div>
+          <button type="button" id="tourStart" class="btn btn-primary tour-start" hidden>▶ Gå turen hjemmefra</button>
           <ul id="itemList" class="item-list"></ul>
           ${project.visGem !== false ? '<div class="save-wrap"><button type="button" id="dlBtn" class="btn btn-primary">Gem filen</button><p class="save-note">Gemmer hele byvandringen som én fil på din egen computer eller telefon. Billeder, lyd og tekst følger med.</p></div>' : ''}
           ${project.visOmFil !== false ? omDenneFil(dublinCore) : ''}
@@ -5483,6 +5529,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
 
           <h2 id="detailTitle" class="detail-heading"></h2>
           <div id="detailMeta" class="detail-meta"></div>
+          <div id="detailWay" class="way-box" style="display:none;"></div>
           <div id="detailBody" class="md-content"></div>
 
           <div id="walkVisitedWrap" style="display:none;">
@@ -5517,6 +5564,25 @@ svg.leaflet-image-layer.leaflet-interactive path {
     <button type="button" id="mobListBtn" class="mobile-tab" role="tab" aria-selected="true">Oversigt</button>
     <button type="button" id="mobMapBtn" class="mobile-tab" role="tab" aria-selected="false">Kort</button>
   </nav>
+
+  <div id="tour" class="tour" role="dialog" aria-modal="true" aria-labelledby="tourTitle" hidden>
+    <div class="tour-top"><span id="tourNr"></span><button type="button" id="tourClose" class="btn btn-secondary">Afslut turen</button></div>
+    <div class="tour-body" id="tourBody">
+      <img id="tourImg" alt="">
+      <p id="tourCap" class="tour-cap"></p>
+      <h2 id="tourTitle" tabindex="-1"></h2>
+      <div id="tourWay" class="way-box" style="display:none;"></div>
+      <div id="tourText" class="md-content tour-text"></div>
+      <div id="tourMap" class="tour-map" aria-hidden="true"></div>
+    </div>
+    <p id="tourStatus" class="tour-status" aria-live="polite"></p>
+    <div class="tour-ctrl">
+      <button type="button" id="tourPrev" class="btn btn-secondary">‹ Forrige</button>
+      <button type="button" id="tourPause" class="btn btn-primary">⏸ Pause</button>
+      <button type="button" id="tourNext" class="btn btn-secondary">Næste ›</button>
+    </div>
+    <audio id="tourAudio" preload="auto"></audio>
+  </div>
 
   <div id="lightbox" class="lightbox" role="dialog" aria-modal="true" aria-label="Stort billede">
     <img id="lightboxImg" src="" alt="">
@@ -5813,6 +5879,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
         if (!isWalk && pt.category) metaParts.push('<span class="list-card-cat">' + esc(pt.category) + '</span>');
         document.getElementById('detailMeta').innerHTML = metaParts.join(' ');
         document.getElementById('detailBody').innerHTML = renderMd(pt.markdown);
+        const wayEl = document.getElementById('detailWay');
+        if (isWalk && pt.wayText) { wayEl.style.display = 'block'; wayEl.textContent = 'Vejen hertil: ' + pt.wayText; }
+        else { wayEl.style.display = 'none'; }
 
         const showOnMapBtn = document.getElementById('showOnMapBtn');
         const hasCoords = typeof pt.lat === 'number' && typeof pt.lng === 'number';
@@ -5983,6 +6052,153 @@ svg.leaflet-image-layer.leaflet-interactive path {
       window.addEventListener('online', updNet);
       window.addEventListener('offline', updNet);
       window.addEventListener('beforeunload', stopAllAudio);
+
+
+      /* --- «Gå turen hjemmefra»: stoppene ét ad gangen, fortællingerne efter hinanden ---
+         Har et stop en indtalt fortælling, afspilles den. Ellers læser oplæseren teksten op,
+         hvis det er slået til. Bagefter tælles der ned, og turen går videre af sig selv. */
+      (function () {
+        const startBtn = document.getElementById('tourStart');
+        if (!isWalk || DATA.homeTour === false || !DATA.points.length) return;
+        startBtn.hidden = false;
+        const box = document.getElementById('tour'), tAudio = document.getElementById('tourAudio');
+        const elNr = document.getElementById('tourNr'), elImg = document.getElementById('tourImg'), elCap = document.getElementById('tourCap');
+        const elTitle = document.getElementById('tourTitle'), elWay = document.getElementById('tourWay'), elText = document.getElementById('tourText');
+        const elStatus = document.getElementById('tourStatus'), elPrev = document.getElementById('tourPrev'), elPause = document.getElementById('tourPause'), elNext = document.getElementById('tourNext');
+        const elMap = document.getElementById('tourMap');
+        const NEDTAELLING = 8;
+        let ti = 0, fase = 'idle', paused = false, slut = false, token = 0, tael = 0, taelTimer = null;
+        let tMap = null, tMarkers = [];
+        const kanTale = DATA.enableTTS !== false && ('speechSynthesis' in window);
+
+        function stopAlt() {
+          token++;
+          if (taelTimer) { clearInterval(taelTimer); taelTimer = null; }
+          try { tAudio.pause(); } catch (e) {}
+          if ('speechSynthesis' in window) { try { window.speechSynthesis.cancel(); } catch (e) {} }
+        }
+        function visPause() { elPause.textContent = paused ? '▶ Fortsæt' : '⏸ Pause'; }
+        function gemBesoeg(id) {
+          if (!visited.includes(id)) { visited.push(id); try { localStorage.setItem(VISITED_KEY, JSON.stringify(visited)); } catch (e) {} }
+        }
+        function lavKort() {
+          if (tMap || typeof window.L === 'undefined') return;
+          tMap = L.map(elMap, { zoomControl: false, dragging: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false, touchZoom: false, tap: false });
+          const url = /^https?:$/i.test(location.protocol)
+            ? 'https://tile.openstreetmap.org/{z}/{x}/{y}.png'
+            : 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}';
+          L.tileLayer(url, { maxNativeZoom: 18, maxZoom: 19, attribution: url.indexOf('openstreetmap') > -1 ? '&copy; OpenStreetMap' : 'Vejkort &copy; Esri' }).addTo(tMap);
+          const farve = getComputedStyle(document.documentElement).getPropertyValue('--primary').trim() || '#2F5D8A';
+          if (DATA.route && DATA.route.length >= 2) L.polyline(DATA.route, { color: farve, weight: 5, opacity: 0.85 }).addTo(tMap);
+          tMarkers = DATA.points.map((p) => (typeof p.lat === 'number' && typeof p.lng === 'number')
+            ? L.circleMarker([p.lat, p.lng], { radius: 6, color: '#ffffff', weight: 2, fillColor: farve, fillOpacity: 1 }).addTo(tMap) : null);
+        }
+        function visKort(p) {
+          if (typeof window.L === 'undefined' || typeof p.lat !== 'number') { elMap.hidden = true; return; }
+          elMap.hidden = false; lavKort();
+          tMarkers.forEach((m, i) => { if (m) m.setRadius(i === ti ? 11 : 6); });
+          setTimeout(() => { tMap.invalidateSize(); tMap.setView([p.lat, p.lng], 16); }, 60);
+        }
+        function nedtaelling() {
+          if (ti >= DATA.points.length - 1) { fase = 'idle'; elStatus.textContent = 'Det var sidste stop. Tryk «Afslut ›», når du er klar.'; return; }
+          fase = 'count'; tael = NEDTAELLING;
+          const naeste = DATA.points[ti + 1].name;
+          const vis = () => { elStatus.textContent = 'Næste stop: ' + naeste + ' om ' + tael + ' sek.'; };
+          vis();
+          taelTimer = setInterval(() => {
+            if (paused) return;
+            tael--;
+            if (tael <= 0) { clearInterval(taelTimer); taelTimer = null; ti++; vis_stop(); }
+            else vis();
+          }, 1000);
+        }
+        function afspil() {
+          const p = DATA.points[ti], mit = ++token;
+          if (p.audioSrc) {
+            fase = 'audio'; elStatus.textContent = 'Fortællingen spiller …';
+            tAudio.src = p.audioSrc;
+            tAudio.onended = () => { if (mit === token) nedtaelling(); };
+            const lov = tAudio.play();
+            if (lov && lov.catch) lov.catch(() => { if (mit !== token) return; paused = true; visPause(); elStatus.textContent = 'Tryk ▶ Fortsæt for at høre fortællingen.'; });
+          } else if (kanTale) {
+            fase = 'tts'; elStatus.textContent = 'Teksten læses op …';
+            const dele = [p.name];
+            if (p.wayText) dele.push('Vejen hertil. ' + p.wayText);
+            dele.push(stripMarkdown(p.markdown));
+            const u = new SpeechSynthesisUtterance(dele.join('. '));
+            u.lang = 'da-DK'; u.rate = 0.96;
+            u.onend = () => { if (mit === token && !paused) nedtaelling(); };
+            try { window.speechSynthesis.speak(u); } catch (e) { nedtaelling(); }
+          } else {
+            fase = 'idle'; elStatus.textContent = 'Læs teksten, og tryk «Næste ›», når du er klar.';
+          }
+        }
+        function vis_stop() {
+          stopAlt(); slut = false;
+          const p = DATA.points[ti];
+          elNr.textContent = 'Stop ' + (ti + 1) + ' af ' + DATA.points.length;
+          if (p.imageSrc) { elImg.hidden = false; elImg.src = p.imageSrc; elImg.alt = p.name; } else { elImg.hidden = true; elImg.removeAttribute('src'); }
+          const cap = [p.imageCaption, p.imageCredit ? 'Foto: ' + p.imageCredit : '', p.audioCredit && p.audioSrc ? 'Fortalt af ' + p.audioCredit : ''].filter(Boolean).join(' · ');
+          elCap.textContent = cap; elCap.hidden = !cap;
+          elTitle.textContent = (ti + 1) + '. ' + p.name;
+          if (p.wayText) { elWay.style.display = 'block'; elWay.textContent = 'Vejen hertil: ' + p.wayText; } else elWay.style.display = 'none';
+          elText.innerHTML = renderMd(p.markdown);
+          document.getElementById('tourBody').scrollTop = 0;
+          elPrev.disabled = ti === 0;
+          elNext.textContent = ti === DATA.points.length - 1 ? 'Afslut ›' : 'Næste ›';
+          elPause.hidden = false;
+          gemBesoeg(p.id);
+          visKort(p);
+          if (paused) { fase = 'idle'; elStatus.textContent = 'Turen holder pause. Tryk ▶ Fortsæt.'; } else afspil();
+        }
+        function slutTur() {
+          stopAlt(); slut = true; fase = 'idle';
+          elNr.textContent = 'Turen er slut';
+          elImg.hidden = true; elCap.hidden = true; elWay.style.display = 'none';
+          elTitle.textContent = 'Tak for turen';
+          elText.innerHTML = '<p>Du har været ved alle ' + DATA.points.length + ' stop på «' + esc(DATA.title) + '».</p><p>Tryk «Start forfra» for at gå turen igen, eller «Afslut turen» for at se oversigten.</p>';
+          elMap.hidden = true;
+          elPrev.disabled = false; elPause.hidden = true; elNext.textContent = 'Start forfra';
+          elStatus.textContent = '';
+          elTitle.focus();
+        }
+        function luk() {
+          stopAlt(); box.hidden = true; document.body.style.overflow = '';
+          updateWalkSummary(); renderList(); startBtn.focus();
+        }
+        startBtn.addEventListener('click', () => {
+          stopAllAudio(); ti = 0; paused = false; visPause();
+          box.hidden = false; document.body.style.overflow = 'hidden';
+          vis_stop(); elPause.focus();
+        });
+        elNext.addEventListener('click', () => {
+          if (slut) { ti = 0; paused = false; visPause(); vis_stop(); return; }
+          if (ti < DATA.points.length - 1) { ti++; vis_stop(); } else slutTur();
+        });
+        elPrev.addEventListener('click', () => {
+          if (slut) { ti = DATA.points.length - 1; vis_stop(); return; }
+          if (ti > 0) { ti--; vis_stop(); }
+        });
+        elPause.addEventListener('click', () => {
+          paused = !paused; visPause();
+          if (paused) {
+            if (fase === 'audio') tAudio.pause();
+            if (fase === 'tts') { try { window.speechSynthesis.pause(); } catch (e) {} }
+            elStatus.textContent = 'Turen holder pause.';
+          } else {
+            if (fase === 'audio' && tAudio.src && !tAudio.ended) { tAudio.play().catch(() => {}); elStatus.textContent = 'Fortællingen spiller …'; }
+            else if (fase === 'tts') { try { window.speechSynthesis.resume(); } catch (e) {} elStatus.textContent = 'Teksten læses op …'; }
+            else if (fase === 'count') { /* nedtællingen fortsætter af sig selv */ }
+            else afspil();
+          }
+        });
+        document.getElementById('tourClose').addEventListener('click', luk);
+        box.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') { e.preventDefault(); luk(); }
+          else if (e.key === 'ArrowRight') { e.preventDefault(); elNext.click(); }
+          else if (e.key === 'ArrowLeft') { e.preventDefault(); if (!elPrev.disabled) elPrev.click(); }
+        });
+      })();
 
       /* --- Gem filen --- */
       const dlBtn = document.getElementById('dlBtn');
