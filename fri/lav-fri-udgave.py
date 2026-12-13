@@ -627,6 +627,38 @@ def ret(s, gammel, ny, fil):
     return s.replace(gammel, ny)
 
 
+
+def lav_byvandring():
+    """Byvandring · Bygger er bygget anderledes end de andre byggere (temaerne og udgiverne
+    ligger som lister i et andet format), så den får sin egen omformning: temaerne Vinter,
+    Sommer og Hindbær, udgiveren som frit tekstfelt og ingen foreningspræfiks."""
+    fil = 'byvandring-bygger.html'
+    s = (ROD / fil).read_text(encoding='utf-8')
+    s = erstat(s, r"      const THEMES = \[\n.*?\n      \];",
+               """      const THEMES = [
+        { id: 'vinter', name: 'Vinter', primary: '#2F5D8A', hover: '#244A6E', light: '#EEF2F6' },
+        { id: 'sommer', name: 'Sommer', primary: '#2F7A46', hover: '#245F37', light: '#FBF7EA' },
+        { id: 'hindbaer', name: 'Hindbær', primary: '#E11D48', hover: '#BE123C', light: '#F4F4F5' }
+      ];""", navn=fil)
+    s = erstat(s, r"      const PUBLISHERS = \[\n.*?\n      \];",
+               "      // Fri udgave: ingen fast liste over udgivere. Udgiveren skrives i et tekstfelt.\n      const PUBLISHERS = [];", navn=fil)
+    s = erstat(s, r'<select id="dcPublisher" class="field-select" data-dc="publisher"><option value="">\(ikke valgt\)</option></select>',
+               '<input id="dcPublisher" type="text" class="field-input" data-dc="publisher" placeholder="fx dit eget navn, din familie eller 7.b, Roskilde Lille Skole">', navn=fil)
+    s = erstat(s, r'dc\.publisher – vælg foreningen', 'dc.publisher – hvem står bag', navn=fil)
+    s = (s.replace("proj.themeId : 'original',", "proj.themeId : 'vinter',")
+          .replace("themeId: 'historisk',", "themeId: 'vinter',")
+          .replace("themeId: 'original',", "themeId: 'sommer',")
+          .replace("'fjord';", "'vinter';"))
+    s = s.replace('© Syd for Banen', '© 7.b, Roskilde Lille Skole')
+    s = erstat(s, r'<title>Byvandring · Bygger</title>', '<title>Byvandring · Bygger · fri udgave</title>', navn=fil)
+    s = erstat(s, r'(· version [0-9.]+)(</p>)', r'\1 · fri udgave\2', navn=fil)
+    s = s.replace('(f.eks. Syd for Banens fotoarkiv)', '(f.eks. eget foto eller familiens album)')
+    for ord_ in ("'original'", "'historisk'", 'Syd for Banen'):
+        if ord_ in s:
+            sys.exit(f"{fil}: der står stadig {ord_}")
+    (UD / fil).write_text(s, encoding='utf-8')
+    print(f'Lavet: fri/{fil}')
+
 def lav_emneord():
     """Forslag til emneord: foreningernes fælles emneord, men som frie forslag.
     Roskilde Festival og andre ting, der kun gælder foreningerne, er taget ud."""
@@ -738,6 +770,7 @@ if __name__ == '__main__':
     for f in BYGGERE:
         lav(f)
     lav_soegeside()
+    lav_byvandring()
     lav_emneord()
     for f in KOPIER:
         (UD / Path(f).name).write_bytes((ROD / f).read_bytes())

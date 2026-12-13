@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Byvandring · Bygger</title>
-  <!-- Byvandring · Bygger · version 1.0 (december 2026)
+  <!-- Byvandring · Bygger · version 1.1 (december 2026)
+       1.1: «Gem filen», hjem-knap, «Om denne fil» og mørk tilstand i den færdige byvandring.
        Laver en byvandring med nummererede stop og gangrute, eller et stedkort med alle steder,
        som én HTML-fil med billeder, lyd og tekst indeni. Bygget videre på en prøveudgave
        (skal-undersoeges/builder-v2.html). Afviger bevidst fra Builder-standarden på nogle punkter:
@@ -2079,7 +2080,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         </div>
         <div>
           <h1>Byvandring · Bygger</h1>
-          <p>Byvandringer og stedkort med billeder og lyd · version 1.0</p>
+          <p>Byvandringer og stedkort med billeder og lyd · version 1.1</p>
         </div>
       </div>
 
@@ -2102,7 +2103,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <button type="button" id="exportJsonBtn" class="btn btn-secondary" title="Download backup af projektet som JSON">
           Gem .json
         </button>
-        <button type="button" id="exportHtmlBtn" class="btn btn-primary" title="Download færdig, selvforsynende HTML-fil (klar til pCloud – og kan altid åbnes i builderen igen)">
+        <button type="button" id="exportHtmlBtn" class="btn btn-primary" title="Download færdig, selvforsynende HTML-fil (kan altid åbnes i builderen igen)">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
             <polyline points="7 10 12 15 17 10"/>
@@ -2457,6 +2458,28 @@ svg.leaflet-image-layer.leaflet-interactive path {
             <span>Tilbyd "Læs teksten højt" (dansk oplæser) som hjælp på stop uden speak</span>
           </label>
 
+          <div class="form-group">
+            <label for="projHomeMode" class="form-label">Hjem-knap øverst</label>
+            <select id="projHomeMode" class="field-select">
+              <option value="auto">Automatisk – vises kun, når filen er en del af en hjemmeside eller samling</option>
+              <option value="always">Altid vist</option>
+              <option value="never">Aldrig vist</option>
+            </select>
+            <div style="display:flex; gap:0.45rem; flex-wrap:wrap;">
+              <input id="projHomeLabel" type="text" class="field-input" style="flex:1 1 8rem;" placeholder="Knaptekst – fx Hjem" aria-label="Tekst på hjem-knappen">
+              <input id="projHomeUrl" type="text" class="field-input" style="flex:2 1 12rem;" placeholder="index.html" aria-label="Adresse for hjem-knappen">
+            </div>
+          </div>
+
+          <label class="checkbox-row">
+            <input type="checkbox" id="projVisGem" checked>
+            <span>Vis knappen «Gem filen» i den færdige byvandring</span>
+          </label>
+          <label class="checkbox-row">
+            <input type="checkbox" id="projVisOmFil" checked>
+            <span>Vis den foldede liste «Om denne fil» (Dublin Core)</span>
+          </label>
+
           <details class="form-group" id="dcDetails" style="border:1px solid var(--border); border-radius:var(--radius-sm); padding:0.6rem 0.8rem;">
             <summary class="form-label" style="cursor:pointer;">Om byvandringen (Dublin Core)</summary>
             <p class="form-hint" style="margin:0.4rem 0 0.6rem;">Oplysningerne skrives ind i den færdige fil, så den kan findes i søgeportalen og forstås om mange år. Titel, type, format og sprog udfyldes af sig selv.</p>
@@ -2682,6 +2705,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
           mode: proj.mode === 'walk' ? 'walk' : 'map',
           themeId: THEMES.some(t => t.id === proj.themeId) ? proj.themeId : 'original',
           dc: (proj.dc && typeof proj.dc === 'object') ? proj.dc : {},
+          homeMode: (proj.homeMode === 'always' || proj.homeMode === 'never') ? proj.homeMode : 'auto',
+          homeLabel: proj.homeLabel || '',
+          homeUrl: proj.homeUrl || '',
+          visGem: proj.visGem !== false,
+          visOmFil: proj.visOmFil !== false,
           defaultLayer: proj.defaultLayer === 'satellite' ? 'satellite' : 'street',
           imageQuality: IMAGE_PROFILES[proj.imageQuality] ? proj.imageQuality : 'standard',
           showLocate: proj.showLocate !== false,
@@ -4653,6 +4681,22 @@ svg.leaflet-image-layer.leaflet-interactive path {
           el.addEventListener('input', gem); el.addEventListener('change', gem);
         });
       })();
+      [['projHomeMode','homeMode','value'],['projHomeLabel','homeLabel','value'],['projHomeUrl','homeUrl','value'],
+       ['projVisGem','visGem','checked'],['projVisOmFil','visOmFil','checked']].forEach(([id, felt, egenskab]) => {
+        const el = document.getElementById(id);
+        const gem = () => { const pr = getProject(); pr[felt] = egenskab === 'checked' ? el.checked : el.value.trim(); saveProjects(); };
+        el.addEventListener('input', gem); el.addEventListener('change', gem);
+      });
+
+      /* «Om denne fil»: skrives som færdig HTML, så den kan læses uden JavaScript */
+      const DC_NAVNE = { title:'Titel', creator:'Ophav', subject:'Emne', description:'Beskrivelse', publisher:'Udgiver',
+        contributor:'Bidragyder', date:'Dato', type:'Type', format:'Format', identifier:'Identifikator', source:'Kilde',
+        language:'Sprog', relation:'Relation', coverage:'Dækning', rights:'Rettigheder' };
+      function omDenneFil(dc) {
+        const rk = DC_FELTER.filter(k => dc[k]).map(k => '<div class="meta-row"><dt>' + DC_NAVNE[k] + ' <span class="dc-tag">dc.' + k + '</span></dt><dd>' + escapeHtml(dc[k]) + '</dd></div>').join('');
+        return '<details class="meta" id="omfilen"><summary>Om denne fil</summary><dl class="meta-list">' + rk + '</dl></details>';
+      }
+
       function dcIdentifikator(project) {
         const dc = project.dc || {};
         const pub = PUBLISHERS.find(p => p.name === dc.publisher);
@@ -4692,6 +4736,11 @@ svg.leaflet-image-layer.leaflet-interactive path {
         const project = getProject();
         document.querySelectorAll('[data-dc]').forEach((el) => { el.value = (project.dc || {})[el.dataset.dc] || ''; });
         visDcForslag();
+        document.getElementById('projHomeMode').value = project.homeMode || 'auto';
+        document.getElementById('projHomeLabel').value = project.homeLabel || '';
+        document.getElementById('projHomeUrl').value = project.homeUrl || '';
+        document.getElementById('projVisGem').checked = project.visGem !== false;
+        document.getElementById('projVisOmFil').checked = project.visOmFil !== false;
         elProjTitle.value = project.title || '';
         elProjSubtitle.value = project.subtitle || '';
         elModeMapBtn.setAttribute('aria-pressed', String(project.mode === 'map'));
@@ -5052,6 +5101,10 @@ svg.leaflet-image-layer.leaflet-interactive path {
           enableTTS: project.enableTTS !== false,
           intro: project.intro || '',
           dublinCore,
+          homeMode: project.homeMode || 'auto',
+          homeLabel: (project.homeLabel || '').trim() || 'Hjem',
+          homeUrl: (project.homeUrl || '').trim() || 'index.html',
+          fileName: slugify(project.title || 'byvandring') + '.html',
           hasCustomRoute,
           points: project.points.map(p => ({
             id: p.id,
@@ -5133,6 +5186,26 @@ svg.leaflet-image-layer.leaflet-interactive path {
     .header-title p { margin: 0.15rem 0 0; font-size: 0.9rem; opacity: 0.92; }
 
     .header-tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+    .home-btn { text-decoration: none; }
+    .home-btn[hidden] { display: none; }
+    body.dark {
+      --bg: #12171c; --surface: #1b2128; --surface-subtle: #222a32; --border: #36414c; --border-strong: #5a6672;
+      --text: #e8edf2; --text-muted: #b4bec8; --primary-light: #24303a;
+      --warning-bg: #3a3214; --warning: #f4d58d; --success-bg: #1e3a28; --success: #9fe0b4;
+    }
+    /* I mørk tilstand er temafarven for mørk som tekst, så teksten bliver lys. */
+    body.dark .walk-stats, body.dark .audio-seek-row, body.dark .md-content a,
+    body.dark .mobile-tab[aria-selected="true"], body.dark .list-card-cat { color: var(--text); }
+    .save-wrap { margin: 1.4rem 0 0.4rem; text-align: center; }
+    .save-note { margin: 0.4rem 0 0; font-size: 0.85em; color: var(--text-muted); text-align: center; }
+    .meta { margin: 1.2rem 0 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface); padding: 0.6rem 0.9rem; }
+    .meta summary { cursor: pointer; font-weight: 700; min-height: 32px; display: flex; align-items: center; }
+    .meta-list { margin: 0.5rem 0 0; }
+    .meta-row { padding: 0.35rem 0; border-top: 1px solid var(--border); }
+    .meta-row dt { font-weight: 700; font-size: 0.88em; }
+    .meta-row dd { margin: 0.1rem 0 0; font-size: 0.92em; overflow-wrap: anywhere; }
+    .dc-tag { font-weight: 400; color: var(--text-muted); font-size: 0.88em; }
+    @media print { .app-header .header-tools, .save-wrap, .save-note { display: none !important; } }
     .hdr-btn {
       min-height: 44px; min-width: 44px; padding: 0.4rem 0.85rem;
       border-radius: var(--radius-sm); border: 2px solid rgba(255,255,255,0.45);
@@ -5180,7 +5253,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
       background: var(--primary-light); display: flex; flex-direction: column; gap: 0.45rem; flex-shrink: 0;
     }
     .walk-stats { display: flex; flex-wrap: wrap; gap: 0.45rem; align-items: center; font-size: 0.88rem; font-weight: 700; color: var(--primary); }
-    .walk-pill { background: #ffffff; border: 1px solid var(--border); padding: 0.2rem 0.6rem; border-radius: 999px; }
+    .walk-pill { background: var(--surface); border: 1px solid var(--border); padding: 0.2rem 0.6rem; border-radius: 999px; }
     .walk-progress-bar { height: 8px; background: rgba(0,0,0,0.1); border-radius: 999px; overflow: hidden; }
     .walk-progress-fill { height: 100%; background: var(--primary); width: 0%; transition: width 0.2s ease; }
 
@@ -5357,7 +5430,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
       <p id="appSubtitle"></p>
     </div>
     <div class="header-tools">
+      <a id="homeBtn" class="hdr-btn home-btn" href="index.html" hidden>⌂ <span id="homeLabel">Hjem</span></a>
       <button type="button" id="locateBtn" class="hdr-btn" style="display:none;">Min position</button>
+      <button type="button" id="darkBtn" class="hdr-btn" aria-pressed="false" aria-label="Skift mellem lys og mørk baggrund">☾ Mørk</button>
       <div class="font-group" role="group" aria-label="Tekststørrelse">
         <button type="button" id="fontDown" aria-label="Mindre tekst">−A</button>
         <button type="button" id="fontReset" class="font-val" aria-label="Nulstil tekststørrelse">100%</button>
@@ -5384,6 +5459,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
         <div id="overviewView">
           <div id="walkIntroBox" class="md-content" style="margin-bottom: 0.9rem; display:none;"></div>
           <ul id="itemList" class="item-list"></ul>
+          ${project.visGem !== false ? '<div class="save-wrap"><button type="button" id="dlBtn" class="btn btn-primary">Gem filen</button><p class="save-note">Gemmer hele byvandringen som én fil på din egen computer eller telefon. Billeder, lyd og tekst følger med.</p></div>' : ''}
+          ${project.visOmFil !== false ? omDenneFil(dublinCore) : ''}
         </div>
 
         <article id="detailView" class="detail-view" aria-live="polite">
@@ -5465,6 +5542,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
     (function () {
       'use strict';
       const DATA = JSON.parse(document.getElementById('appData').textContent);
+      // Den rene kopi til «Gem filen» tages, før noget på siden er ændret.
+      const ORIGINAL = '<!DOCTYPE html>\\n' + document.documentElement.outerHTML;
       const VISITED_KEY = 'skovle_walk_visited_' + (DATA.id || 'default');
       const FONT_KEY = 'skovle_viewer_font_v1';
 
@@ -5903,7 +5982,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
           locCircle = L.circle(e.latlng, { radius: e.accuracy, color: DATA.theme.primary, weight: 1, fillColor: DATA.theme.primary, fillOpacity: 0.14, interactive: false }).addTo(map);
           locDot = L.circleMarker(e.latlng, { radius: 8, fillColor: '#0b5ed7', color: '#ffffff', weight: 3, fillOpacity: 1 }).addTo(map).bindPopup('Du er her (±' + Math.round(e.accuracy) + ' m)');
         });
-        map.on('locationerror', () => alert('Kunne ikke finde din position. Tillad placering i browseren (virker bedst via https / pCloud).'));
+        map.on('locationerror', () => alert('Kunne ikke finde din position. Tillad placering i browseren (virker bedst, når filen åbnes fra en adresse med https).'));
       }
 
       locateBtn.onclick = () => {
@@ -5916,6 +5995,57 @@ svg.leaflet-image-layer.leaflet-interactive path {
       window.addEventListener('online', updNet);
       window.addEventListener('offline', updNet);
       window.addEventListener('beforeunload', stopAllAudio);
+
+      /* --- Gem filen --- */
+      const dlBtn = document.getElementById('dlBtn');
+      if (dlBtn) dlBtn.addEventListener('click', () => {
+        try {
+          const url = URL.createObjectURL(new Blob([ORIGINAL], { type: 'text/html' }));
+          const a = document.createElement('a'); a.href = url; a.download = DATA.fileName || 'byvandring.html';
+          document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+        } catch (e) { alert('Filen kunne ikke gemmes her i browseren.'); }
+      });
+
+      /* --- Mørk tilstand (huskes på denne computer) --- */
+      const DARK_KEY = 'byvandring_moerk_v1';
+      const darkBtn = document.getElementById('darkBtn');
+      function setDark(on) {
+        document.body.classList.toggle('dark', on);
+        darkBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+        darkBtn.textContent = on ? '☀ Lys' : '☾ Mørk';
+        saveText(DARK_KEY, on ? '1' : '0');
+      }
+      darkBtn.addEventListener('click', () => setDark(!document.body.classList.contains('dark')));
+      setDark(loadText(DARK_KEY, '0') === '1');
+
+      /* --- Hjem-knap (Builder-standarden 5.3): automatisk, altid eller aldrig, og ?hjem= --- */
+      (function () {
+        const btn = document.getElementById('homeBtn');
+        const mode = DATA.homeMode || 'auto';
+        if (mode === 'never') return;
+        let target = DATA.homeUrl || 'index.html';
+        document.getElementById('homeLabel').textContent = DATA.homeLabel || 'Hjem';
+        let fra = null;
+        try { const q = new URLSearchParams(location.search); fra = q.get('hjem') || q.get('home'); } catch (e) {}
+        if (fra){ let c = ''; for (let i = 0; i < fra.length; i++){ if (fra.charCodeAt(i) > 32) c += fra.charAt(i); } if (/^[a-z][a-z0-9+.-]*:/i.test(c) && !/^https?:/i.test(c)) fra = null; else fra = c; }
+        if (fra) target = fra;
+        btn.setAttribute('href', target);
+        const vis = () => { btn.hidden = false; };
+        if (mode === 'always' || fra) { vis(); return; }
+        const sti = (location.pathname || '').toLowerCase();
+        if (sti.endsWith('/') || sti.endsWith('/index.html')) return;
+        try { if (matchMedia('(display-mode: standalone)').matches || navigator.standalone === true) { vis(); return; } } catch (e) {}
+        try {
+          if (document.referrer) {
+            const ref = new URL(document.referrer), her = new URL(location.href);
+            if (ref.origin === her.origin && ref.pathname.slice(0, ref.pathname.lastIndexOf('/')) === her.pathname.slice(0, her.pathname.lastIndexOf('/')) && ref.href !== her.href) { vis(); return; }
+          }
+        } catch (e) {}
+        if (location.protocol === 'http:' || location.protocol === 'https:') {
+          try { fetch(target, { method: 'HEAD' }).then((r) => { if (r && r.ok) vis(); }).catch(() => {}); } catch (e) {}
+        }
+      })();
 
       applyFont(fontScale);
       updNet();
@@ -5936,7 +6066,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         const html = buildExportHtml(project);
         const filename = `${slugify(project.title)}.html`;
         downloadFile(filename, html, 'text/html;charset=utf-8');
-        showToast(`Eksporterede ${filename} (${formatBytes(html.length)}) – klar til pCloud!`);
+        showToast(`Byvandringen er gemt som ${filename} (${formatBytes(html.length)}).`);
       });
 
       elPreviewBtn.addEventListener('click', () => {

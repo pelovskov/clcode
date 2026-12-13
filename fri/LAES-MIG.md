@@ -26,6 +26,7 @@ Filformatet er det samme. En fil fra den frie udgave kan derfor åbnes i forenin
 | Album · Lommeudgave: en helt enkel albumbygger til telefonen, ét trin ad gangen. Laver et almindeligt album, som kan rettes videre i Album · Bygger. Prøveudgave | `album-lomme-bygger.html` |
 | Lav et album på din telefon: vejledning til Android, trin for trin med skærmbilleder. Kun på hjemmesiden, ikke i zip-filerne | `kom-i-gang-album-telefon.html` |
 | Sidebygger, Album, Enkeltbillede, Før og Nu, Bog, Lydfortælling, Mediekort, Præsentation, Vejledning | `…-bygger.html` |
+| Byvandring · Bygger: en byvandring med nummererede stop, gangrute, billeder og lyd, eller et kort med steder. Kortbillederne kræver internet, resten virker uden | `byvandring-bygger.html` |
 | Samling · Bygger, som binder 2–6 filer sammen | `samling-bygger.html` |
 | Søgeside · Bygger, som laver en søgeside til en mappe | `soegeside-bygger.html` |
 | Feltoptager, Lydlab, Lydlab · Samling, Fotolab og Skyggeramme | `feltoptager.html`, `lydlab.html`, `lydlab-samling.html`, `fotolab.html`, `skyggeramme.html` |
@@ -35,7 +36,7 @@ Filformatet er det samme. En fil fra den frie udgave kan derfor åbnes i forenin
 | QR-kode til skilte og ark, med titel og tekst, laves på din egen computer | `qr-kode.html` |
 | Filnavne til webhotellet: et filnavn, der virker på en hjemmeside | `filnavne-webhotellet.html` |
 
-Hele mappen kan kopieres til et USB-stik eller lægges på en hjemmeside. Alt virker uden internet.
+Hele mappen kan kopieres til et USB-stik eller lægges på en hjemmeside. Alt virker uden internet, undtagen kortbillederne og adressesøgningen i Byvandring.
 
 Søgeside · Bygger og de færdige søgesider har knappen **Gem det hele som zip-fil**. Den samler søgesiden og dens filer i én zip-fil. På en søgeside bliver du bedt om at vælge den mappe, hvor søgesiden ligger.
 
