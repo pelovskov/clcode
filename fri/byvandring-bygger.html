@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="referrer" content="strict-origin-when-cross-origin">
   <title>Byvandring · Bygger · fri udgave</title>
-  <!-- Byvandring · Bygger · version 1.2 (december 2026)
+  <!-- Byvandring · Bygger · version 1.3 (december 2026)
+       1.3: Importerer listen fra værktøjet til glemte butikker (data.json) som stedkort.
        1.2: «Gå turen hjemmefra» og «Vejen hertil» ved hvert stop.
        1.1: «Gem filen», hjem-knap, «Om denne fil» og mørk tilstand i den færdige byvandring.
        Laver en byvandring med nummererede stop og gangrute, eller et stedkort med alle steder,
@@ -2081,7 +2082,7 @@ svg.leaflet-image-layer.leaflet-interactive path {
         </div>
         <div>
           <h1>Byvandring · Bygger</h1>
-          <p>Byvandringer og stedkort med billeder og lyd · version 1.2 · fri udgave</p>
+          <p>Byvandringer og stedkort med billeder og lyd · version 1.3 · fri udgave</p>
         </div>
       </div>
 
@@ -5000,6 +5001,76 @@ svg.leaflet-image-layer.leaflet-interactive path {
         });
       }
 
+      /* Liste fra værktøjet til glemte butikker (data.json).
+         Kendes på felterne «koordinater» og «brancher». */
+      function erGlemteButikker(liste) {
+        return liste.length > 0 && liste.every(item => item && typeof item === 'object' &&
+          'koordinater' in item && Array.isArray(item.brancher));
+      }
+
+      function glemteButikkerTilProjekt(liste) {
+        const tekst = v => (v == null ? '' : String(v)).trim();
+        const sikkerUrl = u => /^https?:\/\//i.test(tekst(u)) ? tekst(u) : '';
+        const brugteIds = new Set();
+        const pts = liste.map((item) => {
+          // Koordinater står som én tekst: "55.632284, 12.090306"
+          let lat = null, lng = null;
+          const dele = tekst(item.koordinater).split(/[,;]\s*|\s+/).filter(Boolean);
+          if (dele.length === 2) {
+            const a = parseFloat(dele[0]), b = parseFloat(dele[1]);
+            if (isFinite(a) && isFinite(b) && Math.abs(a) <= 90 && Math.abs(b) <= 180) {
+              lat = roundCoord(a); lng = roundCoord(b);
+            }
+          }
+          const vejHus = [tekst(item.vej), tekst(item.husnr)].filter(Boolean).join(' ');
+          const adresse = [vejHus, tekst(item.postnr_by)].filter(Boolean).join(', ');
+          const brancher = (item.brancher || []).map(tekst).filter(Boolean);
+          const omraader = (Array.isArray(item.omraader) ? item.omraader : []).map(tekst).filter(Boolean);
+
+          const start = tekst(item.periode_start), slut = tekst(item.periode_slut);
+          let periode = '';
+          if (start && slut) periode = start + '–' + slut;
+          else if (start) periode = 'fra ' + start;
+          else if (slut) periode = 'til ' + slut;
+
+          const linjer = [];
+          if (periode) linjer.push('- **Periode:** ' + periode);
+          if (brancher.length > 1) linjer.push('- **Brancher:** ' + brancher.join(', '));
+          if (omraader.length) linjer.push('- **Område:** ' + omraader.join(', '));
+          const mere = sikkerUrl(item.mere_info_url);
+          if (mere) linjer.push('- [Læs mere](' + mere + ')');
+
+          const md = [];
+          if (tekst(item.beskrivelse)) md.push(tekst(item.beskrivelse));
+          if (linjer.length) md.push(linjer.join('\n'));
+          if (item.koordinat_ca) md.push('*Placeringen på kortet er omtrentlig.*');
+          if (item.mangler_oplysninger) md.push('*Vi mangler oplysninger om denne butik. Ved du mere, så skriv endelig til os.*');
+
+          let id = tekst(item.id) ? 'gb_' + tekst(item.id) : generateId('pt');
+          if (brugteIds.has(id)) id = generateId('pt');
+          brugteIds.add(id);
+
+          return normalizePoint({
+            id,
+            name: tekst(item.navn) || 'Uden navn',
+            category: brancher[0] || '',
+            address: adresse,
+            lat, lng,
+            imageUrl: sikkerUrl(item.billede_url),
+            imageCaption: tekst(item.billede_tekst),
+            audioUrl: sikkerUrl(item.lyd_url),
+            markdown: md.join('\n\n')
+          });
+        });
+        return normalizeProject({
+          id: generateId('proj'),
+          title: 'Glemte butikker',
+          subtitle: 'Importeret stedkort',
+          mode: 'map',
+          points: pts
+        });
+      }
+
       elImportFileInput.addEventListener('change', (e) => {
         const file = e.target.files && e.target.files[0];
         if (!file) return;
@@ -5023,7 +5094,9 @@ svg.leaflet-image-layer.leaflet-interactive path {
             const parsed = JSON.parse(jsonText);
             let importedProj = null;
 
-            if (Array.isArray(parsed)) {
+            if (Array.isArray(parsed) && erGlemteButikker(parsed)) {
+              importedProj = glemteButikkerTilProjekt(parsed);
+            } else if (Array.isArray(parsed)) {
               const pts = parsed.map((item) => {
                 const latNum = parseFloat(item.lat);
                 const lngNum = parseFloat(item.lng);
@@ -5075,6 +5148,8 @@ svg.leaflet-image-layer.leaflet-interactive path {
             const mediaBits = [];
             if (embeddedImgCount > 0) mediaBits.push(`${embeddedImgCount} billeder`);
             if (embeddedAudioCount > 0) mediaBits.push(`${embeddedAudioCount} lyd`);
+            const udenPlacering = importedProj.points.filter(p => p.lat === null || p.lng === null).length;
+            if (udenPlacering > 0) mediaBits.push(`${udenPlacering} uden placering på kortet`);
             const mediaSuffix = mediaBits.length ? ` · ${mediaBits.join(', ')}` : '';
             const sourceLabel = isHtmlFile ? ' fra HTML' : '';
             showToast(`Åbnede "${importedProj.title}"${sourceLabel} (${importedProj.points.length} punkter${mediaSuffix})`);
