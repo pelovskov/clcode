@@ -151,6 +151,7 @@ Til begyndere er der startsiden **«Lav dit første album»** (`fri/kom-i-gang-a
 | `oversigt.md` | alle byggere og værktøjer med versioner |
 | `builder-standard.md` | de fælles regler for byggerne |
 | `formidling/` | præsentationsmateriale til foreninger, skoler og enkeltpersoner, til skærm og print |
+| `afslutning-2027/` | materiale til den afsluttende præsentation i marts–april 2027 (kun det offentlige; breve, pressekladder og økonomi ligger i det private repo `lokalhistorie-afslutning`) |
 | `emneord.md` | de fælles emneord. Findes også som siden `tools/emneord.html` med kopiér-knapper |
 | `CLAUDE.md` | husregler for samarbejdet med Claude |
 | `bygger-dash.html` | forside med links til det hele |

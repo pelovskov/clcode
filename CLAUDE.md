@@ -96,6 +96,7 @@ Efter en ændring skal du beskrive, hvordan jeg selv kan afprøve den i browsere
 
 ## Sikkerhed
 
+- Materialet til den afsluttende præsentation ligger i `afslutning-2027/`. Kun det, der må ses af alle, hører til der. Breve, pressemeddelelser før de er sendt ud, økonomi og personoplysninger hører til i det private repo `lokalhistorie-afslutning`. Se `afslutning-2027/LAES-MIG.md`.
 - Repoet er **offentligt**. Læg aldrig adgangskoder, hashes, nøgler, logfiler eller driftsdata fra serveren i det (fx `sbtv/config.php` og `sbtv/data/`). Brug eksempelfiler uden rigtige værdier.
 - Tag imod adresser fra brugere (fx `?hjem=`) med forsigtighed: kun relative adresser og `http(s)` er tilladt, aldrig `javascript:` eller `data:`.
 - Adgangskoder til `sbtv/config.php` gemmes kun som bcrypt-hash. Hashen laves med `tools/password-hash.html` på min egen computer eller med `sbtv/lav-hash.php` på serveren.
