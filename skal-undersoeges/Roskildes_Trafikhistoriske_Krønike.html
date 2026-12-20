@@ -1,0 +1,2366 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="broadsheet">
+  <title>Roskildes Trafikhistoriske Krønike (1847–2027) — En Interaktiv Oversigt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bitter:ital,wght@0,500..800;1,400..700&family=Source+Sans+3:wght@400;600;700&family=Source+Serif+4:ital,opsz,wght@0,8..60,200..900;1,8..60,200..900&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #f7f3eb;
+      --surface-container-low: #efe8da;
+      --surface-container: #e6ddcc;
+      --surface-container-high: #ddd2be;
+
+      /* Ink */
+      --on-surface: #1a1817;
+      --on-surface-variant: #4d4845;
+
+      /* Rules */
+      --outline: #33302e;
+      --outline-variant: #cdc3b2;
+
+      /* Accents */
+      --primary: #990f3d;
+      --on-primary: #ffffff;
+      --primary-container: #f4dce2;
+      --on-primary-container: #6b0a2a;
+      --secondary: #0d7680;
+      --tertiary: #0f5499;
+      --error: #b3261e;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #990f3d;
+      --data-2: #0d7680;
+      --data-3: #0f5499;
+      --data-4: #9a6312;
+      --data-context: #bfb5a4;
+
+      /* Fonts */
+      --font-headline: 'Bitter', serif;
+      --font-body: 'Source Serif 4', serif;
+      --font-label: 'Source Sans 3', sans-serif;
+
+      /* Shape */
+      --rounded: 0;
+      --rounded-lg: 0;
+      --rounded-full: 0;
+
+      /* Style effects */
+      --rule-masthead: 3px double var(--on-surface);
+      --rule-ink: 1px solid var(--on-surface);
+      --rule-section: 2px solid var(--outline);
+      --rule-column: 1px solid var(--outline-variant);
+
+      /* Semantic */
+      --positive: #0d7680;
+      --warning: #9a6312;
+      --focus: #990f3d;
+
+      /* Type scale (Narrative) */
+      --display-size: clamp(2.35rem, 1.35rem + 3.6vw, 4.1rem);
+      --headline-size: clamp(1.65rem, 1.15rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      font-optical-sizing: auto;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-lg);
+      max-width: 1200px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.06;
+      letter-spacing: -0.015em;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.12;
+      letter-spacing: -0.01em;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 700;
+      line-height: 1.18;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 66ch;
+    }
+    p:last-child { margin-bottom: 0; }
+
+    /* Masthead */
+    .masthead {
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+    }
+    .masthead-line {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-md);
+      border-bottom: var(--rule-masthead);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-lg);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .masthead-edition {
+      color: var(--on-surface);
+    }
+    .masthead-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .masthead-nav a {
+      color: var(--on-surface);
+      text-decoration: none;
+      padding: var(--space-xs) var(--space-sm);
+      border-left: var(--rule-column);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .masthead-nav a:first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .masthead-nav a:hover {
+      color: var(--primary);
+      text-decoration: underline;
+      text-underline-offset: 2px;
+    }
+    .lede {
+      font-family: var(--font-body);
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.32rem);
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      max-width: 62ch;
+      margin-top: var(--space-md);
+    }
+
+    /* Bare teal tags and labels */
+    .section-open {
+      border-top: var(--rule-section);
+      padding-top: var(--space-md);
+    }
+    .section-header {
+      margin-bottom: var(--space-lg);
+    }
+    .section-label {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--primary);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+    .section-sub {
+      color: var(--on-surface-variant);
+      font-size: 1rem;
+      max-width: 64ch;
+      margin-top: var(--space-xs);
+    }
+    .tag {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--secondary);
+      background: transparent;
+      padding: 0;
+      display: inline-block;
+    }
+    .tag-claret {
+      color: var(--primary);
+    }
+    .tag-ink {
+      color: var(--on-surface);
+    }
+
+    /* Hairline columns */
+    .columns-4 {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 0;
+      border-bottom: var(--rule-ink);
+      padding-bottom: var(--space-lg);
+    }
+    .columns-4 > * {
+      border-left: var(--rule-column);
+      padding: var(--space-xs) var(--space-lg);
+      background: transparent;
+    }
+    .columns-4 > :first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .columns-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 0;
+    }
+    .columns-3 > * {
+      border-left: var(--rule-column);
+      padding: var(--space-xs) var(--space-lg);
+      background: transparent;
+    }
+    .columns-3 > :first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+    .columns-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0;
+    }
+    .columns-2 > * {
+      border-left: var(--rule-column);
+      padding: var(--space-xs) var(--space-lg);
+      background: transparent;
+    }
+    .columns-2 > :first-child {
+      border-left: 0;
+      padding-left: 0;
+    }
+
+    .kpi-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: clamp(1.65rem, 1.3rem + 1.2vw, 2.25rem);
+      line-height: 1.1;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+      margin-bottom: var(--space-xs);
+    }
+    .kpi-desc {
+      font-size: 0.9375rem;
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Buttons & Inputs */
+    .btn {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      background: var(--surface-container-low);
+      color: var(--on-surface);
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .btn:hover:not(:disabled) {
+      background: var(--surface-container);
+    }
+    .btn:active:not(:disabled) {
+      background: var(--surface-container-high);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn.is-active,
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn.is-active:hover:not(:disabled),
+    .btn-primary:hover:not(:disabled) {
+      background: var(--on-primary-container);
+      border-color: var(--on-primary-container);
+    }
+
+    .control-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      align-items: end;
+      padding-bottom: var(--space-md);
+      border-bottom: var(--rule-ink);
+      margin-bottom: var(--space-lg);
+    }
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+    }
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+    .input-field,
+    .select-field {
+      font-family: var(--font-body);
+      font-size: 1rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      min-width: 220px;
+    }
+    .select-field {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+    .input-field:focus,
+    .select-field:focus {
+      border-color: var(--primary);
+    }
+
+    /* Timeline Explorer */
+    .timeline-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .timeline-list {
+      border-top: var(--rule-ink);
+      max-height: 600px;
+      overflow-y: auto;
+      padding-right: var(--space-xs);
+    }
+    .timeline-item {
+      width: 100%;
+      text-align: left;
+      background: transparent;
+      border: 0;
+      border-bottom: var(--rule-column);
+      border-left: 3px solid transparent;
+      padding: var(--space-md) var(--space-md);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: 105px minmax(0, 1fr);
+      gap: var(--space-md);
+      align-items: baseline;
+      font-family: inherit;
+      color: inherit;
+      min-height: 44px;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .timeline-item:hover {
+      background: var(--surface-container-low);
+    }
+    .timeline-item.is-selected {
+      background: var(--primary-container);
+      border-left-color: var(--primary);
+    }
+    .timeline-year {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.05rem;
+      font-variant-numeric: lining-nums tabular-nums;
+      color: var(--on-surface);
+    }
+    .timeline-item.is-selected .timeline-year {
+      color: var(--on-primary-container);
+    }
+    .timeline-item-title {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1rem;
+      line-height: 1.25;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+    }
+    .timeline-detail-box {
+      background: var(--surface-container-low);
+      border: var(--rule-ink);
+      border-top: 3px solid var(--primary);
+      padding: var(--space-lg);
+      container-type: inline-size;
+    }
+    .detail-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+      border-bottom: var(--rule-column);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .detail-facts {
+      border-top: var(--rule-column);
+      margin-top: var(--space-md);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .detail-fact-row {
+      display: grid;
+      grid-template-columns: 120px minmax(0, 1fr);
+      gap: var(--space-sm);
+      font-size: 0.9375rem;
+    }
+    .detail-fact-key {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface-variant);
+    }
+    .detail-nav {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--rule-column);
+    }
+
+    /* Narrative chapters & pull quote */
+    .story-block {
+      margin-bottom: var(--space-md);
+    }
+    .story-block h3 {
+      margin-bottom: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .story-list {
+      margin: var(--space-sm) 0 0 0;
+      padding-left: var(--space-lg);
+    }
+    .story-list li {
+      margin-bottom: var(--space-sm);
+    }
+    .pull-quote {
+      border-top: var(--rule-ink);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-lg) 0;
+      margin: var(--space-lg) 0;
+      font-family: var(--font-headline);
+      font-style: italic;
+      font-weight: 500;
+      font-size: clamp(1.25rem, 1.05rem + 0.8vw, 1.65rem);
+      line-height: 1.38;
+      color: var(--on-surface);
+      max-width: 54ch;
+    }
+    .pull-quote-attr {
+      display: block;
+      margin-top: var(--space-sm);
+      font-family: var(--font-label);
+      font-style: normal;
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+    }
+
+    /* Interactive Geographic Schematic */
+    .map-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.75fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .map-stage {
+      border: var(--rule-ink);
+      background: var(--background);
+      padding: var(--space-md);
+    }
+    .map-svg {
+      width: 100%;
+      height: auto;
+      min-height: 360px;
+      display: block;
+    }
+    .map-node-btn {
+      cursor: pointer;
+    }
+    .map-node-btn:focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+    .map-place-list {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(180px, 100%), 1fr));
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+      border-top: var(--rule-column);
+      padding-top: var(--space-md);
+    }
+    .place-chip {
+      text-align: left;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      background: transparent;
+      border: 1px solid var(--outline-variant);
+      padding: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      color: var(--on-surface);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    .place-chip:hover {
+      background: var(--surface-container-low);
+    }
+    .place-chip.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Actor Directory Table */
+    .table-wrap {
+      overflow-x: auto;
+      border-top: var(--rule-section);
+      border-bottom: var(--rule-ink);
+    }
+    table.broadsheet-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: 0.96rem;
+    }
+    table.broadsheet-table thead th {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface);
+      border-bottom: var(--rule-ink);
+      padding: var(--space-sm) var(--space-md);
+      white-space: nowrap;
+    }
+    table.broadsheet-table thead th:first-child,
+    table.broadsheet-table tbody td:first-child {
+      padding-left: 0;
+    }
+    table.broadsheet-table tbody tr {
+      border-bottom: var(--rule-column);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+    table.broadsheet-table tbody tr:hover {
+      background: var(--surface-container-low);
+    }
+    table.broadsheet-table tbody tr.is-selected {
+      background: var(--primary-container);
+    }
+    table.broadsheet-table tbody td {
+      padding: var(--space-md);
+      vertical-align: top;
+    }
+    .sort-btn {
+      background: transparent;
+      border: 0;
+      padding: var(--space-xs) 0;
+      min-height: 44px;
+      font: inherit;
+      color: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .sort-btn:hover {
+      color: var(--primary);
+    }
+    .actor-drawer {
+      margin-top: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--rule-ink);
+      padding: var(--space-lg);
+    }
+
+    /* Charts */
+    .chart-box {
+      position: relative;
+      min-height: 320px;
+      height: 320px;
+      width: 100%;
+      margin-top: var(--space-md);
+    }
+    .chart-source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-sm);
+      border-top: var(--rule-column);
+      padding-top: var(--space-xs);
+    }
+
+    /* Era Comparator */
+    .era-panel {
+      background: var(--surface-container-low);
+      border: var(--rule-ink);
+      padding: var(--space-lg);
+    }
+    .era-compare-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: var(--space-md);
+    }
+    .era-compare-table th,
+    .era-compare-table td {
+      padding: var(--space-md);
+      border-bottom: var(--rule-column);
+      vertical-align: top;
+      text-align: left;
+    }
+    .era-compare-table thead th {
+      font-family: var(--font-headline);
+      font-weight: 700;
+      font-size: 1.15rem;
+      border-bottom: var(--rule-ink);
+    }
+    .era-dim {
+      font-family: var(--font-label);
+      font-weight: 700;
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      width: 190px;
+    }
+
+    /* Sources footer */
+    .sources-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+    .sources-box {
+      border-top: var(--rule-section);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+    }
+
+    .empty-state {
+      padding: var(--space-xl) var(--space-md);
+      border-bottom: var(--rule-ink);
+      color: var(--on-surface-variant);
+    }
+
+    /* Scroll to top button */
+    .scroll-top-btn {
+      position: fixed;
+      right: max(1rem, env(safe-area-inset-right));
+      bottom: max(1rem, env(safe-area-inset-bottom));
+      z-index: 100;
+      width: 48px;
+      height: 48px;
+      padding: 0;
+      border-radius: var(--rounded);
+      border: 1px solid var(--on-surface);
+      background: var(--primary);
+      color: var(--on-primary);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 12px rgba(26, 24, 23, 0.22);
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(10px);
+      transition: opacity var(--dur-short) var(--ease-out),
+                  transform var(--dur-short) var(--ease-out),
+                  visibility var(--dur-short) var(--ease-out),
+                  background-color var(--dur-micro) var(--ease-out);
+    }
+    .scroll-top-btn.is-visible {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+    }
+    .scroll-top-btn:hover {
+      background: var(--on-primary-container);
+    }
+    .scroll-top-btn:active {
+      transform: translateY(1px);
+    }
+    .scroll-top-btn svg {
+      width: 22px;
+      height: 22px;
+      display: block;
+    }
+
+    /* Scroll reveal */
+    .reveal {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 960px) {
+      .columns-4 {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--space-md);
+      }
+      .columns-4 > * {
+        border-left: 0;
+        border-top: var(--rule-column);
+        padding: var(--space-md) 0 0 0;
+      }
+      .columns-4 > :nth-child(1),
+      .columns-4 > :nth-child(2) {
+        border-top: 0;
+        padding-top: 0;
+      }
+      .columns-3,
+      .columns-2,
+      .timeline-layout,
+      .map-layout {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-lg);
+      }
+      .columns-3 > *,
+      .columns-2 > * {
+        border-left: 0;
+        border-top: var(--rule-column);
+        padding: var(--space-md) 0 0 0;
+      }
+      .columns-3 > :first-child,
+      .columns-2 > :first-child {
+        border-top: 0;
+        padding-top: 0;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        grid-template-columns: minmax(0, 1fr);
+        padding: var(--space-md);
+        gap: var(--space-lg);
+      }
+      .columns-4 {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .columns-4 > :nth-child(2) {
+        border-top: var(--rule-column);
+        padding-top: var(--space-md);
+      }
+      .timeline-item {
+        grid-template-columns: minmax(0, 1fr);
+        gap: var(--space-xs);
+      }
+      .detail-fact-row {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .input-field,
+      .select-field {
+        min-width: 100%;
+      }
+      .era-compare-table thead {
+        display: none;
+      }
+      .era-compare-table tr,
+      .era-compare-table td {
+        display: block;
+        width: 100%;
+      }
+      .era-dim {
+        width: 100%;
+        padding-bottom: 0;
+        border-bottom: 0;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+      .reveal {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <div class="masthead-line">
+        <span class="masthead-edition">Roskilde Lokalhistorie &amp; Mobilitet · 1847–2027</span>
+        <nav class="masthead-nav" aria-label="Sektionsoversigt">
+          <a href="#tidslinje">01 Tidslinje</a>
+          <a href="#tre-spor">02 Tre spor</a>
+          <a href="#trafikkort">03 Trafikkort</a>
+          <a href="#aktoerer">04 Aktører</a>
+          <a href="#tal-og-epoker">05 Tal &amp; Epoker</a>
+        </nav>
+      </div>
+      <h1>Fra hestedagvogn og fløjtespil til kranarme og elbusser</h1>
+      <p class="lede">
+        En interaktiv oversigt over 180 års transport, rejser og vognmandsliv i Roskilde og opland — fra Danmarks første jernbane i 1847 over lokale pionerer som A.P. Hansen, “Madsenkassen”, Frede Rasmussen, Henning Sørensen, Brødrene Dyring og Zonen frem til nutidens batteribusser og elcykler.
+      </p>
+    </header>
+
+    <!-- KEY FIGURES STRIP -->
+    <section aria-label="Hovedtal" class="columns-4">
+      <div>
+        <span class="kpi-label">Jernbanens start</span>
+        <div class="kpi-value">1847</div>
+        <p class="kpi-desc">Danmarks første jernbane åbner mellem København og Roskilde. Den sidste postale dagvogn lukker i 1912.</p>
+        <span class="tag">Kalundborg-banen i 1874</span>
+      </div>
+      <div>
+        <span class="kpi-label">Lokale vognmænd</span>
+        <div class="kpi-value">117</div>
+        <p class="kpi-desc">Selvstændige vognmænd stod i Roskilde Kommunes bøger i 1960’erne — de fleste med én enkelt lastbil.</p>
+        <span class="tag">Fra 1,5 t til 55 t vogntog</span>
+      </div>
+      <div>
+        <span class="kpi-label">A.P. Hansens æra</span>
+        <div class="kpi-value">83 år</div>
+        <p class="kpi-desc">Fra Roskildes Bilekspres og første rutebil i 1921 til Roskilde Rejsebureau lukkede 31. december 2004.</p>
+        <span class="tag">Vogn nr. 1 i TAXA til 1994</span>
+      </div>
+      <div>
+        <span class="kpi-label">Grøn bybusdrift</span>
+        <div class="kpi-value">100 % el</div>
+        <p class="kpi-desc">Den 14. april 2019 blev Roskilde den første by i Danmark med udelukkende batteridrevne bybusser.</p>
+        <span class="tag">2,9 mio. passagerer i 2019</span>
+      </div>
+    </section>
+
+    <!-- SECTION 01: INTERACTIVE CHRONOLOGICAL TIMELINE -->
+    <section id="tidslinje" class="section-open reveal">
+      <div class="section-header">
+        <span class="section-label">01 · Interaktiv Tidslinje (1847–2027)</span>
+        <h2>180 år på hjul: Fire spor bandt domkirkebyen sammen med oplandet</h2>
+        <p class="section-sub">Filtrér efter transportform eller søg på et navn, en vej eller et årstal, og klik på en milepæl for at læse den fulde kontekst i kildeopslaget til højre.</p>
+      </div>
+
+      <div class="control-bar">
+        <div class="control-group">
+          <span class="control-label">Kategori</span>
+          <div class="btn-row" id="timeline-filters" role="group" aria-label="Filtrér tidslinje efter kategori">
+            <button type="button" class="btn is-active" data-cat="alle" onclick="setTimelineCategory('alle')">Alle (19)</button>
+            <button type="button" class="btn" data-cat="jernbane-cykel" onclick="setTimelineCategory('jernbane-cykel')">Jernbane &amp; Cykler</button>
+            <button type="button" class="btn" data-cat="ap-hansen" onclick="setTimelineCategory('ap-hansen')">A.P. Hansen &amp; Rejser</button>
+            <button type="button" class="btn" data-cat="bus-offentlig" onclick="setTimelineCategory('bus-offentlig')">Busser &amp; Offentlig Drift</button>
+            <button type="button" class="btn" data-cat="vognmand-zonen" onclick="setTimelineCategory('vognmand-zonen')">Vognmænd, Kraner &amp; Zonen</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="timeline-search">Søg i tidslinjen</label>
+          <input type="search" id="timeline-search" class="input-field" placeholder="Fx Algade, Madsenkassen, Dyring…" oninput="setTimelineSearch(this.value)">
+        </div>
+      </div>
+
+      <div class="timeline-layout">
+        <div class="timeline-list" id="timeline-list" aria-label="Kronologiske milepæle"></div>
+
+        <aside class="timeline-detail-box" id="timeline-detail" aria-live="polite">
+          <!-- Populated dynamically -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 02: THREE THEMATIC NARRATIVE PILLARS -->
+    <section id="tre-spor" class="section-open reveal">
+      <div class="section-header">
+        <span class="section-label">02 · Fortællingens Tre Hovedspor</span>
+        <h2>Familiefirmaer, kommunale kontrakter og hverdagen mellem Ringparken og Havnen</h2>
+        <p class="section-sub">Bag årstallene gemmer der sig vidt forskellige forretningsmodeller — fra fløjtespil på europæiske busrejser til håndværksmæssig stolthed ved kranarmene.</p>
+      </div>
+
+      <div class="columns-3">
+        <article class="story-block">
+          <span class="tag">Spor A · 1900–2004</span>
+          <h3>A.P. Hansen: Fra malersvend og cykelsmed til IATA-bureau</h3>
+          <p>
+            Anders Peter Hansen (født 1880) startede som malermester i Roskilde omkring 1900 og købte i 1910 ejendommen Algade 56 (fra 1962: Algade 60). Herfra forenede han mekanisk snilde — han ejede både en Ellehammer-motorcykel og en trehjulet bil — med musikalsk talent på fløjten.
+          </p>
+          <ul class="story-list">
+            <li><strong>1914 &amp; 1921:</strong> Cykelværksted med genlakering og fornikling blev fulgt af taxakørsel under navnet <em>Roskildes Bilekspres</em> (vogn nr. 1 i TAXA indtil 1994) og rutebilen Roskilde–Hove Mølle (forlænget til Måløv i 1922).</li>
+            <li><strong>Udlandsrejser &amp; Besættelse:</strong> I 1939 kostede en 10-dages tur til Rhinen 198 kr. alt inklusive — med A.P. Hansen på fløjte. Under krigen kørte kun én bus på gasgenerator, en Latil-bus med B&amp;W-diesel fra 1936 kørte tørv, og tre busser blev opklodset på Masterhøj i Himmelev.</li>
+            <li><strong>I/S Roskilde Turisttrafik &amp; lukning:</strong> Efter A.P. Hansens død i 1943 førte juristen Henning Birkelund Hansen samt brødrene Henry og Holger firmaet videre (bogbil 1947–1963, rejsebureau i “farmors gamle spisestue” 1954, IATA 1957). Offentligt udbud førte til salg af busser i 1990, og 31. december 2004 lukkede bureauet under tredje generation pga. afskaffet flyprovision, internethandel og pension.</li>
+          </ul>
+        </article>
+
+        <article class="story-block">
+          <span class="tag">Spor B · 1917–2027</span>
+          <h3>Rutebiler, “Madsenkassen” og Danmarks første elbusby</h3>
+          <p>
+            Mens A.P. Hansen dækkede øst- og sydoplandet (Fløng, Hedehusene, Jyllinge, Køge), bandt andre pionerer resten af egnen sammen: Alexander Jensen overtog ruten til Skibby i 1917, og Hans Alfred Olsen åbnede i 1921 rute til Boserup og Sct. Hans Hospital.
+          </p>
+          <ul class="story-list">
+            <li><strong>Bybusser fra 1935:</strong> Efter et kortlivet forsøg i 1924 indledte Julius Albert Olsen den 20. november 1935 den uafbrudte bybusdrift med syv ruter ud fra Roskilde Rutebilstation på Jernbanegade (åbnet 1924).</li>
+            <li><strong>“Madsenkassen” (ca. 1940–1990):</strong> Roskilde Omnibusselskab (Ejnar Madsen, Oluf Verner Drotsgaard og Alex Jensen; senere Mona Hastrup og Bent Madsen) drev byens karakteristiske lysegule og grønne busser fra Navervej — fra 1978 også med Festival-ekstrakørsel (linje 600).</li>
+            <li><strong>HT, Movia &amp; eldrift:</strong> DSB overtog kørslen langs Roskildebanen i 1935 og drev RUC-bussen fra 1972 til Trekroner Station åbnede i 1988. HT samlede nettet i 1974/1975, svenske Linjebus vandt udbuddet i 1990, og den 14. april 2019 blev samtlige bybuslinjer under Movia 100 % batteridrevne.</li>
+          </ul>
+        </article>
+
+        <article class="story-block">
+          <span class="tag">Spor C · 1930–2008</span>
+          <h3>Kranarmene, Ringparken og Redningsstationen på Køgevej</h3>
+          <p>
+            I den tunge varetransport holdt hestene ved helt frem til omkring 1950. I 1960’erne summede Roskilde af 117 lokale vognmænd, og tre kranpionerer satte præg på gader og havn: Rickard Nielsen (nr. 1), Frede Rasmussen (nr. 2) og Brødrene Dyring (nr. 3).
+          </p>
+          <ul class="story-list">
+            <li><strong>Henning Sørensen &amp; Frede Rasmussen:</strong> Fra Ringparken kørte Henning Sørensen sin næsten udtjente grønne Mercedes med hydraulisk tiplad — snekørsel til havnen og senere ved Roskilde Ring (Retten i Roskilde) samt Rockwool fra Hedehusene. Hos Henning Sørensens onkel, vognmand Frede Rasmussen, og Agnes på Lidgotvej — i familien altid kaldt “Onkel Frede” og “Moster Agnes” — vankede der ofte en gratis tankfuld diesel og en ostemad.</li>
+            <li><strong>Volvo mod Scania:</strong> Frede Rasmussen (og sønnen Viggo) svor til Volvo og lagde fjernvarmerør fra ca. 1964, mens Brødrene Dyring valgte Scania, fik bygget SKB-kraner i Bagsværd til 6-tons Unicon-rør, rejste Kongebakken (1968), kørte gasrør fra Esbjerg og fragtede vikingeskibet <em>Havhingsten fra Glendalough</em> til Berlin.</li>
+            <li><strong>Zonen Redningsstation:</strong> Jens Funch Jensen drev Zonen (sidst på Køgevej 59) med op til over 4.000 assistancer i 1961 — fra færdselsuheld og fjordeftersøgning til smøring af Domkirkens vejrhane — indtil Falck opkøbte stationen i 1963.</li>
+          </ul>
+        </article>
+      </div>
+
+      <blockquote class="pull-quote">
+        “I dag kan man ikke få de unge mennesker til at køre om natten – de skal hjem til konen og passe børnene og hente børn.”
+        <span class="pull-quote-attr">— Bent Dyring om skiftet i arbejdskulturen, der førte til afviklingen af familiens vognpark efter 2008</span>
+      </blockquote>
+    </section>
+
+    <!-- SECTION 03: SCHEMATIC GEOGRAPHY EXPLORER -->
+    <section id="trafikkort" class="section-open reveal">
+      <div class="section-header">
+        <span class="section-label">03 · Roskildes Trafikale Geografi</span>
+        <h2>Knudepunkterne fra Roskilde Havn til Lidgotvej og RUC</h2>
+        <p class="section-sub">Transportens historie udspillede sig på konkrete adresser i og omkring Roskilde. Klik på et punkt på det skematiske kort — eller i stedlisten under kortet — for at se, hvilke aktører og begivenheder der hørte til stedet.</p>
+      </div>
+
+      <div class="map-layout">
+        <div class="map-stage">
+          <svg class="map-svg" viewBox="0 0 760 440" role="img" aria-label="Skematisk oversigtskort over historiske transportknudepunkter i Roskilde og omegn">
+            <!-- Water / Roskilde Fjord -->
+            <path d="M0,0 L760,0 L760,68 Q620,86 480,72 Q310,56 180,82 Q80,98 0,78 Z" fill="var(--surface-container)" stroke="var(--outline-variant)" stroke-width="1.5"/>
+            <text x="36" y="42" font-family="var(--font-label)" font-size="11" font-weight="700" letter-spacing="1.2" fill="var(--on-surface-variant)">ROSKILDE FJORD</text>
+
+            <!-- Rail corridor -->
+            <line x1="20" y1="225" x2="740" y2="215" stroke="var(--outline)" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="28" y="212" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--on-surface-variant)">JERNBANEN (1847 · MOD KALUNDBORG / KØBENHAVN)</text>
+
+            <!-- Arterial road lines -->
+            <line x1="360" y1="84" x2="360" y2="390" stroke="var(--outline-variant)" stroke-width="1.5"/>
+            <line x1="120" y1="150" x2="650" y2="350" stroke="var(--outline-variant)" stroke-width="1.5"/>
+            <line x1="140" y1="330" x2="680" y2="145" stroke="var(--outline-variant)" stroke-width="1.5"/>
+
+            <!-- Compass / Orientation -->
+            <g aria-hidden="true">
+              <circle cx="712" cy="108" r="16" fill="var(--background)" stroke="var(--outline)" stroke-width="1"/>
+              <text x="712" y="112" text-anchor="middle" font-family="var(--font-label)" font-size="10" font-weight="700" fill="var(--on-surface)">N ↑</text>
+            </g>
+
+            <!-- Interactive Map Nodes (populated via JS or static SVG with dynamic highlight) -->
+            <g id="svg-map-nodes"></g>
+          </svg>
+
+          <div class="map-place-list" id="map-place-list" aria-label="Stedvælger"></div>
+        </div>
+
+        <aside class="timeline-detail-box" id="map-detail-box" aria-live="polite">
+          <!-- Populated dynamically -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 04: ACTORS & FLEETS DIRECTORY -->
+    <section id="aktoerer" class="section-open reveal">
+      <div class="section-header">
+        <span class="section-label">04 · Aktører &amp; Vognparker</span>
+        <h2>Fra lokale enmandsbiler til regionale trafikselskaber</h2>
+        <p class="section-sub">Søg eller filtrér i oversigten over de centrale vognmænd, busselskaber og redningstjenester. Klik på en række for at folde materiel, ruter og nøgleanekdoter ud.</p>
+      </div>
+
+      <div class="control-bar">
+        <div class="control-group">
+          <span class="control-label">Branche</span>
+          <div class="btn-row" id="actor-filters" role="group" aria-label="Filtrér aktører efter branche">
+            <button type="button" class="btn is-active" data-role="alle" onclick="setActorFilter('alle')">Alle aktører</button>
+            <button type="button" class="btn" data-role="bus" onclick="setActorFilter('bus')">Bus &amp; Persontrafik</button>
+            <button type="button" class="btn" data-role="gods" onclick="setActorFilter('gods')">Vognmænd &amp; Kraner</button>
+            <button type="button" class="btn" data-role="service" onclick="setActorFilter('service')">Redning &amp; Rejser</button>
+          </div>
+        </div>
+        <div class="control-group">
+          <label class="control-label" for="actor-search">Søg aktør eller materiel</label>
+          <input type="search" id="actor-search" class="input-field" placeholder="Fx Scania, Volvo, Algade, Zonen…" oninput="setActorSearch(this.value)">
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="broadsheet-table">
+          <thead>
+            <tr>
+              <th>
+                <button type="button" class="sort-btn" onclick="sortActors('name')">
+                  Aktør / Selskab <span id="sort-ind-name">↕</span>
+                </button>
+              </th>
+              <th>
+                <button type="button" class="sort-btn" onclick="sortActors('startYear')">
+                  Aktiv periode <span id="sort-ind-startYear">↑</span>
+                </button>
+              </th>
+              <th>Primære ruter &amp; opgaver</th>
+              <th>Typisk materiel &amp; base</th>
+            </tr>
+          </thead>
+          <tbody id="actor-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="actor-drawer" id="actor-detail-drawer" aria-live="polite">
+        <!-- Populated dynamically -->
+      </div>
+    </section>
+
+    <!-- SECTION 05: DATA VISUALIZATIONS & ERA COMPARATOR -->
+    <section id="tal-og-epoker" class="section-open reveal">
+      <div class="section-header">
+        <span class="section-label">05 · Udviklingen i Tal &amp; Epokesammenligning</span>
+        <h2>Vognenes vækst, passagertal og skiftet mod el</h2>
+        <p class="section-sub">Kvantitative spor fra kilderne viser både det fysiske spring fra 1950’ernes spinkle lastbiler til moderne vogntog og det seneste årtis skift til batteribusser og elcykler.</p>
+      </div>
+
+      <div class="columns-2">
+        <!-- Chart 1: Truck & Crane Scale -->
+        <div>
+          <span class="tag">Gods- &amp; kranudvikling</span>
+          <h3 id="chart1-title">Lasteevne: Fra 1,5–3,5 tons til 55-tons vogntog</h3>
+          <p class="section-sub">Vælg hvilken fysisk skala fra Brødrene Dyrings og Roskildes vognmandshistorie du vil inspicere.</p>
+          <div class="btn-row" style="margin-top: var(--space-sm);" id="chart1-toggles" role="group" aria-label="Vælg vognmandsmetrik">
+            <button type="button" class="btn is-active" data-metric="weight" onclick="setTruckMetric('weight')">Lasteevne (tons)</button>
+            <button type="button" class="btn" data-metric="length" onclick="setTruckMetric('length')">Vognlængde (meter)</button>
+            <button type="button" class="btn" data-metric="crane" onclick="setTruckMetric('crane')">Tidlig kranløft (tons)</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="truckChart" aria-label="Diagram over udvikling i lastbilers og kraners kapacitet"></canvas>
+          </div>
+          <p class="chart-source" id="chart1-source">
+            Kilde: Interview med Bent Dyring (Syd for Banen) og “Kranarmene over Roskilde”. Senere udviklingsprojekter med Højbjergkraner nåede 50–70 tonsmeter.
+          </p>
+        </div>
+
+        <!-- Chart 2: Ridership & Mobility Shifts -->
+        <div>
+          <span class="tag">Persontrafik, Cykler &amp; Redning</span>
+          <h3 id="chart2-title">Buspassagerer i Roskilde Kommune (2019–2022)</h3>
+          <p class="section-sub">Skift mellem nutidens buspassagerer, elcyklens eksplosion (2016–2022) og Zonens vækst (1945–1961).</p>
+          <div class="btn-row" style="margin-top: var(--space-sm);" id="chart2-toggles" role="group" aria-label="Vælg mobilitetsmetrik">
+            <button type="button" class="btn is-active" data-metric="bus" onclick="setMobilityMetric('bus')">Buspassagerer (mio.)</button>
+            <button type="button" class="btn" data-metric="ebike" onclick="setMobilityMetric('ebike')">Elcykel-ejerskab (%)</button>
+            <button type="button" class="btn" data-metric="zonen" onclick="setMobilityMetric('zonen')">Zonens assistancer</button>
+          </div>
+          <div class="chart-box">
+            <canvas id="mobilityChart" aria-label="Diagram over passagertal, elcykler og redningsassistancer"></canvas>
+          </div>
+          <p class="chart-source" id="chart2-source">
+            Kilde: Roskilde Kommunes Mobilitetsregnskab 2022. I 2021 faldt passagertallet med 44 % fra 2019 under COVID-19; i dag køres ca. 80.000 buskm/dag.
+          </p>
+        </div>
+      </div>
+
+      <!-- Era Comparator -->
+      <div class="era-panel" style="margin-top: var(--space-xl);">
+        <span class="tag tag-ink">Interaktiv Epoke-sammenligner</span>
+        <h3 style="margin-top: var(--space-xs);">Sammenlign to epoker i Roskildes trafik</h3>
+        <p class="section-sub">Vælg to historiske perioder for at se, hvordan køretøjer, knudepunkter, ejerskab og hverdagens transport har ændret sig side om side.</p>
+
+        <div class="control-bar" style="margin-top: var(--space-md); border-bottom-color: var(--outline-variant);">
+          <div class="control-group">
+            <label class="control-label" for="era-select-a">Epoke A (Venstre kolonne)</label>
+            <select id="era-select-a" class="select-field" onchange="renderEraComparison()"></select>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="era-select-b">Epoke B (Højre kolonne)</label>
+            <select id="era-select-b" class="select-field" onchange="renderEraComparison()"></select>
+          </div>
+        </div>
+
+        <table class="era-compare-table" id="era-compare-table" aria-live="polite">
+          <!-- Populated dynamically -->
+        </table>
+      </div>
+    </section>
+
+    <!-- SECTION 06: SOURCES -->
+    <footer class="sources-box reveal">
+      <span class="section-label">06 · Kilder &amp; Baggrundsmateriale</span>
+      <h3>Dokumenteret lokalhistorie og kommunale nøgletal</h3>
+      <div class="sources-grid" style="margin-top: var(--space-md);">
+        <div>
+          <strong>A.P. Hansen &amp; Rejsebureauet</strong><br>
+          <em>AP Hansen - Roskilde.pdf</em> samt <em>Briefing Document: Historien om A.P. Hansen, Roskilde Turisttrafik og Roskilde Rejsebureau</em> (1880–2004).
+        </div>
+        <div>
+          <strong>Bybusser, Rutebiler &amp; Cykler</strong><br>
+          <em>Busser og Rutebiler i Roskilde</em> (inkl. data fra Mobilitetsregnskab 2022, Movia og Roskilde Kommune 2024–2026) samt <em>Historisk Temaark: Cyklens Evolution og Forretningsmodeller i Roskilde</em>.
+        </div>
+        <div>
+          <strong>Vognmænd, Kraner &amp; Redning</strong><br>
+          <em>Kranarmene over Roskilde – Vognmændene i 1960’erne</em>, interview med Bent Dyring (Syd for Banen), personlige erindringer om Henning Sørensen og Frede Rasmussen samt <em>Zonen Redningsstation</em>.
+        </div>
+      </div>
+    </footer>
+
+  </div>
+
+  <button type="button" id="scroll-top-btn" class="scroll-top-btn" aria-label="Tilbage til toppen" title="Tilbage til toppen">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="square" stroke-linejoin="miter" aria-hidden="true">
+      <path d="M12 19V5"></path>
+      <path d="M5 12l7-7 7 7"></path>
+    </svg>
+  </button>
+
+  <script>
+    (function() {
+      'use strict';
+
+      /* Read CSS tokens so Chart.js and SVG stay 100% aligned with :root */
+      function getCssVar(name, fallback) {
+        const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+        return val || fallback;
+      }
+
+      /* =========================================================
+         DATA: TIMELINE MILESTONES (100% grounded in sources)
+         ========================================================= */
+      const timelineData = [
+        {
+          id: `t1847`,
+          year: `1847`,
+          title: `Danmarks første jernbane når Roskilde`,
+          cat: `jernbane-cykel`,
+          catLabel: `Jernbane & Cykler`,
+          summary: `Efter århundreders stilstand med hestetrukne dagvogne åbner jernbanen mellem København og Roskilde i 1847 — senere fulgt af Kalundborg-banen i 1874 og dobbeltspor i 1875.`,
+          actors: `Jernbanen, lokale dagvognskører`,
+          places: `Roskilde Station, Hestetorvet (markedsplads fra ca. 1150)`,
+          equipment: `Damptog; uden for skinnerne stadig hestetrukne dagvogne og postruter`
+        },
+        {
+          id: `t1876`,
+          year: `1876`,
+          title: `Urealiseret plan om dampsporvogn til Boserup`,
+          cat: `jernbane-cykel`,
+          catLabel: `Jernbane & Cykler`,
+          summary: `En lokal landinspektør foreslår en dampsporvogn fra Roskilde Station gennem midtbyen ned til havnen og videre til et planlagt badeanlæg ved Boserup Skov. Projektet bliver aldrig ført ud i livet.`,
+          actors: `Lokal landinspektør`,
+          places: `Roskilde Station, Midtbyen, Havnen, Boserup Skov`,
+          equipment: `Planlagt dampsporvogn (aldrig anlagt)`
+        },
+        {
+          id: `t1900`,
+          year: `ca. 1900–1910`,
+          title: `A.P. Hansen slår sig ned og køber Algade 56`,
+          cat: `ap-hansen`,
+          catLabel: `A.P. Hansen & Rejser`,
+          summary: `Anders Peter Hansen (født 1880 i København, opvokset i Hvedstrup) starter som selvstændig malermester i Roskilde. I 1905 gifter han sig med Sidse Marie Hansen (8 børn), og i 1910 køber han Algade 56 (fra 1962: Algade 60).`,
+          actors: `A.P. Hansen, Sidse Marie Hansen`,
+          places: `Algade 56 / 60, Roskilde`,
+          equipment: `Ellehammer-motorcykel og en trehjulet bil med stangstyring`
+        },
+        {
+          id: `t1914`,
+          year: `1911–1914`,
+          title: `Cyklist-Cafeen og A.P. Hansens cykelværksted`,
+          cat: `jernbane-cykel`,
+          catLabel: `Jernbane & Cykler`,
+          summary: `Cyklen bliver hvermandseje: “Cyklist-Cafeen” ligger i Algade (ca. 1911–1920), landets sidste postale dagvogn lukker i 1912, og i 1914 åbner A.P. Hansen cykelværksted med genlakering og fornikling af gamle cykler.`,
+          actors: `A.P. Hansen, byens cyklister, tidlige cykelsmede (fx Alfred Kragh med dobbelt-mobilitet)`,
+          places: `Algade, Roskilde`,
+          equipment: `Renoverede cykler, cykelværksted og benzintank`
+        },
+        {
+          id: `t1917`,
+          year: `1917`,
+          title: `Alexander Jensen starter rutebilen Roskilde–Skibby`,
+          cat: `bus-offentlig`,
+          catLabel: `Busser & Offentlig Drift`,
+          summary: `Den 15. august 1917 overtager den lokale mekaniker Alexander (Alex) Jensen bilruten mellem Roskilde og Skibby. Han udvider senere Hornsherred-nettet mod Kirke Hyllinge (1927) og Holbæk (1931).`,
+          actors: `Alexander (Alex) Jensen`,
+          places: `Roskilde, Skibby, Kirke Hyllinge, Holbæk`,
+          equipment: `Tidlig rutebil`
+        },
+        {
+          id: `t1921`,
+          year: `1921`,
+          title: `Roskildes Bilekspres, Hove Mølle og Boserup-ruten`,
+          cat: `ap-hansen`,
+          catLabel: `A.P. Hansen & Rejser`,
+          summary: `Skelsættende år: A.P. Hansen starter taxakørsel som “Roskildes Bilekspres” (vogn nr. 1 i TAXA til 1994) og åbner i oktober rutebil til Hove Mølle (til Måløv i 1922). Den 1. oktober starter Hans Alfred Olsen ruten til Boserup/Sct. Hans.`,
+          actors: `A.P. Hansen, Hans Alfred Olsen`,
+          places: `Algade, Hove Mølle, Måløv, Boserup Sanatorium, Sct. Hans Hospital`,
+          equipment: `Lille droskebil; 12-personers Adler-bil (Olsen)`
+        },
+        {
+          id: `t1924`,
+          year: `1924`,
+          title: `Roskilde Rutebilstation åbner ved Hestetorvet`,
+          cat: `bus-offentlig`,
+          catLabel: `Busser & Offentlig Drift`,
+          summary: `I maj 1924 gør Holger Salomon et kortlivet forsøg med tre bybusser fra Stændertorvet. Den 1. november 1924 samles oplandets ruter på den nye Roskilde Rutebilstation i Jernbanegade med Oluf Verner Drotsgaard som bestyrer.`,
+          actors: `Holger Salomon, Oluf Verner Drotsgaard`,
+          places: `Hestetorvet, Jernbanegade over for Roskilde Station`,
+          equipment: `Rutebilstation og køreplanshæfter med lokale annoncer`
+        },
+        {
+          id: `t1935`,
+          year: `1935`,
+          title: `DSB overtager hovedvej-koncessionen & faste bybusser starter`,
+          cat: `bus-offentlig`,
+          catLabel: `Busser & Offentlig Drift`,
+          summary: `Efter strid om Roskildebanen må A.P. Hansen aflevere to rutebiler til DSB mod 11.000 kr. i afståelse. Den 20. november 1935 stifter Julius Albert Olsen “Roskilde Byomnibusser” med syv ruter — starten på uafbrudt bybusdrift.`,
+          actors: `Julius Albert Olsen, DSB Rutebiler, A.P. Hansen`,
+          places: `Københavnsvej, Banegården, Sønderlund, Himmelev/Veddelev, Sct. Hans`,
+          equipment: `To fabriksnye 21-personers Bedford-busser og én brugt Triangel-bus`
+        },
+        {
+          id: `t1939`,
+          year: `1930–1939`,
+          title: `Udlandsrejser med fløjte og Rhinen for 198 kr.`,
+          cat: `ap-hansen`,
+          catLabel: `A.P. Hansen & Rejser`,
+          summary: `A.P. Hansen sætter B&W-dieselmotor i sin franske Latil-vogn (1936) og arrangerer udlandsrejser. I 1939 koster en 10-dages tur til Rhinen 198 kr. alt inklusive, hvor stifteren underholder gæsterne på fløjte.`,
+          actors: `A.P. Hansen`,
+          places: `Algade, Rhinen (Tyskland)`,
+          equipment: `Fransk Latil-bus/lastbil med B&W-dieselmotor`
+        },
+        {
+          id: `t1940`,
+          year: `ca. 1940–1945`,
+          title: `Krigstid på gasgenerator, tørvekørsel og “Madsenkassen”`,
+          cat: `vognmand-zonen`,
+          catLabel: `Vognmænd, Kraner & Zonen`,
+          summary: `Under Besættelsen kører A.P. Hansen én rute på gasgenerator, bygger Latil’en om til tørv og opklodser tre busser i Himmelev; han dør i 1943, og cand.jur. Henning Birkelund Hansen overtager. Samtidig overtager Roskilde Omnibusselskab (“Madsenkassen”) bybusserne, og Dyring-familien starter med heste.`,
+          actors: `A.P. Hansen, Henning Birkelund Hansen, Ejnar Madsen, Drotsgaard, Alex Jensen, Dyring-familien`,
+          places: `Masterhøj i Himmelev, Ringstedvej (Christoffersens baggård), Th. Nielsens Vej 11`,
+          equipment: `Gasgenerator-bus, opklodsede busser, lysegule/grønne bybusser, arbejdsheste`
+        },
+        {
+          id: `t1947`,
+          year: `1947–1957`,
+          title: `I/S Roskilde Turisttrafik, bogbil og IATA-rejsebureau`,
+          cat: `ap-hansen`,
+          catLabel: `A.P. Hansen & Rejser`,
+          summary: `I 1947 stiftes I/S Roskilde Turisttrafik (Marie, Henning, Henry og Holger), som også driver “bogbil” til 1963. Første rejseprogram udkommer i 1952, i 1954 åbner Roskilde Rejsebureau i “farmors gamle spisestue” på Algade 60, og i 1957 følger IATA-agentur.`,
+          actors: `Henning, Henry, Holger og Marie Hansen`,
+          places: `Algade 60, Ledagervej (nye garager i 1950’erne), Hotel Roar (rejseaftener)`,
+          equipment: `Turistbusser, bogbil (rullende bibliotek), flybilletudstedelse`
+        },
+        {
+          id: `t1961`,
+          year: `1961–1963`,
+          title: `Zonens redningsstation topper — og opkøbes af Falck`,
+          cat: `vognmand-zonen`,
+          catLabel: `Vognmænd, Kraner & Zonen`,
+          summary: `Jens Funch Jensens Zonen-station på Køgevej 59 stiger fra 93 assistancer i 1945 til over 4.000 i 1961. Vognparken omfatter bl.a. to ambulancer, to kranvogne og en ligvogn. I 1963 sælges vognene til Falck for 42.000 kr.`,
+          actors: `Jens Funch Jensen, Zone-Redningskorpset, Falck`,
+          places: `Algade, Københavnsvej, Køgevej 59, Roskilde Fjord, Domkirken`,
+          equipment: `2 ambulancer, 2 kranvogne, 1 ligvogn, pumper`
+        },
+        {
+          id: `t1964`,
+          year: `1960–1968`,
+          title: `Kranarmene rejser sig over gader, Havnen og Ringparken`,
+          cat: `vognmand-zonen`,
+          catLabel: `Vognmænd, Kraner & Zonen`,
+          summary: `De første tre kranpionerer (Rickard Nielsen, Frede Rasmussen og Brødrene Dyring) løfter fjernvarmerør fra ca. 1964 og hejser lystbåde på havnen. Henning Sørensen kører sne og Rockwool i sin grønne Mercedes fra Ringparken. I 1968 rejser Dyring altaner på Kongebakken og flytter til Søndermarksvej 11.`,
+          actors: `Frede & Viggo Rasmussen, Brødrene Dyring, Henning Sørensen, Rickard Nielsen`,
+          places: `Ringparken, Roskilde Havn, Lidgotvej, Kongebakken, Søndermarksvej 11, Hedehusene`,
+          equipment: `Volvo-kranbiler (Frede Rasmussen), Scania & SKB-kraner (Dyring), grøn Mercedes m. hydraulisk tiplad`
+        },
+        {
+          id: `t1974`,
+          year: `1972–1978`,
+          title: `RUC-bussen, dobbeltradialnet og HT-kontrakter`,
+          cat: `bus-offentlig`,
+          catLabel: `Busser & Offentlig Drift`,
+          summary: `Direct RUC-bus starter i 1972. Den 3. juni 1973 omlægges bybusserne til et moderne dobbeltradialnet (linje 1–4). HT overtager offentlig drift i 1974 og private vognmænd i 1975 på 5-års kontrakter; bybusserne bliver linje 601–605 (1977), og Festival-kørsel begynder i 1978.`,
+          actors: `HT, DSB, Roskilde Omnibusselskab, A.P. Hansen, Alex Jensen`,
+          places: `RUC (Marbjerg Mark), Navervej, HT Industrivej 45 (1978), Festivalpladsen`,
+          equipment: `Leyland/DAB serie II, senere Volvo/Aabenraa og VBK-busser med dobbeltdøre`
+        },
+        {
+          id: `t1990`,
+          year: `1988–1993`,
+          title: `Trekroner Station, udbud og ny busterminal`,
+          cat: `bus-offentlig`,
+          catLabel: `Busser & Offentlig Drift`,
+          summary: `Trekroner Station åbner i maj 1988. Offentligt udbud i 1990 afslutter både “Madsenkassens” 50 år (Linjebus overtager) og A.P. Hansens busdrift (City-Trafik / Lyngby Turistfart). Dyring køber HT’s Industrivej-anlæg, og i 1993 flytter busserne til ny busterminal.`,
+          actors: `Linjebus, City-Trafik, Lyngby Turistfart, Brødrene Dyring`,
+          places: `Trekroner Station, Industrivej 45, Ny Busterminal sydvest for Roskilde Station`,
+          equipment: `Moderne udbudsbusser; Dyring når op mod 27 biler i slut-90’erne`
+        },
+        {
+          id: `t2004`,
+          year: `2004–2008`,
+          title: `Roskilde Rejsebureau lukker — Movia tager over`,
+          cat: `ap-hansen`,
+          catLabel: `A.P. Hansen & Rejser`,
+          summary: `Den 31. december 2004 lukker Roskilde Rejsebureau under Søren Birkelund Hansen efter mere end 83 års uafbrudt familietrafik. Den 1. januar 2007 fusionerer HUR til Movia. I 2008 overtager Bent Dyrings søn kranfirmaet og afvikler senere vognparken.`,
+          actors: `Søren Birkelund Hansen, Movia, Bent Dyrings søn`,
+          places: `Algade 60, Industrivej, senere rådgivning fra Sandby`,
+          equipment: `Online booking erstatter rejsebureauer; op til 55-tons/24 m vogntog`
+        },
+        {
+          id: `t2011`,
+          year: `2011–2016`,
+          title: `A-busser indføres — og elcyklerne gør klar til spring`,
+          cat: `bus-offentlig`,
+          catLabel: `Busser & Offentlig Drift`,
+          summary: `Den 11. december 2011 afløses 600-bybusserne af Movias A-buskoncept i 200-serien (201A og 202A med kvartersdrift i dagtimerne). I 2016 udgør elcykler endnu blot 3 % af cykelejerskabet i Roskilde Kommune.`,
+          actors: `Movia, Roskilde Kommune, lokale pendlere`,
+          places: `Roskilde Busterminal, Himmelev, Svogerslev, Trekroner/RUC`,
+          equipment: `A-busser (201A, 202A), S-bus 600S, tidlige elcykler`
+        },
+        {
+          id: `t2019`,
+          year: `2019–2022`,
+          title: `100 % elbusser i Roskilde og seksdobling af elcykler`,
+          cat: `bus-offentlig`,
+          catLabel: `Busser & Offentlig Drift`,
+          summary: `Den 14. april 2019 bliver Roskilde Danmarks første by med 100 % batteridrevne elbusser på alle bybuslinjer (2,9 mio. passagerer i 2019, −44 % i 2021, genrejsning til ca. 2,5 mio. i 2022). Fra 2016 til 2022 stiger elcykel-andelen fra 3 % til 20 %.`,
+          actors: `Roskilde Kommune, Movia, elcyklister, Donkey Republic & Dott`,
+          places: `Hele Roskilde Kommune (~80.000 buskm/dag)`,
+          equipment: `100 % batteridrevne elbusser, elektriske ladcykler, 300+ delecykler`
+        },
+        {
+          id: `t2026`,
+          year: `2025–2027`,
+          title: `App-billettering, 600S til Ishøj og erhvervsshuttles`,
+          cat: `bus-offentlig`,
+          catLabel: `Busser & Offentlig Drift`,
+          summary: `Weekend-natdrift på 201A/202A, udfasning af fysisk Rejsekort i juni 2026 til app og Basiskort, forlængelse af 600S til Ishøj samt politiske planer for halvtimesdrift på linje 207 og virksomhedsfinansierede shuttles til Store Hede og Skalstrup i 2027.`,
+          actors: `Movia, Roskilde Kommune, Lejre Kommune, Forsvaret, Store Hede-virksomheder`,
+          places: `Store Hede Erhvervsområde, Trekroner, Skalstrup Flyvestation, Ishøj`,
+          equipment: `Rejsekort-app & Basiskort, elbusser, R-bus 240R, planlagte erhvervsshuttles`
+        }
+      ];
+
+      /* =========================================================
+         DATA: MAP LOCATIONS (Schematic Vector Geography)
+         ========================================================= */
+      const mapLocations = [
+        {
+          id: `havnen`,
+          label: `Roskilde Havn`,
+          svgLabel: `Roskilde Havn`,
+          x: 215, y: 108,
+          tag: `Kranarme & Snekørsel`,
+          period: `1935–2000’erne`,
+          actors: `Frede & Viggo Rasmussen, Brødrene Dyring, Henning Sørensen`,
+          desc: `Hvert forår og efterår mødtes kranvognmændene på kajkanten for at løfte lystbåde i og op af fjorden — fra 1960’ernes 3,5-tons både til 15–20 tons fartøjer. Det var her Frede Rasmussens Volvo og Dyrings Scania målte kræfter i sund kollegial rivalisering. I de tidlige 1960’ere tippede Henning Sørensen også byens vinter-sne direkte i fjorden fra sin grønne Mercedes, før det blev forbudt af hensyn til forurening.`
+        },
+        {
+          id: `himmelev`,
+          label: `Himmelev (Masterhøj)`,
+          svgLabel: `Himmelev`,
+          x: 435, y: 104,
+          tag: `Krigstidens Busdepoter`,
+          period: `1940–1945 & Bybusser`,
+          actors: `A.P. Hansen, Julius Albert Olsen`,
+          desc: `Da brændstofmanglen under Besættelsen tvang A.P. Hansen til at indskrænke driften til én gasgenerator-bus, blev firmaets øvrige tre busser opklodset på ejendommen Masterhøj i Himmelev for at skåne dem. Allerede fra bybussernes start i november 1935 havde Himmelev også haft fast forbindelse fra stationen.`
+        },
+        {
+          id: `algade`,
+          label: `Algade 56 / 60`,
+          svgLabel: `Algade 56 / 60`,
+          x: 315, y: 175,
+          tag: `A.P. Hansens Hovedkvarter`,
+          period: `1910–2004`,
+          actors: `A.P. Hansen, Henning, Henry & Holger Hansen, Søren Birkelund Hansen`,
+          desc: `Købt af A.P. Hansen i 1910 (omnummereret fra nr. 56 til nr. 60 i 1962). Her lå malerværkstedet, cykelværkstedet (1914), udgangspunktet for Roskildes Bilekspres (1921) og fra 1954 Roskilde Rejsebureau i “farmors gamle spisestue”. Også Cyklist-Cafeen (ca. 1911–1920) og Zonens første adresse lå i Algade.`
+        },
+        {
+          id: `station-hestetorv`,
+          label: `Stationen, Hestetorvet & Østergade`,
+          svgLabel: `Station & Hestetorv`,
+          x: 485, y: 215,
+          tag: `Trafikalt Hjerte`,
+          period: `1847–i dag`,
+          actors: `DSB, Roskilde Rutebilstation (Drotsgaard), Brødrene Dyring, Movia`,
+          desc: `Danmarks første jernbane nåede Roskilde Station i 1847. På Hestetorvet/Jernbanegade åbnede Roskilde Rutebilstation 1. november 1924 (afløst af ny busterminal i 1993). Ved Østergade ankom næsten dagligt 8–10 jernbanevogne med gasrør, som lokale vognmænd som Brødrene Dyring læssede over på lastbiler.`
+        },
+        {
+          id: `ringparken`,
+          label: `Ringparken & Roskilde Ring`,
+          svgLabel: `Ringparken / Ring`,
+          x: 135, y: 258,
+          tag: `Vognmandshjem & Snetip`,
+          period: `1950’erne–1960’erne`,
+          actors: `Henning Sørensen, Familien Dyring`,
+          desc: `Dyring-familien flyttede fra Th. Nielsens Vej 11 ind i den allerførste beboede blok i Ringparken samtidig med, at de første rigtige lastbiler kom til. Her boede også enmands-vognmand Henning Sørensen med sin grønne Mercedes. Da sne-tipning i fjorden blev forbudt, flyttede han aflæsningen til arealet ved siden af Roskilde Ring — hvor Retten i Roskilde ligger i dag.`
+        },
+        {
+          id: `industrivej`,
+          label: `Søndermarksvej, Navervej & Industrivej`,
+          svgLabel: `Industrivej & Navervej`,
+          x: 245, y: 358,
+          tag: `Garageanlæg & Værksteder`,
+          period: `1950’erne–2008`,
+          actors: `Madsenkassen, HT Driftsområde Roskilde, Brødrene Dyring, Jørgen Richard`,
+          desc: `Byens tunge garagekvarterer: “Madsenkassen” havde garage på Navervej. Brødrene Dyring flyttede i 1968 fra Køgevej 149 til 17 garagepladser på Søndermarksvej 11 — og købte i 1990 HT’s tidligere anlæg på Industrivej 45. A.P. Hansen havde i mellemtiden bygget garager på Ledagervej og Bytoften.`
+        },
+        {
+          id: `koegevej`,
+          label: `Køgevej 59 & Kongebakken`,
+          svgLabel: `Køgevej & Kongebakken`,
+          x: 440, y: 352,
+          tag: `Zonen & Kranbyggeri`,
+          period: `1930’erne–1968`,
+          actors: `Jens Funch Jensen (Zonen), Brødrene Dyring`,
+          desc: `På Køgevej 59 lå Roskildes Zonen-redningsstation, der i 1961 rykkede ud til over 4.000 assistancer, før Falck overtog i 1963. I 1968 beviste Brødrene Dyring på byggeriet ved Kongebakken, at deres nye 7-tons kraner kunne løfte tunge altanbrystninger op på anden og tredje sal i konkurrence med store københavnske firmaer.`
+        },
+        {
+          id: `lidgotvej`,
+          label: `Lidgotvej (mod Vindinge)`,
+          svgLabel: `Lidgotvej`,
+          x: 610, y: 325,
+          tag: `Frede Rasmussens Base`,
+          period: `1960’erne`,
+          actors: `Frede Rasmussen, Agnes, Henning Sørensen`,
+          desc: `Mellem Vindinge og Roskilde flyttede vognmand Frede Rasmussen — Henning Sørensens onkel, som i familien altid blev kaldt “Onkel Frede” — og Agnes (“Moster Agnes”) ud på Lidgotvej. Når Henning Sørensen og sønnen lagde vejen forbi i den gamle grønne Mercedes, var der altid hjerterum: lastbilen fik ofte en gratis tankfuld diesel, mens chauffør og dreng fik kaffe og en ostemad.`
+        },
+        {
+          id: `ruc-hedehusene`,
+          label: `RUC, Trekroner & Hedehusene`,
+          svgLabel: `RUC & Hedehusene`,
+          x: 645, y: 180,
+          tag: `Studenter & Rockwool`,
+          period: `1960’erne–2027`,
+          actors: `DSB, Movia, Henning Sørensen, Gunner Henriksen`,
+          desc: `Øst for byen betjente direkte RUC-busser (linje 124) universitetet fra åbningen i 1972 til Trekroner Station kom i 1988; i dag foreslås nye erhvervsshuttles mod Store Hede. Længere østpå i Hedehusene lå Rockwool-fabrikken — et stort gods-knudepunkt, hvor både Henning Sørensen og Gunner Henriksens 15–20 biler hentede isolering.`
+        }
+      ];
+
+      /* =========================================================
+         DATA: ACTORS DIRECTORY
+         ========================================================= */
+      const actorsData = [
+        {
+          id: `ap-hansen`,
+          name: `A.P. Hansen / Roskilde Turisttrafik & Rejsebureau`,
+          role: `service`,
+          roleLabel: `Bus, Taxa & Rejsebureau`,
+          period: `1914–2004`,
+          startYear: 1914,
+          routes: `Roskildes Bilekspres (vogn nr. 1 i TAXA til 1994); rutebiler til Hove Mølle/Måløv, Fløng, Hedehusene (linje 145), Jyllinge, Køge, linje 202 & 212; bogbil 1947–1963; turistrejser (Rhinen 1939) og IATA-rejsebureau.`,
+          fleet: `Renoverede cykler, fransk Latil m. B&W-diesel, turistbusser. Base: Algade 56/60, senere garager på Ledagervej og Bytoften.`,
+          story: `Grundlagt af malermester og fløjtespiller Anders Peter Hansen. Efter hans død i 1943 omdannet til I/S Roskilde Turisttrafik (1947) under sønnen Henning Birkelund Hansen og brødrene Henry og Holger. Busdriften blev solgt i 1990 (City-Trafik og Lyngby Turistfart), mens tredje generation Søren Birkelund Hansen lukkede Roskilde Rejsebureau 31. december 2004.`
+        },
+        {
+          id: `alex-jensen`,
+          name: `Alexander (Alex) Jensen`,
+          role: `bus`,
+          roleLabel: `Rutebiler & Bybus`,
+          period: `1917–efter 1975`,
+          startYear: 1917,
+          routes: `Roskilde–Skibby (15. aug. 1917), Langtved–Ejby–Kirke Hyllinge–Roskilde (1927), Skibby–Venslev–Holbæk (1931), senere HT-entreprenør.`,
+          fleet: `Tidlig rutebil, senere større rutebiler. Medstifter af Roskilde Omnibusselskab omkring 1940.`,
+          story: `Entreprenørsøn fra Horsens og mekaniker i Roskilde, som flyttede til Skibby og bandt hele Hornsherred sammen med domkirkebyen.`
+        },
+        {
+          id: `broedrene-olsen`,
+          name: `Brødrene Olsen (Roskilde Byomnibusser)`,
+          role: `bus`,
+          roleLabel: `Bybus & Opland`,
+          period: `1921–ca. 1940`,
+          startYear: 1921,
+          routes: `Hans Alfred Olsen: Roskilde–Boserup Sanatorium via Sct. Hans (1921). Julius Albert Olsen: 7 faste bybusruter fra 20. nov. 1935 (Sønderlund, Himmelev/Veddelev, Fløng, Østergade, Amtssygehuset, Sct. Hans).`,
+          fleet: `12-pers. Adler (1921), to 21-pers. Bedford og én brugt Triangel (1935), Chevrolet samt Opel Blitz med Sorø-karrosseri.`,
+          story: `Julius Albert Olsen skabte Roskildes uafbrudte bybusdrift den 20. november 1935. Slog forretningen sammen med storebroderen omkring 1936–1937, før driften overgik til Roskilde Omnibusselskab ca. 1940.`
+        },
+        {
+          id: `madsenkassen`,
+          name: `Roskilde Omnibusselskab (“Madsenkassen”)`,
+          role: `bus`,
+          roleLabel: `Bybusdrift`,
+          period: `ca. 1940–1990`,
+          startYear: 1940,
+          routes: `Samtlige Roskilde bybusser (linje 1–5, dobbeltradialnet 1973, HT linje 601–605 fra 1977), omegnsruter (200, 221, 230, 232) og Festival-ekstrakørsel (linje 600 fra 1978).`,
+          fleet: `Karakteristiske lysegule og grønne busser (farve overtaget fra Nordjylland): Leyland/DAB serie II, Volvo B10M/Aabenraa og VBK. Garage på Navervej.`,
+          story: `Stiftet af Ejnar Madsen, Oluf Verner Drotsgaard og Alex Jensen; ført videre af enken Mona Hastrup og sønnen Bent Madsen, der købte kompagnonerne ud i 1960. Kørte Roskildes bybusser i 50 år frem til HT’s udbud i 1990.`
+        },
+        {
+          id: `dsb-rutebiler`,
+          name: `DSB Rutebiler`,
+          role: `bus`,
+          roleLabel: `Regional Rutebil`,
+          period: `1935–1974`,
+          startYear: 1935,
+          routes: `Københavnsvej / Roskildebanen (senere linje 122, 123, 124) samt direkte RUC-bus fra 1972.`,
+          fleet: `Større statsbanerutebiler, i tidlige år også med påhængsvogne for øget kapacitet.`,
+          story: `Overtog i 1935 koncessionen langs Roskildebanen fra A.P. Hansen (for 11.000 kr. og to busser). Overtaget af HT den 1. oktober 1974.`
+        },
+        {
+          id: `zonen`,
+          name: `Zonen Redningsstation (Jens Funch Jensen)`,
+          role: `service`,
+          roleLabel: `Redning & Ambulance`,
+          period: `1930’erne–1963`,
+          startYear: 1935,
+          routes: `Brandslukning, ambulancekørsel, kranvogn, eftersøgning i Roskilde Fjord og specialopgaver (smøring af Domkirkens vejrhane). Over 4.000 assistancer i 1961.`,
+          fleet: `Vognpark 1962: 2 ambulancer, 2 kranvogne, 1 ligvogn samt pumper. Base: Algade → Københavnsvej → Køgevej 59.`,
+          story: `Drevet som lokal franchise af Jens Funch Jensen, der selv ejede vognparken. Da Zonen blev opkøbt af Falck i 1963, solgte han sine vogne for 42.000 kr.`
+        },
+        {
+          id: `dyring`,
+          name: `Brødrene Dyring`,
+          role: `gods`,
+          roleLabel: `Vognmand & Kranbiler`,
+          period: `ca. 1939–efter 2008`,
+          startYear: 1939,
+          routes: `Kran- og specialtransport (30 % af virket): Unicon-betonrør (6+ tons), Kongebakken (1968), bådløft på Roskilde Havn, gasrør fra Esbjerg (natkørsel kl. 22 + Østergade), Havhingsten fra Glendalough til Berlin.`,
+          fleet: `Startede med heste på Ringstedvej; siden Scania-lastbiler, SKB-kraner fra Bagsværd, op til 27 biler, 55-tons/24 m vogntog og 50–70 tm Højbjerg-udvikling. Baser: Køgevej 149, Søndermarksvej 11 (1968), HT Industrivej (1990).`,
+          story: `Bent Dyring og hans to brødre overtog officielt efter faren i 1973; Bent fordelte i sine unge år også kommunens kørsel mellem 117 lokale vognmænd. Sønnen overtog i 2008 og afviklede vognparken pga. mangel på chauffører til natkørsel.`
+        },
+        {
+          id: `frede-rasmussen`,
+          name: `Frede Rasmussen & Viggo Rasmussen`,
+          role: `gods`,
+          roleLabel: `Kranvognmand`,
+          period: `Slut 1940’erne–1970’erne+`,
+          startYear: 1948,
+          routes: `Løft af fjernvarmerør i Roskildes gader (fra ca. 1964), bådtransport og -hejsearbejde på Roskilde Havn.`,
+          fleet: `Volvo-lastbiler (sværgede til Volvo), byens nr. 2 med kranbil og senere to kranbiler. Base: Præstemarken, siden Lidgotvej mellem Vindinge og Roskilde.`,
+          story: `Sønnen Viggo Rasmussen trådte ind i firmaet. Kendt for høj faglig stolthed og stærke forsikringer i kollegial rivalisering med Brødrene Dyring. Frede Rasmussen var desuden onkel til vognmand Henning Sørensen — i familien altid kaldt “Onkel Frede” — og kendt for stor gæstfrihed på Lidgotvej med gratis diesel og ostemad til familien Sørensen.`
+        },
+        {
+          id: `henning-soerensen`,
+          name: `Henning Sørensen`,
+          role: `gods`,
+          roleLabel: `Enmands-vognmand`,
+          period: `1960’erne`,
+          startYear: 1960,
+          routes: `Vinterens snekørsel i Roskildes gader (tippet af i Roskilde Havn og senere ved Roskilde Ring / nuv. Retten i Roskilde) samt kørsel med isolering fra Rockwool-fabrikken i Hedehusene.`,
+          fleet: `Én enkelt, næsten udtjent grøn Mercedes-lastbil med hydraulisk tiplad. Base: Ringparken.`,
+          story: `Typisk billede på de over hundrede selvstændige enmands-vognmænd i 1960’ernes Roskilde. Sønnen kørte ofte med i førerhuset — blandt andet ud til Henning Sørensens onkel, vognmand Frede Rasmussen (i familien kaldt “Onkel Frede”), og Agnes på Lidgotvej.`
+        },
+        {
+          id: `oevrige-vognmaend`,
+          name: `Øvrige lokale vognmænd (Nielsen, Kold, Henriksen m.fl.)`,
+          role: `gods`,
+          roleLabel: `Kran, Grus, Olie & Opland`,
+          period: `1950’erne–1990`,
+          startYear: 1955,
+          routes: `Rickard Nielsen (byens 1. kranbil), Gunner Henriksen (Nymølle + 15–20 Rockwool-biler), Jørgen Richard (Nynæs-olie), Knud Nielsen (asfalt), Jørgen Kold, Valter Mathiesen (fast kommunal kranbil), Kurt W. Knudsen (linje 211/240).`,
+          fleet: `Fra tidlige 1,5–3,5 tons lastbiler med manuelt håndtip (ved motorvejsramperne ca. 1955) til specialiserede olie-, asfalt- og grusbiler.`,
+          story: `Udgjorde rygraden i et tæt lokalt vognmandsmiljø, hvor man hilste gennem forruden på Københavnsvej og fordelte kommunens opgaver mellem mere end hundrede biler.`
+        },
+        {
+          id: `ht-movia`,
+          name: `HT / HUR / Movia & nyere operatører`,
+          role: `bus`,
+          roleLabel: `Trafikselskab & Elbusser`,
+          period: `1974–2027`,
+          startYear: 1974,
+          routes: `Regional og lokal kollektiv trafik: 601–605 (1977), RUC-linje 124, A-busser 201A/202A (2011), 600S (forlænget til Ishøj), 230R, 240R og ca. 20 lokalruter (203, 207, 212 m.fl.).`,
+          fleet: `Entreprenører gennem tiden: Linjebus, Bus Danmark, City-Trafik/Keolis, Combus, Connex, Arriva, Nobina og Umove. 100 % batteridrevne elbusser siden 14. april 2019.`,
+          story: `Flyttede ansvaret fra private koncessioner til femårige kontrakter og udbud. I 2025–2027 indføres weekend-natdrift på A-busser, app/Basiskort (juni 2026) og planer for erhvervsshuttles ved Store Hede og Skalstrup.`
+        }
+      ];
+
+      /* =========================================================
+         DATA: ERAS FOR COMPARISON
+         ========================================================= */
+      const erasData = [
+        {
+          id: `era1`,
+          label: `1847–1920: Jernbane, Hestevogne & De Første Cykler`,
+          propulsion: `Damptog på skinnerne (1847); hestetrukne dagvogne og postruter i oplandet frem til 1912. Tidlige cykler, Ellehammer-motorcykel og trehjulet bil med stangstyring.`,
+          hub: `Roskilde Station (1847), markedspladsen på Hestetorvet og Cyklist-Cafeen i Algade (ca. 1911–1920).`,
+          organization: `Statslig/privat jernbane kombineret med lokale hestevogne og små håndværksmestre (bl.a. A.P. Hansens maler- og cykelværksted i Algade 56).`,
+          tasks: `Rejser til København (1847) og Kalundborg (1874); lokal post- og personbefordring med dagvogn; genlakering og fornikling af gamle cykler.`,
+          scale: `Cyklen skiftede fra borgerskabets luksus til hvermandseje i 1910’erne. Dampsporvogn til havnen og Boserup blev foreslået i 1876, men aldrig bygget.`
+        },
+        {
+          id: `era2`,
+          label: `1921–1945: Rutebilpionerer, Taxa & Besættelsestid`,
+          propulsion: `12-personers Adler, Bedford og Triangel-busser, Opel Blitz, fransk Latil med B&W-dieselmotor (1936). Under Besættelsen: gasgenerator og arbejdsheste.`,
+          hub: `Roskilde Rutebilstation i Jernbanegade ved Hestetorvet (åbnet 1. nov. 1924) samt Algade 56.`,
+          organization: `Private familievognmænd med egne koncessioner (A.P. Hansen, Alex Jensen, brødrene Olsen, tidlig “Madsenkasse”); DSB overtager Roskildebanen i 1935.`,
+          tasks: `Bybusser på 7 ruter fra 20. nov. 1935; oplandet (Skibby, Boserup, Hove Mølle/Måløv); Rhinen-rejse 1939; tørvekørsel og opklodset buspark i krigsårene.`,
+          scale: `10-dages Rhinen-tur kostede 198 kr. alt inkl. i 1939. Zonen påbegyndte lokalt arbejde og nåede 93 assistancer i 1945.`
+        },
+        {
+          id: `era3`,
+          label: `1946–1973: Kranarme, 117 Vognmænd & Rejsebureau`,
+          propulsion: `Fra heste (til ca. 1950) til 1,5–3,5 tons lastbiler med håndtip, senere hydraulik, Volvo- og Scania-kranbiler (3 til 7 tons / 12 tm SKB), samt Leyland/DAB-bybusser.`,
+          hub: `Algade 60 (Roskilde Rejsebureau), Roskilde Havn (bådløft), Ringparken, Køgevej 59 (Zonen), Søndermarksvej 11 (Dyring 1968) og Østergades godsspor.`,
+          organization: `117 selvstændige vognmænd i Roskilde Kommune, familieejede “Madsenkassen” (ApS fra 1960), I/S Roskilde Turisttrafik og lokal Zonen-franchise (til 1963).`,
+          tasks: `Fjernvarmerør fra ca. 1964, snekørsel til havnen/Roskilde Ring, Rockwool fra Hedehusene, 6-tons Unicon-rør, Kongebakken (1968), bogbil og IATA-flybilletter.`,
+          scale: `Zonens assistancer eksploderede fra 93 (1945) til over 4.000 (1961). Dobbeltradialnet indførtes i bybusserne 3. juni 1973.`
+        },
+        {
+          id: `era4`,
+          label: `1974–2007: HT-Kontrakter, Udbud & Generationsskifte`,
+          propulsion: `Volvo/Aabenraa og VBK-busser med dobbeltdøre (2-2-1), tunge kraner og vogntog op mod 22–24 meter og 55 tons totalvægt.`,
+          hub: `HT Driftsområde Roskilde på Industrivej 45 (1978–1992), Trekroner Station (1988) og den nye Busterminal ved Roskilde Station (1993).`,
+          organization: `HT (1974), HUR (2000) og Movia (2007). Overgang til 5-års kontrakter (1975) og offentlige udbud fra 1990 (Linjebus, City-Trafik, Arriva m.fl.).`,
+          tasks: `Bybuslinjer 601–605, højfrekvent RUC-bus (linje 124), Festival-kørsel fra 1978, gasrør fra Esbjerg og transport af Havhingsten fra Glendalough til Berlin.`,
+          scale: `Roskilde Rejsebureau lukkede 31. dec. 2004 efter 83+ år. Madsenkassen og A.P. Hansens busdrift sluttede i 1990; Dyring afviklede vognparken efter 2008.`
+        },
+        {
+          id: `era5`,
+          label: `2008–2027: Elbusser, Elcykler & App-Mobilitet`,
+          propulsion: `100 % batteridrevne bybusser (fra 14. april 2019), elektriske ladcykler som bil nr. 2, 300+ app-delecykler (ca. 200 el) og hurtige A- og R-busser.`,
+          hub: `Roskilde Station (Danmarks 3. største togstation) & Busterminalen, Trekroner, Store Hede Erhvervsområde og Skalstrup Flyvestation.`,
+          organization: `Movia (ejet af 45 kommuner og 2 regioner) med skiftende udbudsoperatører samt nye modeller for virksomhedsfinansierede erhvervsshuttles.`,
+          tasks: `A-busnet (201A/202A siden 2011), weekend-natdrift, 600S til Ishøj, R-bus 240R til Ringsted og udfasning af fysisk Rejsekort i juni 2026 til app og Basiskort.`,
+          scale: `2,9 mio. buspassagerer i 2019 (~80.000 buskm/dag); COVID-19-fald på 44 % i 2021 fulgt af genopretning. Elcykel-ejerskab steg 6× fra 3 % (2016) til 20 % (2022).`
+        }
+      ];
+
+      /* =========================================================
+         STATE
+         ========================================================= */
+      let timelineState = {
+        cat: `alle`,
+        search: ``,
+        selectedId: `t1964`
+      };
+
+      let mapState = {
+        selectedId: `algade`
+      };
+
+      let actorState = {
+        role: `alle`,
+        search: ``,
+        sortBy: `startYear`,
+        sortDir: `asc`,
+        selectedId: `ap-hansen`
+      };
+
+      let truckChartInstance = null;
+      let mobilityChartInstance = null;
+      let currentTruckMetric = `weight`;
+      let currentMobilityMetric = `bus`;
+
+      /* =========================================================
+         01. TIMELINE LOGIC
+         ========================================================= */
+      function getFilteredTimeline() {
+        const q = timelineState.search.trim().toLowerCase();
+        return timelineData.filter(function(item) {
+          const matchCat = timelineState.cat === `alle` || item.cat === timelineState.cat;
+          const haystack = `${item.year} ${item.title} ${item.summary} ${item.actors} ${item.places} ${item.equipment}`.toLowerCase();
+          const matchSearch = !q || haystack.indexOf(q) !== -1;
+          return matchCat && matchSearch;
+        });
+      }
+
+      function renderTimeline() {
+        const listEl = document.getElementById(`timeline-list`);
+        const detailEl = document.getElementById(`timeline-detail`);
+        if (!listEl || !detailEl) return;
+
+        const items = getFilteredTimeline();
+        if (items.length === 0) {
+          listEl.innerHTML = `<div class="empty-state"><strong>Ingen milepæle matcher søgningen.</strong><br>Prøv et andet søgeord eller nulstil filteret til “Alle”.</div>`;
+          detailEl.innerHTML = `<span class="tag tag-ink">Kildeopslag</span><h3 style="margin-top: var(--space-xs);">Ingen valgt milepæl</h3><p style="margin-top: var(--space-sm);">Ryd søgefeltet eller vælg en anden kategori for at inspicere begivenhederne.</p>`;
+          return;
+        }
+
+        let selectedExists = items.some(function(it) { return it.id === timelineState.selectedId; });
+        if (!selectedExists) {
+          timelineState.selectedId = items[0].id;
+        }
+
+        let html = ``;
+        items.forEach(function(item) {
+          const isSelected = item.id === timelineState.selectedId;
+          html += `
+            <button type="button" class="timeline-item ${isSelected ? `is-selected` : ``}" onclick="selectTimelineItem('${item.id}')">
+              <span class="timeline-year">${item.year}</span>
+              <span>
+                <span class="tag ${isSelected ? `tag-claret` : ``}">${item.catLabel}</span>
+                <div class="timeline-item-title">${item.title}</div>
+              </span>
+            </button>
+          `;
+        });
+        listEl.innerHTML = html;
+
+        const currentIndex = items.findIndex(function(it) { return it.id === timelineState.selectedId; });
+        const current = items[currentIndex];
+        const prevItem = currentIndex > 0 ? items[currentIndex - 1] : null;
+        const nextItem = currentIndex < items.length - 1 ? items[currentIndex + 1] : null;
+
+        detailEl.innerHTML = `
+          <div class="detail-meta-row">
+            <span class="tag tag-claret">${current.catLabel}</span>
+            <span class="kpi-label" style="margin:0;">Milepæl ${currentIndex + 1} af ${items.length}</span>
+          </div>
+          <div class="kpi-value" style="font-size: clamp(1.4rem, 1.15rem + 0.8vw, 1.85rem); margin-bottom: var(--space-xs);">${current.year}</div>
+          <h3 style="margin-bottom: var(--space-md);">${current.title}</h3>
+          <p>${current.summary}</p>
+          <div class="detail-facts">
+            <div class="detail-fact-row">
+              <span class="detail-fact-key">Aktører</span>
+              <span>${current.actors}</span>
+            </div>
+            <div class="detail-fact-row">
+              <span class="detail-fact-key">Steder</span>
+              <span>${current.places}</span>
+            </div>
+            <div class="detail-fact-row">
+              <span class="detail-fact-key">Materiel</span>
+              <span>${current.equipment}</span>
+            </div>
+          </div>
+          <div class="detail-nav">
+            <button type="button" class="btn" ${prevItem ? `` : `disabled`} onclick="${prevItem ? `selectTimelineItem('${prevItem.id}')` : ``}">← Forrige</button>
+            <button type="button" class="btn" ${nextItem ? `` : `disabled`} onclick="${nextItem ? `selectTimelineItem('${nextItem.id}')` : ``}">Næste →</button>
+          </div>
+        `;
+      }
+
+      function setTimelineCategory(cat) {
+        timelineState.cat = cat;
+        const group = document.getElementById(`timeline-filters`);
+        if (group) {
+          const btns = group.querySelectorAll(`button`);
+          btns.forEach(function(b) {
+            b.classList.toggle(`is-active`, b.getAttribute(`data-cat`) === cat);
+          });
+        }
+        renderTimeline();
+      }
+
+      function setTimelineSearch(val) {
+        timelineState.search = val || ``;
+        renderTimeline();
+      }
+
+      function selectTimelineItem(id) {
+        timelineState.selectedId = id;
+        renderTimeline();
+      }
+
+      /* =========================================================
+         02. INTERACTIVE MAP LOGIC
+         ========================================================= */
+      function renderMap() {
+        const svgNodesEl = document.getElementById(`svg-map-nodes`);
+        const placeListEl = document.getElementById(`map-place-list`);
+        const detailEl = document.getElementById(`map-detail-box`);
+        if (!svgNodesEl || !placeListEl || !detailEl) return;
+
+        let svgHtml = ``;
+        let listHtml = ``;
+
+        mapLocations.forEach(function(loc, idx) {
+          const isActive = loc.id === mapState.selectedId;
+          const num = idx + 1;
+          const fill = isActive ? `var(--primary)` : `var(--background)`;
+          const stroke = isActive ? `var(--primary)` : `var(--on-surface)`;
+          const textFill = isActive ? `var(--on-primary)` : `var(--on-surface)`;
+          const labelFill = isActive ? `var(--primary)` : `var(--on-surface)`;
+
+          svgHtml += `
+            <g class="map-node-btn" tabindex="0" role="button" aria-label="Vælg ${loc.label}" onclick="selectMapLocation('${loc.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectMapLocation('${loc.id}');}">
+              <rect x="${loc.x - 14}" y="${loc.y - 14}" width="28" height="28" fill="${fill}" stroke="${stroke}" stroke-width="${isActive ? 2.5 : 1.5}"></rect>
+              <text x="${loc.x}" y="${loc.y + 4}" text-anchor="middle" font-family="var(--font-label)" font-size="12" font-weight="700" fill="${textFill}">${num}</text>
+              <text x="${loc.x}" y="${loc.y + 28}" text-anchor="middle" font-family="var(--font-label)" font-size="11" font-weight="700" fill="${labelFill}" style="paint-order: stroke; stroke: var(--background); stroke-width: 4px;">${loc.svgLabel}</text>
+            </g>
+          `;
+
+          listHtml += `
+            <button type="button" class="place-chip ${isActive ? `is-active` : ``}" onclick="selectMapLocation('${loc.id}')">
+              <span>${num}. ${loc.label}</span>
+              <span>→</span>
+            </button>
+          `;
+        });
+
+        svgNodesEl.innerHTML = svgHtml;
+        placeListEl.innerHTML = listHtml;
+
+        const activeLoc = mapLocations.find(function(l) { return l.id === mapState.selectedId; }) || mapLocations[0];
+        detailEl.innerHTML = `
+          <div class="detail-meta-row">
+            <span class="tag tag-claret">${activeLoc.tag}</span>
+            <span class="kpi-label" style="margin:0;">${activeLoc.period}</span>
+          </div>
+          <h3 style="margin-bottom: var(--space-md);">${activeLoc.label}</h3>
+          <p>${activeLoc.desc}</p>
+          <div class="detail-facts">
+            <div class="detail-fact-row">
+              <span class="detail-fact-key">Nøgleaktører</span>
+              <span>${activeLoc.actors}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function selectMapLocation(id) {
+        mapState.selectedId = id;
+        renderMap();
+      }
+
+      /* =========================================================
+         03. ACTORS DIRECTORY LOGIC
+         ========================================================= */
+      function renderActors() {
+        const tbody = document.getElementById(`actor-tbody`);
+        const drawer = document.getElementById(`actor-detail-drawer`);
+        if (!tbody || !drawer) return;
+
+        const q = actorState.search.trim().toLowerCase();
+        const filtered = actorsData.filter(function(a) {
+          const matchRole = actorState.role === `alle` || a.role === actorState.role;
+          const haystack = `${a.name} ${a.roleLabel} ${a.period} ${a.routes} ${a.fleet} ${a.story}`.toLowerCase();
+          const matchSearch = !q || haystack.indexOf(q) !== -1;
+          return matchRole && matchSearch;
+        });
+
+        filtered.sort(function(a, b) {
+          let cmp = 0;
+          if (actorState.sortBy === `startYear`) {
+            cmp = a.startYear - b.startYear;
+          } else {
+            cmp = a.name.localeCompare(b.name, `da`);
+          }
+          return actorState.sortDir === `asc` ? cmp : -cmp;
+        });
+
+        if (filtered.length === 0) {
+          tbody.innerHTML = `<tr><td colspan="4" class="empty-state"><strong>Ingen aktører matcher filteret.</strong> Prøv at rydde søgefeltet eller vælge “Alle aktører”.</td></tr>`;
+          drawer.innerHTML = `<span class="tag tag-ink">Aktørdetaljer</span><p style="margin-top: var(--space-sm);">Vælg en aktør i tabellen for at se den samlede historik.</p>`;
+          return;
+        }
+
+        if (!filtered.some(function(a) { return a.id === actorState.selectedId; })) {
+          actorState.selectedId = filtered[0].id;
+        }
+
+        let rowsHtml = ``;
+        filtered.forEach(function(a) {
+          const isSelected = a.id === actorState.selectedId;
+          rowsHtml += `
+            <tr class="${isSelected ? `is-selected` : ``}" tabindex="0" onclick="selectActor('${a.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectActor('${a.id}');}">
+              <td>
+                <span class="tag ${isSelected ? `tag-claret` : ``}">${a.roleLabel}</span>
+                <div style="font-family: var(--font-headline); font-weight: 700; margin-top: 2px;">${a.name}</div>
+              </td>
+              <td style="font-variant-numeric: lining-nums tabular-nums; white-space: nowrap;"><strong>${a.period}</strong></td>
+              <td>${a.routes}</td>
+              <td>${a.fleet}</td>
+            </tr>
+          `;
+        });
+        tbody.innerHTML = rowsHtml;
+
+        const selected = filtered.find(function(a) { return a.id === actorState.selectedId; }) || filtered[0];
+        drawer.innerHTML = `
+          <div class="detail-meta-row">
+            <span class="tag tag-claret">${selected.roleLabel}</span>
+            <span class="kpi-label" style="margin:0;">Aktiv periode: ${selected.period}</span>
+          </div>
+          <h3 style="margin-bottom: var(--space-sm);">${selected.name}</h3>
+          <p>${selected.story}</p>
+          <div class="detail-facts">
+            <div class="detail-fact-row">
+              <span class="detail-fact-key">Ruter &amp; opgaver</span>
+              <span>${selected.routes}</span>
+            </div>
+            <div class="detail-fact-row">
+              <span class="detail-fact-key">Materiel &amp; base</span>
+              <span>${selected.fleet}</span>
+            </div>
+          </div>
+        `;
+      }
+
+      function setActorFilter(role) {
+        actorState.role = role;
+        const group = document.getElementById(`actor-filters`);
+        if (group) {
+          group.querySelectorAll(`button`).forEach(function(b) {
+            b.classList.toggle(`is-active`, b.getAttribute(`data-role`) === role);
+          });
+        }
+        renderActors();
+      }
+
+      function setActorSearch(val) {
+        actorState.search = val || ``;
+        renderActors();
+      }
+
+      function selectActor(id) {
+        actorState.selectedId = id;
+        renderActors();
+      }
+
+      function sortActors(col) {
+        if (actorState.sortBy === col) {
+          actorState.sortDir = actorState.sortDir === `asc` ? `desc` : `asc`;
+        } else {
+          actorState.sortBy = col;
+          actorState.sortDir = `asc`;
+        }
+        const indName = document.getElementById(`sort-ind-name`);
+        const indYear = document.getElementById(`sort-ind-startYear`);
+        if (indName) indName.textContent = actorState.sortBy === `name` ? (actorState.sortDir === `asc` ? `↑` : `↓`) : `↕`;
+        if (indYear) indYear.textContent = actorState.sortBy === `startYear` ? (actorState.sortDir === `asc` ? `↑` : `↓`) : `↕`;
+        renderActors();
+      }
+
+      /* =========================================================
+         04. CHARTS (Chart.js — Broadsheet style)
+         ========================================================= */
+      function renderTruckChart() {
+        const canvas = document.getElementById(`truckChart`);
+        const titleEl = document.getElementById(`chart1-title`);
+        const sourceEl = document.getElementById(`chart1-source`);
+        if (!canvas || typeof Chart === `undefined`) return;
+
+        const c1 = getCssVar(`--data-1`, `#990f3d`);
+        const c2 = getCssVar(`--data-2`, `#0d7680`);
+        const cGrid = getCssVar(`--outline-variant`, `#cdc3b2`);
+        const cInk = getCssVar(`--on-surface`, `#1a1817`);
+        const cMuted = getCssVar(`--on-surface-variant`, `#4d4845`);
+
+        let labels = [];
+        let values = [];
+        let unitLabel = ``;
+        let barColor = c1;
+
+        if (currentTruckMetric === `weight`) {
+          labels = [`1950’erne (min.)`, `1950’erne (maks.)`, `Unicon-betonrør`, `Vikingeskibs-løft`, `Moderne vogntog`];
+          values = [1.5, 3.5, 6.1, 13.5, 55];
+          unitLabel = `Tons`;
+          if (titleEl) titleEl.textContent = `Lasteevne og vægt: Fra 1,5–3,5 tons til 55-tons vogntog`;
+          if (sourceEl) sourceEl.textContent = `Kilde: Interview med Bent Dyring. Første lastbiler bar 1,5–3,5 tons; Unicons betonrør vejede 6,1 tons; Havhingsten 12–15 tons (her midtpunkt 13,5 t); moderne vogntog 55 tons.`;
+        } else if (currentTruckMetric === `length`) {
+          labels = [`Tidlige vogntog`, `Mellem-generation`, `Næste trin`, `Moderne vogntog`];
+          values = [18, 20, 22, 24];
+          unitLabel = `Meter`;
+          barColor = c2;
+          if (titleEl) titleEl.textContent = `Vognlængder: Fra 18 meter til 24-meters vogntog`;
+          if (sourceEl) sourceEl.textContent = `Kilde: Interview med Bent Dyring (Syd for Banen). Vognlængderne voksede trinvis fra 18 m over 20 m og 22 m til 24 m.`;
+        } else {
+          labels = [`1. Dyring-kran (håndpakket)`, `Svensk kran (året efter)`, `Næste kran-trin`, `Kongebakken (1968)`];
+          values = [3.0, 3.5, 4.5, 7.0];
+          unitLabel = `Tons løftekapacitet`;
+          if (titleEl) titleEl.textContent = `Kranernes opbygning i 1960’erne: Fra 3 til 7 tons`;
+          if (sourceEl) sourceEl.textContent = `Kilde: Bent Dyring & “Kranarmene over Roskilde”. Senere målt i tonsmeter: 12 tm (SKB-kraner) og op til 50–70 tm udviklet med Højbjergkraner.`;
+        }
+
+        if (truckChartInstance) {
+          truckChartInstance.destroy();
+        }
+
+        truckChartInstance = new Chart(canvas.getContext(`2d`), {
+          type: `bar`,
+          data: {
+            labels: labels,
+            datasets: [{
+              label: unitLabel,
+              data: values,
+              backgroundColor: barColor,
+              borderWidth: 0,
+              borderRadius: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: cInk,
+                cornerRadius: 0,
+                callbacks: {
+                  label: function(ctx) {
+                    return `${ctx.parsed.y} ${unitLabel}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                border: { color: cInk, width: 1 },
+                ticks: { color: cMuted, font: { family: `'Source Sans 3', sans-serif`, weight: `700`, size: 11 } }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: cGrid, lineWidth: 1 },
+                border: { display: false },
+                ticks: { color: cMuted, font: { family: `'Source Sans 3', sans-serif`, size: 11 } }
+              }
+            }
+          }
+        });
+      }
+
+      function setTruckMetric(metric) {
+        currentTruckMetric = metric;
+        const group = document.getElementById(`chart1-toggles`);
+        if (group) {
+          group.querySelectorAll(`button`).forEach(function(b) {
+            b.classList.toggle(`is-active`, b.getAttribute(`data-metric`) === metric);
+          });
+        }
+        renderTruckChart();
+      }
+
+      function renderMobilityChart() {
+        const canvas = document.getElementById(`mobilityChart`);
+        const titleEl = document.getElementById(`chart2-title`);
+        const sourceEl = document.getElementById(`chart2-source`);
+        if (!canvas || typeof Chart === `undefined`) return;
+
+        const c1 = getCssVar(`--data-1`, `#990f3d`);
+        const c2 = getCssVar(`--data-2`, `#0d7680`);
+        const c3 = getCssVar(`--data-3`, `#0f5499`);
+        const cGrid = getCssVar(`--outline-variant`, `#cdc3b2`);
+        const cInk = getCssVar(`--on-surface`, `#1a1817`);
+        const cMuted = getCssVar(`--on-surface-variant`, `#4d4845`);
+
+        let chartType = `bar`;
+        let labels = [];
+        let values = [];
+        let unitLabel = ``;
+        let color = c2;
+
+        if (currentMobilityMetric === `bus`) {
+          chartType = `bar`;
+          labels = [`2019 (før COVID-19)`, `2021 (−44 % fald)`, `2022 (forventet)`];
+          values = [2.9, 1.6, 2.5];
+          unitLabel = `Mio. passagerer`;
+          color = c2;
+          if (titleEl) titleEl.textContent = `Buspassagerer i Roskilde Kommune (2019–2022)`;
+          if (sourceEl) sourceEl.textContent = `Kilde: Roskilde Kommunes Mobilitetsregnskab 2022. Den kollektive transports andel lå på 9 % i 2017–2019 og 8 % i 2019–2021. I dag køres ca. 80.000 buskm/dag.`;
+        } else if (currentMobilityMetric === `ebike`) {
+          chartType = `bar`;
+          labels = [`2016 (andel elcykler)`, `2022 (6× vækst)`];
+          values = [3, 20];
+          unitLabel = `% elcykel-ejerskab`;
+          color = c3;
+          if (titleEl) titleEl.textContent = `Elcykel-ejerskab i Roskilde Kommune: Seksdobling på seks år`;
+          if (sourceEl) sourceEl.textContent = `Kilde: Historisk Temaark: Cyklens Evolution i Roskilde. Hertil kommer elektriske ladcykler som bil nr. 2 samt 300+ app-delecykler (ca. 200 elcykler).`;
+        } else {
+          chartType = `bar`;
+          labels = [`1945 (slutkrigen)`, `1961 (topniveau før Falck)`];
+          values = [93, 4000];
+          unitLabel = `Assistancer pr. år`;
+          color = c1;
+          if (titleEl) titleEl.textContent = `Zonen Roskilde: Fra 93 til over 4.000 årlige assistancer`;
+          if (sourceEl) sourceEl.textContent = `Kilde: Zonen Redningsstation (Syd for Banen). Stationen på Køgevej 59 blev drevet af Jens Funch Jensen og opkøbt af Falck i 1963 for 42.000 kr. for vognparken.`;
+        }
+
+        if (mobilityChartInstance) {
+          mobilityChartInstance.destroy();
+        }
+
+        mobilityChartInstance = new Chart(canvas.getContext(`2d`), {
+          type: chartType,
+          data: {
+            labels: labels,
+            datasets: [{
+              label: unitLabel,
+              data: values,
+              backgroundColor: color,
+              borderWidth: 0,
+              borderRadius: 0
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                backgroundColor: cInk,
+                cornerRadius: 0,
+                callbacks: {
+                  label: function(ctx) {
+                    return `${ctx.parsed.y} ${unitLabel}`;
+                  }
+                }
+              }
+            },
+            scales: {
+              x: {
+                grid: { display: false },
+                border: { color: cInk, width: 1 },
+                ticks: { color: cMuted, font: { family: `'Source Sans 3', sans-serif`, weight: `700`, size: 11 } }
+              },
+              y: {
+                beginAtZero: true,
+                grid: { color: cGrid, lineWidth: 1 },
+                border: { display: false },
+                ticks: { color: cMuted, font: { family: `'Source Sans 3', sans-serif`, size: 11 } }
+              }
+            }
+          }
+        });
+      }
+
+      function setMobilityMetric(metric) {
+        currentMobilityMetric = metric;
+        const group = document.getElementById(`chart2-toggles`);
+        if (group) {
+          group.querySelectorAll(`button`).forEach(function(b) {
+            b.classList.toggle(`is-active`, b.getAttribute(`data-metric`) === metric);
+          });
+        }
+        renderMobilityChart();
+      }
+
+      /* =========================================================
+         05. ERA COMPARATOR
+         ========================================================= */
+      function initEraSelectors() {
+        const selA = document.getElementById(`era-select-a`);
+        const selB = document.getElementById(`era-select-b`);
+        if (!selA || !selB) return;
+
+        let opts = ``;
+        erasData.forEach(function(era) {
+          opts += `<option value="${era.id}">${era.label}</option>`;
+        });
+        selA.innerHTML = opts;
+        selB.innerHTML = opts;
+        selA.value = `era3`;
+        selB.value = `era5`;
+        renderEraComparison();
+      }
+
+      function renderEraComparison() {
+        const selA = document.getElementById(`era-select-a`);
+        const selB = document.getElementById(`era-select-b`);
+        const table = document.getElementById(`era-compare-table`);
+        if (!selA || !selB || !table) return;
+
+        const eraA = erasData.find(function(e) { return e.id === selA.value; }) || erasData[2];
+        const eraB = erasData.find(function(e) { return e.id === selB.value; }) || erasData[4];
+
+        table.innerHTML = `
+          <thead>
+            <tr>
+              <th class="era-dim">Dimension</th>
+              <th>${eraA.label}</th>
+              <th>${eraB.label}</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="era-dim">Drivmiddel &amp; Materiel</td>
+              <td>${eraA.propulsion}</td>
+              <td>${eraB.propulsion}</td>
+            </tr>
+            <tr>
+              <td class="era-dim">Knudepunkter</td>
+              <td>${eraA.hub}</td>
+              <td>${eraB.hub}</td>
+            </tr>
+            <tr>
+              <td class="era-dim">Organisering &amp; Ejerskab</td>
+              <td>${eraA.organization}</td>
+              <td>${eraB.organization}</td>
+            </tr>
+            <tr>
+              <td class="era-dim">Typiske Opgaver &amp; Ruter</td>
+              <td>${eraA.tasks}</td>
+              <td>${eraB.tasks}</td>
+            </tr>
+            <tr>
+              <td class="era-dim">Kapacitet &amp; Kendetegn</td>
+              <td>${eraA.scale}</td>
+              <td>${eraB.scale}</td>
+            </tr>
+          </tbody>
+        `;
+      }
+
+      /* =========================================================
+         06. SCROLL REVEAL (IntersectionObserver)
+         ========================================================= */
+      function initReveal() {
+        const els = document.querySelectorAll(`.reveal`);
+        if (!(`IntersectionObserver` in window)) {
+          els.forEach(function(el) { el.classList.add(`is-visible`); });
+          return;
+        }
+        const obs = new IntersectionObserver(function(entries) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add(`is-visible`);
+              obs.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        els.forEach(function(el) { obs.observe(el); });
+      }
+
+      /* =========================================================
+         07. SCROLL TO TOP BUTTON
+         ========================================================= */
+      function initScrollTop() {
+        const btn = document.getElementById(`scroll-top-btn`);
+        if (!btn) return;
+
+        function toggleVisibility() {
+          const show = window.scrollY > 360;
+          btn.classList.toggle(`is-visible`, show);
+        }
+
+        btn.addEventListener(`click`, function() {
+          const reduceMotion = window.matchMedia && window.matchMedia(`(prefers-reduced-motion: reduce)`).matches;
+          window.scrollTo({
+            top: 0,
+            behavior: reduceMotion ? `auto` : `smooth`
+          });
+        });
+
+        window.addEventListener(`scroll`, toggleVisibility, { passive: true });
+        toggleVisibility();
+      }
+
+      /* Expose handlers globally for inline onclick/oninput/onchange */
+      window.setTimelineCategory = setTimelineCategory;
+      window.setTimelineSearch = setTimelineSearch;
+      window.selectTimelineItem = selectTimelineItem;
+      window.selectMapLocation = selectMapLocation;
+      window.setActorFilter = setActorFilter;
+      window.setActorSearch = setActorSearch;
+      window.selectActor = selectActor;
+      window.sortActors = sortActors;
+      window.setTruckMetric = setTruckMetric;
+      window.setMobilityMetric = setMobilityMetric;
+      window.renderEraComparison = renderEraComparison;
+
+      /* Initialize all views */
+      document.addEventListener(`DOMContentLoaded`, function() {
+        renderTimeline();
+        renderMap();
+        renderActors();
+        renderTruckChart();
+        renderMobilityChart();
+        initEraSelectors();
+        initReveal();
+        initScrollTop();
+      });
+    })();
+  </script>
+</body>
+</html>
