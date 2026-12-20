@@ -45,6 +45,7 @@ Listen står i alfabetisk orden.
 | Skole og børn | grundskoler, børnehaver, skolegang og børns hverdag | skoler, børn, skolehistorie |
 | Sport og motion | idrætsforeninger, motorsport, løb, golf og motion som aktivitet | idræt, fodbold, sport |
 | Sundhed | sygdom, behandling, hospital, motion for helbredets skyld, trivsel og forebyggelse | helbred, sygdom, kræft |
+| Trafik og transport | jernbane, busser, rutebiler, vognmænd, kraner, cykler, biler, rejser og trafikken i byen | trafik, transport, biler, busser |
 | Uddannelse | gymnasier, universitet, efterskoler, studenter og forskning | RUC, forskning |
 | Ældre og fællesskab | seniorliv, ensomhed, bofællesskaber, plejehjem og livshistorier fra ældre | pensionister, seniorer |
 
@@ -62,6 +63,7 @@ En historie må gerne have flere fælles emneord. Disse grænser hjælper, når 
 - **Erhverv og handel** er butikker og firmaer. **Mad og drikke** er madkulturen, også på restauranter og bryggerier.
 - **Fiskeri og søfart** er livet og arbejdet på vandet. **Natur og miljø** er fjorden og kysten som natur.
 - **Landbrug og landsbyliv** er landet og landsbyerne. **Erhverv og handel** er især byens butikker, værksteder og firmaer.
+- **Trafik og transport** er tog, busser, biler, cykler, vognmænd og rejser. **Gader og veje** er historien om en bestemt gade. **Fiskeri og søfart** er livet på vandet. En vognmand eller et rejsebureau kan også få **Erhverv og handel**.
 - **Personer** er en historie, hvor en person er det vigtigste. **Ældre og fællesskab** er ældres liv og fællesskaber. En livshistorie fra en ældre kan få begge.
 
 "Gader og veje" er også en fast serie i Sidebyggeren, som selv indsætter den som andet emneord.
