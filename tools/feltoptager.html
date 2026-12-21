@@ -4,7 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#211E19">
-<!-- Feltoptager · version 2.2 (hed før feltoptager-v1.html)
+<!-- Feltoptager · version 2.3 (hed før feltoptager-v1.html)
+     2.3: «Dæmp baggrundsstøj» er ikke længere en prøve. Man vælger selv styrken, og valget huskes.
      2.2: Prøve: «Dæmp baggrundsstøj» (Fra, Let, Middel, Kraftig) på skærmen «Hør resultatet».
           RNNoise-scriptet og dæmpStøj er kopieret uændret fra Lydlab 4.
      2.1: Filnavne skrives med ae, oe og aa i stedet for at miste æ, ø og å.
@@ -170,7 +171,6 @@ input[type=text]:focus, select:focus{ outline:3px solid var(--rust); outline-off
 .bjaelke i{ display:block; height:100%; width:0%; background:var(--moss); transition:width .2s linear; }
 .stoejvalg{ border:1px solid var(--line); border-radius:12px; padding:12px 14px 10px; margin:18px 0 0; }
 .stoejvalg legend{ font-size:15px; font-weight:600; padding:0 6px; }
-.proeve{ display:inline-block; margin-left:4px; padding:1px 8px; border-radius:999px; background:var(--moss); color:#fff; font-size:12px; font-weight:600; vertical-align:1px; }
 .stoejtrin{ display:flex; gap:8px; flex-wrap:wrap; }
 .stoejtrin label{ flex:1 1 auto; position:relative; }
 .stoejtrin input{ position:absolute; opacity:0; pointer-events:none; }
@@ -336,7 +336,7 @@ input[type=text]:focus, select:focus{ outline:3px solid var(--rust); outline-off
     <p class="status" id="klipStatus" aria-live="polite"></p>
 
     <fieldset class="stoejvalg">
-      <legend>Dæmp baggrundsstøj <span class="proeve">prøve</span></legend>
+      <legend>Dæmp baggrundsstøj</legend>
       <div class="stoejtrin">
         <label><input type="radio" name="stoej" value="fra" checked><span>Fra</span></label>
         <label><input type="radio" name="stoej" value="let"><span>Let</span></label>
@@ -17018,7 +17018,7 @@ async function behandlOptagelse() {
         const førLufs = målLoudness(førKanaler, kilde.sampleRate);
         const førTop  = topDb(førKanaler);
 
-        // Dæmp baggrundsstøj (prøve): som i Lydlab 4. Lyden laves om til 48 kHz mono,
+        // Dæmp baggrundsstøj: som i Lydlab 4. Lyden laves om til 48 kHz mono,
         // dæmpes og går derefter videre i kæden nedenfor.
         const støjId = valgtStøj();
         let kædeKilde = kilde;
@@ -17105,7 +17105,7 @@ async function behandlOptagelse() {
 }
 
 /* ============================================================
-   Dæmp baggrundsstøj (prøve) – RNNoise 0.2
+   Dæmp baggrundsstøj – RNNoise 0.2
    RNNoise tager 480 samples ad gangen (10 ms ved 48 kHz) i 16-bit-skala og
    giver lyden tilbage 960 samples (20 ms) forsinket. Forsinkelsen trækkes fra,
    så den dæmpede lyd ligger præcis oven i den oprindelige. «Let» og «Middel»
