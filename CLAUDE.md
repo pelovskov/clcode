@@ -82,7 +82,7 @@ Efter en ændring skal du beskrive, hvordan jeg selv kan afprøve den i browsere
 
 - «Klip i Lydlab» i `tools/feltoptager.html` åbner `lydlab.html?fra=feltoptager` i samme mappe, og de to sender beskeder til hinanden (`lydlab-klar`, `feltoptager-lyd`, `lydlab-klippet`). Feltoptageren har en kopi af Lydlabs klip med blød overgang (`byggKlip`, 8 ms). Rettes beskederne eller klippet i den ene, rettes den anden med, og begge afprøves. Feltoptager og Lydlab skal altid ligge i samme mappe (også i `fri/`).
 
-- «Dæmp baggrundsstøj» (prøve) findes i `tools/lydlab.html` og `tools/feltoptager.html`. Begge har RNNoise-scriptet (`<script id="rnnoiseKilde">`) og funktionen `dæmpStøj` med konstanterne over den, kopieret uændret fra Lydlab. Rettes det i Lydlab, kopieres det til Feltoptageren, og begge afprøves.
+- «Dæmp baggrundsstøj» findes i `tools/lydlab.html`, `tools/feltoptager.html` og `tools/lydlab-samling.html`. Alle tre har RNNoise-scriptet (`<script id="rnnoiseKilde">`) og funktionen `dæmpStøj` med konstanterne over den, kopieret uændret fra Lydlab. Rettes det i Lydlab, kopieres det til Feltoptageren og Samling, og alle tre afprøves.
 
 - `tools/lydlab-samling.html` har en kopi af Lydlabs lydbehandling fra `tools/lydlab.html` (konstanterne, loudness-målingen, begrænseren, `klipTavshed`, `lægFade` og `tilInt16`) og den samme lamejs. Rettes behandlingen i Lydlab, kopieres den uændret til Samling, og begge afprøves.
 

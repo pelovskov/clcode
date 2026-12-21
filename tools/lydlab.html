@@ -3,7 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Lydlab · version 4 (hed før lydlab-standalone-v-1.html)
+<!-- Lydlab · version 4.1 (hed før lydlab-standalone-v-1.html)
+     4.1: «Dæmp baggrundsstøj» er ikke længere en prøve. Det står stadig på Fra, til man selv vælger.
      4: Prøve: «Dæmp baggrundsstøj» med RNNoise 0.2, som ligger inde i filen (Fra, Let, Middel, Kraftig).
         Er slået fra, når man åbner Lydlab, så behandlingen er som før, indtil man vælger det.
      3: Kan også åbnes fra Feltoptageren (lydlab.html?fra=feltoptager) for kun at klippe.
@@ -100,7 +101,6 @@ button { font-family: inherit; }
 .trinValg label:has(input:checked) { border-color: var(--rust); background: var(--paper-dim); font-weight: 600; }
 .trinValg input { position: absolute; opacity: 0; pointer-events: none; }
 .trinValg label:has(input:focus-visible) { outline: 3px solid var(--rust); outline-offset: 2px; }
-.prøveMærke { display: inline-block; margin-left: 6px; padding: 1px 8px; border-radius: 999px; background: var(--moss); color: #fff; font-size: 12.5px; font-weight: 600; letter-spacing: .03em; vertical-align: 2px; }
 
 .skyderRække { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .skyderRække input[type="range"] { flex: 1 1 200px; max-width: 320px; min-height: 30px; }
@@ -303,7 +303,7 @@ body.tilgængelig .talTabel { font-size: 16.5px; }
                     </label>
                 </div>
 
-                <p class="feltLabel" style="margin-top:22px">D&aelig;mp baggrundsst&oslash;j <span class="prøveMærke">pr&oslash;ve</span></p>
+                <p class="feltLabel" style="margin-top:22px">D&aelig;mp baggrundsst&oslash;j</p>
                 <p class="hjælp">D&aelig;mper susen, bl&aelig;sere, computerst&oslash;j, regn og trafik, ogs&aring; en bil, der k&oslash;rer forbi, men lader stemmen v&aelig;re. Det virker ikke p&aring; andre, der snakker i baggrunden. Lyt bagefter med &laquo;H&oslash;r originalen&raquo; og &laquo;H&oslash;r resultatet&raquo;. Lyder stemmen metallisk eller &laquo;v&aring;d&raquo;, s&aring; v&aelig;lg en svagere styrke.</p>
                 <div class="trinValg" id="støjValg">
                     <label><input type="radio" name="stoej" value="fra" checked>Fra</label>
@@ -16795,7 +16795,7 @@ async function behandl() {
         const førLufs = målLoudness(førKanaler, kilde.sampleRate);
         const førTop = topDb(førKanaler);
 
-        // Dæmp baggrundsstøj (prøve): RNNoise arbejder i 48 kHz, så lyden laves først om
+        // Dæmp baggrundsstøj: RNNoise arbejder i 48 kHz, så lyden laves først om
         // til 48 kHz (og mono, hvis det er valgt), og resultatet går videre i kæden nedenfor.
         const støjId = (document.querySelector('input[name="stoej"]:checked') || {}).value || 'fra';
         let kædeKilde = kilde;
@@ -16904,7 +16904,7 @@ async function behandl() {
 }
 
 /* ============================================================
-   Dæmp baggrundsstøj (prøve) – RNNoise 0.2
+   Dæmp baggrundsstøj – RNNoise 0.2
    RNNoise tager 480 samples ad gangen (10 ms ved 48 kHz) i 16-bit-skala og
    giver lyden tilbage 960 samples (20 ms) forsinket. Forsinkelsen trækkes fra,
    så den dæmpede lyd ligger præcis oven i den oprindelige. «Let» og «Middel»
