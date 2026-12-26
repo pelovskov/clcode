@@ -4,12 +4,12 @@ Denne fil hører til i den lokale mappe med portalens indhold på Mac'en (ikke i
 
 ## Hvad er denne mappe?
 
-Indholdet fra den gamle WordPress-portal for «Lokalhistorie på tværs af generationer», lavet om til Markdown og ordnet i mapper, med billederne. Mappen kan åbnes i Obsidian. Den skal ryddes op og bruges af projektets nye, lille CMS uden database. Koden til CMS'et ligger i GitHub-repoet `clcode` i mappen `portal/` (se `portal/LAES-MIG.md` der).
+Indholdet fra den gamle WordPress-portal for «Lokalhistorie på tværs af generationer», lavet om til Markdown og ordnet i mapper, med billederne. Mappen kan åbnes i Obsidian. Den er **råmateriale**: Det vigtigste laves om til filer med Byggerne (fx Sidebyggeren og Mediekort · Bygger) og lægges op på projektets nye portal. Koden til portalen ligger i GitHub-repoet `clcode` i mappen `portal/` (se `portal/LAES-MIG.md` der).
 
 ## Grundregler
 
 - **Indholdet er privat, indtil det er ryddet op.** Kopiér aldrig sider, billeder eller uddrag fra denne mappe til `clcode`-repoet eller andre offentlige steder, og send det aldrig til eksterne tjenester, uden at jeg har sagt ja.
-- **Ingen sletning uden at spørge.** Sider ryddes op med egenskaben `udgiv: ja` eller `udgiv: nej` øverst i filen, ikke ved at slette dem. Slet eller omdøb aldrig filer eller mapper uden min godkendelse.
+- **Ingen sletning uden at spørge.** Slet eller omdøb aldrig filer eller mapper uden min godkendelse. Skal det markeres, hvad der skal leve videre, så brug en egenskab øverst i filen (fx `videre: ja`) i stedet for at slette.
 - **Ret ikke i min tekst uden at spørge.** Forslag til ny tekst skrives i en ny fil ved siden af eller vises først, så jeg kan sige ja.
 - **Gennemgå før du retter.** Når jeg beder om en gennemgang, så giv en liste og ret ikke noget, før jeg har sagt til.
 - **Personoplysninger:** Hold øje med navne, mailadresser, telefonnumre og kommentarer fra WordPress, og sig til, når du finder dem.
