@@ -37,7 +37,7 @@ $nu = date('Y-m');
 /* ---- Besøg ---- */
 $besoegDag = function (string $d) use ($s): int {
     $b = $s['besoeg'][$d] ?? [];
-    return (int)($b['forside'] ?? 0) + (int)($b['soeg'] ?? 0);
+    return (int)($b['forside'] ?? 0) + (int)($b['sider'] ?? 0) + (int)($b['soeg'] ?? 0);
 };
 $sumDage = function (int $dage) use ($besoegDag): int {
     $sum = 0;
@@ -49,13 +49,14 @@ $prMd = [];
 foreach ($s['besoeg'] as $d => $b) {
     $m = substr((string)$d, 0, 7);
     $prMd[$m]['forside'] = ($prMd[$m]['forside'] ?? 0) + (int)($b['forside'] ?? 0);
+    $prMd[$m]['sider'] = ($prMd[$m]['sider'] ?? 0) + (int)($b['sider'] ?? 0);
     $prMd[$m]['soeg'] = ($prMd[$m]['soeg'] ?? 0) + (int)($b['soeg'] ?? 0);
-    $iAlt += (int)($b['forside'] ?? 0) + (int)($b['soeg'] ?? 0);
+    $iAlt += (int)($b['forside'] ?? 0) + (int)($b['sider'] ?? 0) + (int)($b['soeg'] ?? 0);
 }
 krsort($prMd);
 $prMd = array_slice($prMd, 0, 12, true);
 $maxMd = 0;
-foreach ($prMd as $b) $maxMd = max($maxMd, $b['forside'] + $b['soeg']);
+foreach ($prMd as $b) $maxMd = max($maxMd, $b['forside'] + $b['sider'] + $b['soeg']);
 
 /* ---- Klik ---- */
 $klik = [];
@@ -137,23 +138,23 @@ side_top('Statistik', $ind['titel'], $bruger, 'statistik');
 </section>
 
 <section class="panel" aria-labelledby="h-besoeg">
-  <h2 id="h-besoeg">Besøg på forsiden og søgesiden</h2>
+  <h2 id="h-besoeg">Besøg på portalens sider</h2>
   <ul class="tal4">
     <li><strong><?= tal($besoegDag(date('Y-m-d'))) ?></strong><span>i dag</span></li>
     <li><strong><?= tal($sumDage(7)) ?></strong><span>de seneste 7 dage</span></li>
     <li><strong><?= tal($sumDage(30)) ?></strong><span>de seneste 30 dage</span></li>
     <li><strong><?= tal($iAlt) ?></strong><span>i alt</span></li>
   </ul>
-  <p class="hint">Et besøg er én visning af forsiden eller søgesiden. Går den samme person fra
+  <p class="hint">Et besøg er én visning af forsiden, en af de ekstra sider eller søgesiden. Går den samme person fra
   forsiden til søgesiden, tæller det som to.</p>
 <?php if ($prMd): ?>
   <div class="logramme">
   <table class="stat">
     <caption class="visuelt-skjult">Besøg pr. måned, nyeste først</caption>
-    <thead><tr><th scope="col">Måned</th><th scope="col" class="n">Forsiden</th><th scope="col" class="n">Søgesiden</th><th scope="col" class="n">I alt</th><th scope="col" class="bjc"><span class="visuelt-skjult">Søjle</span></th></tr></thead>
+    <thead><tr><th scope="col">Måned</th><th scope="col" class="n">Forsiden</th><th scope="col" class="n">Ekstra sider</th><th scope="col" class="n">Søgesiden</th><th scope="col" class="n">I alt</th><th scope="col" class="bjc"><span class="visuelt-skjult">Søjle</span></th></tr></thead>
     <tbody>
-<?php foreach ($prMd as $m => $b): $sum = $b['forside'] + $b['soeg']; ?>
-      <tr><td><?= h(maaned_navn((string)$m)) ?></td><td class="n"><?= tal($b['forside']) ?></td><td class="n"><?= tal($b['soeg']) ?></td><td class="n"><strong><?= tal($sum) ?></strong></td><td class="bjc"><?= bjaelke($sum, $maxMd) ?></td></tr>
+<?php foreach ($prMd as $m => $b): $sum = $b['forside'] + $b['sider'] + $b['soeg']; ?>
+      <tr><td><?= h(maaned_navn((string)$m)) ?></td><td class="n"><?= tal($b['forside']) ?></td><td class="n"><?= tal($b['sider']) ?></td><td class="n"><?= tal($b['soeg']) ?></td><td class="n"><strong><?= tal($sum) ?></strong></td><td class="bjc"><?= bjaelke($sum, $maxMd) ?></td></tr>
 <?php endforeach; ?>
     </tbody>
   </table>

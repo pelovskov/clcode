@@ -1,7 +1,7 @@
 <?php
 /* =========================================================================
    Portalen — admin
-   Ret forsiden, vælg filer til forsiden, slet filer, genopbyg søgesiden,
+   Ret forsiden og de to ekstra sider, vælg filer til forsiden, slet filer, genopbyg søgesiden,
    ret portalens navn, styr redaktører og se hvem der har gjort hvad.
    Kun for superadmins.
    Slettede filer lægges i data/papirkurv/, så de kan hentes tilbage med FTP.
@@ -79,6 +79,28 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                               'sbtv_url' => sikker_adresse($ua), 'sbtv_tekst' => $ut]));
                 log_haendelse($bruger, 'rettede forsiden');
                 $besked = 'Forsiden er gemt.';
+            }
+        }
+
+        elseif ($handling === 'side') {
+            $nr = (int)($_POST['nr'] ?? 0);
+            if (!in_array($nr, EKSTRA_SIDER, true)) {
+                $fejl = 'Siden findes ikke.';
+            } else {
+                $ny = [
+                    'fane'       => trim(mb_substr((string)($_POST['fane'] ?? ''), 0, 40)),
+                    'overskrift' => trim(mb_substr((string)($_POST['overskrift'] ?? ''), 0, 150)),
+                    'tekst'      => mb_substr(str_replace("\r\n", "\n", (string)($_POST['tekst'] ?? '')), 0, 20000),
+                ];
+                med_laas(function () use ($nr, $ny) {
+                    $sider = forside_indstillinger()['sider'];
+                    $sider[$nr] = $ny;
+                    gem_forside(['sider' => $sider]);
+                });
+                log_haendelse($bruger, 'rettede side ' . $nr . ($ny['fane'] !== '' ? ': ' . $ny['fane'] : ''));
+                $besked = 'Side ' . $nr . ' er gemt. ' . (side_er_klar($ny)
+                    ? 'Fanen "' . $ny['fane'] . '" vises øverst på portalen.'
+                    : 'Fanen vises ikke for besøgende, før siden har både et navn og en tekst.');
             }
         }
 
@@ -196,7 +218,7 @@ foreach (array_keys($indeks['poster']) as $f) {
 $poster = $indeks['poster'];
 uasort($poster, fn($a, $b) => strcoll(mb_strtolower($a['title']), mb_strtolower($b['title'])));
 
-side_top('Admin', 'Ret forsiden, vælg filer til forsiden og ryd op.', $bruger, 'admin');
+side_top('Admin', 'Ret forsiden og de to ekstra sider, vælg filer til forsiden og ryd op.', $bruger, 'admin');
 ?>
 
 <?php if ($besked !== ''): ?>
@@ -223,6 +245,9 @@ side_top('Admin', 'Ret forsiden, vælg filer til forsiden og ryd op.', $bruger, 
 <nav class="hop" aria-label="Gå til et afsnit">
   <span>Gå til:</span>
   <a href="#h-forside">Forsiden</a>
+<?php foreach ($fs['sider'] as $nr => $side): ?>
+  <a href="#h-side<?= $nr ?>">Side <?= $nr ?><?= $side['fane'] !== '' ? ' (' . h($side['fane']) . ')' : '' ?></a>
+<?php endforeach; ?>
   <a href="#h-filer">Filer</a>
   <a href="#h-brugere">Brugere</a>
   <a href="#h-titel">Portalens navn</a>
@@ -277,6 +302,32 @@ side_top('Admin', 'Ret forsiden, vælg filer til forsiden og ryd op.', $bruger, 
       : 'Ingen valgt endnu, så forsiden viser de nyeste filer.' ?>
   Vælg dem med knappen <strong>På forsiden</strong> ved hver fil i listen herunder.</p>
 </section>
+
+<?php foreach ($fs['sider'] as $nr => $side): $klar = side_er_klar($side); ?>
+<section class="panel" aria-labelledby="h-side<?= $nr ?>">
+  <h2 id="h-side<?= $nr ?>">Side <?= $nr ?><?= $side['fane'] !== '' ? ': ' . h($side['fane']) : '' ?></h2>
+  <p><?= $klar ? '<span class="ok">Fanen vises øverst på portalen.</span> Vil du skjule den igen, så slet fanens navn og gem. Teksten bliver liggende.'
+      : 'Fanen vises ikke for besøgende endnu. Den kommer frem, når siden har både et navn og en tekst.' ?></p>
+  <form method="post" action="admin.php">
+    <?= csrf_felt() ?>
+    <input type="hidden" name="handling" value="side">
+    <input type="hidden" name="nr" value="<?= $nr ?>">
+    <label class="felt" for="fane<?= $nr ?>">Fanens navn (kort, fx «Om projektet»)</label>
+    <input class="felt" id="fane<?= $nr ?>" name="fane" type="text" maxlength="40" value="<?= h($side['fane']) ?>">
+    <label class="felt" for="overskrift<?= $nr ?>">Stor overskrift øverst på siden</label>
+    <input class="felt" id="overskrift<?= $nr ?>" name="overskrift" type="text" maxlength="150"
+           placeholder="Står den tom, bruges fanens navn" value="<?= h($side['overskrift']) ?>">
+    <label class="felt" for="tekst<?= $nr ?>">Tekst</label>
+    <textarea class="felt" id="tekst<?= $nr ?>" name="tekst" rows="14" aria-describedby="tekstHjaelp<?= $nr ?>"><?= h($side['tekst']) ?></textarea>
+    <p class="hint" id="tekstHjaelp<?= $nr ?>">Formateringen er den samme som på forsiden.
+      Vil du linke til siden fra en af de andre, så skriv <code>[Læs mere](index.php?side=<?= $nr ?>)</code>.</p>
+    <p style="margin:1rem 0 0;display:flex;gap:.8rem;flex-wrap:wrap;align-items:center">
+      <button class="stor" type="submit">Gem side <?= $nr ?></button>
+      <a href="index.php?side=<?= $nr ?>" target="_blank" rel="noopener">Se side <?= $nr ?></a>
+    </p>
+  </form>
+</section>
+<?php endforeach; ?>
 
 <section class="panel" aria-labelledby="h-filer">
   <h2 id="h-filer">Filer på søgesiden (<?= count($poster) ?>)</h2>
