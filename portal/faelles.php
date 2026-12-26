@@ -186,7 +186,8 @@ function indstillinger(): array
 /* =========================================================================
    Del 2b · Forsiden
    data/forside.json gemmer forsidens tekst, de filer der er valgt til
-   forsiden, og linket til den fælles søgeportal. Rettes på admin-siden.
+   forsiden, linket til den fælles søgeportal og de to ekstra sider, som
+   vises som faner øverst. Rettes på admin-siden.
    ========================================================================= */
 
 /* En adresse fra admin-siden: kun http(s) eller en relativ adresse,
@@ -200,6 +201,9 @@ function sikker_adresse(string $a): string
     return $a;
 }
 
+/* De ekstra sider. Nummeret står i adressen: index.php?side=2 */
+const EKSTRA_SIDER = [2, 3];
+
 function forside_indstillinger(): array
 {
     $d = laes_json(FORSIDE_FIL, []);
@@ -207,13 +211,42 @@ function forside_indstillinger(): array
     foreach ((is_array($d['udvalgte'] ?? null) ? $d['udvalgte'] : []) as $n) {
         if (is_string($n) && rens_filnavn($n) === $n) $udv[] = $n;
     }
+    $sider = [];
+    foreach (EKSTRA_SIDER as $nr) {
+        $e = $d['sider'][$nr] ?? [];
+        $sider[$nr] = [
+            'fane'       => trim((string)($e['fane'] ?? '')),
+            'overskrift' => trim((string)($e['overskrift'] ?? '')),
+            'tekst'      => (string)($e['tekst'] ?? ''),
+        ];
+    }
     return [
         'overskrift' => trim((string)($d['overskrift'] ?? '')),
         'tekst'      => (string)($d['tekst'] ?? ''),
         'sbtv_url'   => sikker_adresse((string)($d['sbtv_url'] ?? '')),
         'sbtv_tekst' => trim((string)($d['sbtv_tekst'] ?? '')),
         'udvalgte'   => array_values(array_unique($udv)),
+        'sider'      => $sider,
     ];
+}
+
+/* En ekstra side vises først for besøgende, når den har både navn og tekst. */
+function side_er_klar(array $side): bool
+{
+    return $side['fane'] !== '' && trim($side['tekst']) !== '';
+}
+
+/* Fanerne øverst som <li>-punkter: forsiden og de ekstra sider, der er klar.
+   $aktiv er 1 for forsiden, 2 eller 3 for de ekstra sider og 0 for andre sider. */
+function portal_faner(int $aktiv): string
+{
+    $punkt = fn(string $url, string $navn, bool $her): string =>
+        '<li><a href="' . h($url) . '"' . ($her ? ' aria-current="page"' : '') . '>' . h($navn) . '</a></li>';
+    $ud = $punkt('index.php', 'Forsiden', $aktiv === 1);
+    foreach (forside_indstillinger()['sider'] as $nr => $side) {
+        if (side_er_klar($side)) $ud .= $punkt('index.php?side=' . $nr, $side['fane'], $aktiv === $nr);
+    }
+    return $ud;
 }
 
 function gem_forside(array $ny): bool
@@ -685,6 +718,7 @@ h1{font-size:2.1rem;line-height:1.2;margin:0 0 .25rem}
 .baand a{color:#FBF8EF}
 .baand ul a{display:inline-flex;align-items:center;min-height:44px}
 .baand a:focus-visible{outline:3px solid #FBF8EF;outline-offset:2px}
+.baand ul a[aria-current="page"]{color:#FBF8EF;font-weight:bold;text-decoration:none;box-shadow:inset 0 -4px 0 #D9836A}
 /* ---- knappen tilbage til forsiden (kun i onlineudgaven) ---- */
 .tilbage{margin:0 0 1.2rem}
 .tilbage a{display:inline-flex;align-items:center;gap:.5rem;min-height:48px;padding:0 1rem;
@@ -1419,7 +1453,7 @@ function registrer_forsoeg(bool $lykkedes): void
    der har besøgt siden. Robotter og dem, der er logget ind, tælles ikke.
    data/statistik.json:
      start    hvornår tællingen begyndte
-     besoeg   dato → {forside, soeg}: antal sidevisninger
+     besoeg   dato → {forside, sider, soeg}: antal sidevisninger
      klik     filnavn → måned → antal gange, filen er åbnet fra portalen
      soeg     måned → søgeord → [antal søgninger, heraf uden træf]
    Klikkene følger filnavnet. Lægges en rettet fil op med samme navn,
@@ -1478,7 +1512,7 @@ function statistik_opdater(callable $fn): void
     }
 }
 
-/* $side er 'forside' eller 'soeg'. */
+/* $side er 'forside', 'sider' (de ekstra sider) eller 'soeg'. */
 function tael_besoeg(string $side): void
 {
     if (($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET' || !skal_taelles()) return;
@@ -1529,7 +1563,7 @@ function tael_soegning(string $q, int $antal): void
    Samme farver og tekststørrelser som Søgeside · Bygger.
    ========================================================================= */
 
-/* Båndet øverst med portalens navn. $menu viser links til forsiden og søgesiden. */
+/* Båndet øverst med portalens navn. $menu viser fanerne og linket til søgesiden. */
 function portal_baand(bool $menu = true): string
 {
     $ind = indstillinger();
@@ -1538,7 +1572,7 @@ function portal_baand(bool $menu = true): string
         . '<span class="m" aria-hidden="true">LG</span><span>' . h($ind['titel'])
         . ($u !== '' ? '<small>' . h($u) . '</small>' : '') . '</span></a>';
     if ($menu) {
-        $ud .= '<nav aria-label="Portalen"><ul><li><a href="index.php">Forsiden</a></li>'
+        $ud .= '<nav aria-label="Portalen"><ul>' . portal_faner(0)
              . '<li><a href="soeg.php" aria-current="page">Søg</a></li></ul></nav>';
     }
     return $ud . '</div></div>';

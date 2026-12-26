@@ -1,9 +1,11 @@
 <?php
 /* =========================================================================
-   Portalen · forsiden
+   Portalen · forsiden og de to ekstra sider
    Fortæller om projektet «Lokalhistorie på tværs af generationer» og viser
    udvalgte filer. Teksten, de udvalgte filer og linket til den fælles
    søgeportal rettes på admin-siden og gemmes i data/forside.json.
+   index.php?side=2 og ?side=3 er de ekstra sider (fanerne øverst). De ser ud
+   som forsiden, men har deres egen tekst og viser ikke udvalgte filer.
    Filerne hentes fra data/indeks.json ligesom søgesiden.
    Du skal normalt ikke rette i denne fil.
    ========================================================================= */
@@ -65,22 +67,47 @@ function kort_tekst(string $s, int $max = 200): string
 
 /* ---- Data ---------------------------------------------------------------- */
 
-tael_besoeg('forside');
+/* Hvilken side? 1 er forsiden. En side, der ikke er klar, kan kun ses af dem,
+   der er logget ind. Alle andre sendes til forsiden. */
+$fs     = forside_indstillinger();
+$sideNr = 1;
+$kladde = false;
+if (isset($_GET['side']) && $_GET['side'] !== '1') {
+    foreach (EKSTRA_SIDER as $nr) {
+        if ($_GET['side'] === (string)$nr) $sideNr = $nr;
+    }
+    $kladde = $sideNr !== 1 && !side_er_klar($fs['sider'][$sideNr]);
+    if ($sideNr === 1 || ($kladde && !er_logget_ind_stille())) {
+        header('Location: index.php', true, 302);
+        exit;
+    }
+}
+
+tael_besoeg($sideNr === 1 ? 'forside' : 'sider');
 $indeks  = hent_indeks();
 $poster  = $indeks['poster'];
 $ind     = indstillinger();
-$fs      = forside_indstillinger();
 $uploads = laes_json(UPLOAD_LOG, []);
 
-$overskrift = $fs['overskrift'] !== '' ? $fs['overskrift'] : $ind['titel'];
+if ($sideNr === 1) {
+    $overskrift = $fs['overskrift'] !== '' ? $fs['overskrift'] : $ind['titel'];
+    $tekst      = $fs['tekst'];
+    $sideTitel  = $ind['titel'];
+} else {
+    $side       = $fs['sider'][$sideNr];
+    $fane       = $side['fane'] !== '' ? $side['fane'] : 'Side ' . $sideNr;
+    $overskrift = $side['overskrift'] !== '' ? $side['overskrift'] : $fane;
+    $tekst      = $side['tekst'];
+    $sideTitel  = $fane . ' · ' . $ind['titel'];
+}
 
-/* Udvalgte filer i den rækkefølge, de er valgt. Er der ingen, vises de nyeste. */
+/* Kun på forsiden: Udvalgte filer i den rækkefølge, de er valgt. Er der ingen, vises de nyeste. */
 $kort = [];
-foreach ($fs['udvalgte'] as $navn) {
+foreach ($sideNr === 1 ? $fs['udvalgte'] : [] as $navn) {
     if (isset($poster[$navn])) $kort[] = ['p' => $poster[$navn], 'navn' => $navn];
 }
 $erUdvalgte = (bool)$kort;
-if (!$kort) {
+if (!$kort && $sideNr === 1) {
     $nye = [];
     foreach ($poster as $navn => $p) {
         $tid = (int)($uploads[$navn]['tid'] ?? 0);
@@ -109,8 +136,8 @@ header('Referrer-Policy: same-origin');
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title><?= h($ind['titel']) ?></title>
-<meta name="description" content="<?= h($ind['titel'] . ($ind['undertitel'] !== '' ? ' · ' . $ind['undertitel'] : '')) ?>">
+<title><?= h($sideTitel) ?></title>
+<meta name="description" content="<?= h($sideTitel . ($ind['undertitel'] !== '' ? ' · ' . $ind['undertitel'] : '')) ?>">
 <style>
 /* Portalens farver er byggernes egne (builder-standard afsnit 3), så portalen
    ligner værktøjerne og kan kendes fra den fælles søgeportal.
@@ -150,6 +177,7 @@ h1,h2,h3{font-family:var(--serif);line-height:1.2;color:var(--ink)}
 .maerke .sted{display:block;font-size:.95rem;color:#D9D1BD}
 .top nav ul{list-style:none;margin:0;padding:0;display:flex;align-items:center;gap:.4rem 1.2rem;flex-wrap:wrap}
 .top nav a{color:var(--surface);display:inline-flex;align-items:center;min-height:44px}
+.top nav a[aria-current="page"]{font-weight:bold;text-decoration:none;box-shadow:inset 0 -4px 0 #D9836A}
 .top a:focus-visible,.top button:focus-visible{outline-color:var(--surface)}
 .tekststr{display:flex;align-items:center;gap:.4rem}
 .tekststr button{font-family:var(--sans);background:transparent;color:var(--surface);border:2px solid #6B6455;
@@ -186,6 +214,8 @@ h1,h2,h3{font-family:var(--serif);line-height:1.2;color:var(--ink)}
   border-radius:8px;background:#fff;color:var(--ink);text-decoration:none;font-size:1rem}
 .typer a:hover{border-color:var(--accent)}
 .status{margin:1rem 0 0;color:var(--muted);font-size:.98rem}
+
+.kladde{background:var(--surface);border-left:5px solid var(--accent);padding:.8rem 1rem;margin:0 0 1.2rem}
 
 /* ---- Udvalgt ---- */
 .sektion{padding:3rem 0}
@@ -259,6 +289,8 @@ h1,h2,h3{font-family:var(--serif);line-height:1.2;color:var(--ink)}
   </a>
   <nav aria-label="Portalen">
     <ul>
+      <?= portal_faner($sideNr) ?>
+
       <li><a href="soeg.php">Søg</a></li>
       <?php if ($fs['sbtv_url'] !== ''): ?><li><a href="<?= h($fs['sbtv_url']) ?>">Fælles søgeportal</a></li><?php endif; ?>
       <li class="tekststr" role="group" aria-label="Tekststørrelse">
@@ -276,12 +308,13 @@ h1,h2,h3{font-family:var(--serif);line-height:1.2;color:var(--ink)}
 <section class="indgang" aria-labelledby="hoved">
 <div class="bredde">
   <div>
+    <?php if ($kladde): ?><p class="kladde"><strong>Kladde:</strong> Kun du, der er logget ind, kan se siden. Fanen kommer frem, når den har både et navn og en tekst.</p><?php endif; ?>
     <h1 id="hoved"><?= h($overskrift) ?></h1>
     <div class="tekst">
-      <?php if (trim($fs['tekst']) !== ''): ?>
-        <?= vis_tekst($fs['tekst']) ?>
+      <?php if (trim($tekst) !== ''): ?>
+        <?= vis_tekst($tekst) ?>
       <?php else: ?>
-        <p>Her kommer en tekst om projektet. Den skrives på admin-siden under <strong>Forsiden</strong>.</p>
+        <p>Her kommer en tekst om projektet. Den skrives på admin-siden under <strong><?= $sideNr === 1 ? 'Forsiden' : 'Side ' . $sideNr ?></strong>.</p>
       <?php endif; ?>
     </div>
   </div>

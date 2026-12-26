@@ -2,7 +2,7 @@
 
 Projektets egen portal. Den afløser WordPress-portalen og fortæller om projektet «Lokalhistorie på tværs af generationer»: hvad vi har lavet, og hvordan man bruger det. Indholdet er filer lavet med Byggerne, fx sider fra Sidebyggeren, mediekort, vejledninger, albums og lydfortællinger. Portalen viser dem med søgning og filtre, ligesom den fælles søgeportal.
 
-Portalen er en kopi af Søgeindeks · Online (`sbtv/`), uden foreninger, Roskilde TV og Piwigo-galleri. Til gengæld har den en **forside**, hvor teksten om projektet rettes direkte på admin-siden, og hvor du selv vælger, hvilke filer der skal vises. Den har sit eget udseende med byggernes farver (varmt papir, rustrød og mosgrøn) og et mørkt bånd øverst, så man kan se, at man er på projektets portal og ikke i søgeportalen.
+Portalen er en kopi af Søgeindeks · Online (`sbtv/`), uden foreninger, Roskilde TV og Piwigo-galleri. Til gengæld har den en **forside**, hvor teksten om projektet rettes direkte på admin-siden, og hvor du selv vælger, hvilke filer der skal vises, og **to ekstra sider**, som vises som faner øverst. Den har sit eget udseende med byggernes farver (varmt papir, rustrød og mosgrøn) og et mørkt bånd øverst, så man kan se, at man er på projektets portal og ikke i søgeportalen.
 
 Rettelser i `sbtv/` kommer **ikke** med af sig selv. Skal en rettelse også gælde her (fx sikkerhed, login eller søgningen), skal den laves begge steder.
 
@@ -10,10 +10,10 @@ Rettelser i `sbtv/` kommer **ikke** med af sig selv. Skal en rettelse også gæl
 
 | Fil | Hvad den gør |
 |---|---|
-| `index.php` | Forsiden: teksten om projektet, en søgeboks, udvalgte filer og et link videre til den fælles søgeportal. Offentlig. |
+| `index.php` | Forsiden: teksten om projektet, en søgeboks, udvalgte filer og et link videre til den fælles søgeportal. Viser også de to ekstra sider (`index.php?side=2` og `index.php?side=3`). Offentlig. |
 | `soeg.php` | Søgesiden med søgning og filtre på udgiver og type. Offentlig. |
 | `upload.php` | Læg filer op (kræver login). Kun filer med Byggernes metadata tages imod, uanset udgiver. |
-| `admin.php` | Ret forsiden, vælg filer til forsiden, slet filer, byg søgesiden forfra, ret portalens navn og se hvem der har gjort hvad. |
+| `admin.php` | Ret forsiden og de to ekstra sider, vælg filer til forsiden, slet filer, byg søgesiden forfra, ret portalens navn og se hvem der har gjort hvad. |
 | `statistik.php` | Besøg, mest åbnede filer og søgeord. Kræver login. |
 | `vis.php` | Mellemstation, som tæller et klik og straks åbner filen. |
 | `tilfaeldig.php` | Åbner en tilfældig fil. `tilfaeldig.php?type=Sound` vælger kun blandt lydfiler. |
@@ -24,7 +24,7 @@ Rettelser i `sbtv/` kommer **ikke** med af sig selv. Skal en rettelse også gæl
 | `config-eksempel.php` | Skabelon til `config.php` med brugere og indstillinger. |
 | `faelles.php` | Fælles kode, herunder skabelonen til søgesiden. |
 | `filer/` | Alle de filer, der er lagt op, plus en færdig `soegeside.html`, som virker uden internet. Laves af sig selv. |
-| `data/` | Indeks, log, papirkurv, forsidens tekst (`forside.json`) og statistik. Laves af sig selv og er spærret for besøgende. |
+| `data/` | Indeks, log, papirkurv, forsidens tekst og de ekstra siders tekst (`forside.json`) og statistik. Laves af sig selv og er spærret for besøgende. |
 
 `config.php`, `data/` og `filer/` kommer **aldrig** i repoet, fordi det er offentligt. De ligger kun på webhotellet.
 
@@ -49,6 +49,22 @@ Forsidens tekst skrives i et stort tekstfelt på admin-siden. Lidt formatering e
 
 Filer vælges til forsiden med knappen **På forsiden** ved hver fil i admin-sidens filliste. Er der ikke valgt nogen, viser forsiden de seks nyeste filer.
 
+## De to ekstra sider (fanerne øverst)
+
+Bliver forsidens tekst for lang, kan noget af den flyttes over på to ekstra sider. De ser ud som forsiden, med søgeformular og fod, men har deres egen tekst og viser ikke udvalgte filer.
+
+1. Gå til **Admin → Side 2** (eller **Side 3**).
+2. Skriv fanens navn (kort, fx «Om projektet»), en overskrift og teksten. Formateringen er den samme som på forsiden.
+3. Tryk **Gem side 2**.
+
+Fanen kommer først frem for besøgende, når siden har både et navn og en tekst. Indtil da kan du se siden som kladde med linket **Se side 2**, når du er logget ind. Vil du skjule en side igen, så slet fanens navn og gem. Teksten bliver liggende.
+
+Vil du linke til en af siderne fra en tekst, så skriv `[Læs mere](index.php?side=2)`.
+
+## Når portalen skal opdateres
+
+Læg de rettede `.php`-filer op oven i de gamle. Lad `config.php` og mapperne `data/` og `filer/` på webhotellet være, for der ligger din adgangskode, dine tekster og dine filer.
+
 ## Flytte portalen
 
 Alle adresser i portalen er relative, så hele mappen kan flyttes til en ny adresse eller et andet webhotel og stadig virke:
@@ -57,7 +73,7 @@ Alle adresser i portalen er relative, så hele mappen kan flyttes til en ny adre
 2. Læg den op på den nye adresse.
 3. Ret linket på den gamle adresse, hvis andre linker dertil.
 
-Efter flytningen skal du logge ind igen. Forsidens tekst, filerne, de udvalgte filer og statistikken følger med, fordi de ligger i `data/` og `filer/`.
+Efter flytningen skal du logge ind igen. Forsidens og de ekstra siders tekst, filerne, de udvalgte filer og statistikken følger med, fordi de ligger i `data/` og `filer/`.
 
 ## Offline-kopi
 
