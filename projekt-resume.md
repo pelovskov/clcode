@@ -92,7 +92,7 @@ Til begyndere er der startsiden **«Lav dit første album»** (`fri/kom-i-gang-a
 
 **Næste skridt, der allerede er nævnt:**
 
-- **Ny portal i stedet for WordPress (december 2026).** Projektet er tæt på at være færdigt, og WordPress-portalen, som har fortalt om det, skal afløses af et lille CMS uden database efter samme princip som søgeportalen. Indholdet fra WordPress er lavet om til Markdown og ligger med billederne i en lokal mappe på Mac'en, hvor det ryddes op i Obsidian med egenskaben `udgiv: ja/nej`. Koden kommer i `portal/` i repoet, mens indholdet aldrig kommer på GitHub. Næste skridt er en gennemgang af indholdet i en lokal Claude-session og derefter en plan for forside, menu, sider, billeder og login.
+- **Ny portal i stedet for WordPress (december 2026).** WordPress-portalen, som har fortalt om projektet, lukker snart. I stedet har projektet fået sin egen portal i `portal/`: en kopi af søgeportalen uden foreninger, Roskilde TV og Piwigo, men med en forside, hvor teksten om projektet skrives på admin-siden, og hvor man selv vælger de filer, der skal vises. Indholdet er filer lavet med Byggerne (uanset udgiver), med søgning og filtre, og forsiden linker videre til den fælles søgeportal. Den har byggernes farver og et mørkt bånd øverst, så man kan se forskel på den og søgeportalen. Alle adresser er relative, så den kan flyttes senere. Kun Poul Erik lægger op. Indholdet fra WordPress er lavet om til Markdown og ligger med billederne i en lokal mappe på Mac'en som råmateriale, som det vigtigste laves om til sider med Sidebyggeren og de andre byggere ud fra. Næste skridt: lægge portalen på webhotellet (fx `/over/projekt/`) og begynde at overføre indholdet.
 - **Emneordslisten:** aftales med de andre foreninger og bygges senere ind i Metadata-hjælper, så stavemåden altid bliver ens.
 - **Mørk tilstand:** Orange og rød tekst på mørk baggrund er lidt svag i de farvede temaer. Det kan rettes for alle temaer på én gang.
 - **Roskilde Musik i søgeportalen:** mangler hjemmeside og rettighedstekst, når foreningen har bestemt dem.
@@ -160,4 +160,4 @@ Til begyndere er der startsiden **«Lav dit første album»** (`fri/kom-i-gang-a
 | `bygger-dash.html` | forside med links til det hele |
 | `sbtv/LAES-MIG.md` | vejledning til søgeportalen på webhotellet |
 | `skovapps/LAES-MIG.md` | vejledning til den personlige søgeportal på skovapps |
-| `portal/LAES-MIG.md` | den nye portal (et lille CMS uden database), som afløser WordPress. Kun koden ligger i repoet, indholdet ligger lokalt |
+| `portal/LAES-MIG.md` | projektets egen portal, som afløser WordPress: forside med tekst om projektet, søgning og filtre i filer fra Byggerne |
