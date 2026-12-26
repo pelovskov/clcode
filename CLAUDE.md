@@ -94,6 +94,8 @@ Efter en ændring skal du beskrive, hvordan jeg selv kan afprøve den i browsere
 
 - `skovapps/` er en personlig, slanket kopi af `sbtv/` til mit eget webhotel (uden foreninger, Piwigo og Roskilde TV, og den tager imod apps uden metadata). Rettelser i `sbtv/` kommer ikke med af sig selv. Rettes noget i `sbtv/`, som også gælder skovapps (fx sikkerhed, login eller søgningen), så spørg, om det skal kopieres med.
 
+- `portal/` er koden til projektets nye portal, et lille CMS uden database efter samme princip som `sbtv/`. Den afløser WordPress-portalen. Indholdet (Markdown og billeder fra WordPress) ligger i en lokal mappe på min Mac og på webhotellet, **aldrig** i repoet, og kopieres ikke hertil uden min godkendelse. Indholdsmappen har sin egen `CLAUDE.md`, som laves ud fra `portal/CLAUDE-til-indholdsmappen.md`. Kun sider med `udgiv: ja` vises. Se `portal/LAES-MIG.md`.
+
 - I søgeindekset (`sbtv/`) hører nøglen i `data/foreninger.json` (fx `rmu`) sammen med udgiveren i `PUBLISHERS`. Logoerne skal ligge i `sbtv/grafik/`, ikke i `data/`, som er spærret for besøgende.
 
 ## Sikkerhed
