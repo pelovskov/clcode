@@ -16,6 +16,11 @@ skovapps/data/*
 !skovapps/data/.htaccess
 skovapps/filer/*
 
+# Portalen: indholdet (Markdown og billeder) ligger i en lokal mappe på Mac'en og på webhotellet,
+# aldrig i repoet. Kun koden ligger her. Brug et eksempel uden rigtige værdier til config.php.
+portal/config.php
+portal/indhold/*
+
 # Historiehylden: zip-filerne ligger kun på webhotellet
 afspiller/hylde/*.zip
 

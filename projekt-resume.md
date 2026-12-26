@@ -92,6 +92,7 @@ Til begyndere er der startsiden **«Lav dit første album»** (`fri/kom-i-gang-a
 
 **Næste skridt, der allerede er nævnt:**
 
+- **Ny portal i stedet for WordPress (december 2026).** Projektet er tæt på at være færdigt, og WordPress-portalen, som har fortalt om det, skal afløses af et lille CMS uden database efter samme princip som søgeportalen. Indholdet fra WordPress er lavet om til Markdown og ligger med billederne i en lokal mappe på Mac'en, hvor det ryddes op i Obsidian med egenskaben `udgiv: ja/nej`. Koden kommer i `portal/` i repoet, mens indholdet aldrig kommer på GitHub. Næste skridt er en gennemgang af indholdet i en lokal Claude-session og derefter en plan for forside, menu, sider, billeder og login.
 - **Emneordslisten:** aftales med de andre foreninger og bygges senere ind i Metadata-hjælper, så stavemåden altid bliver ens.
 - **Mørk tilstand:** Orange og rød tekst på mørk baggrund er lidt svag i de farvede temaer. Det kan rettes for alle temaer på én gang.
 - **Roskilde Musik i søgeportalen:** mangler hjemmeside og rettighedstekst, når foreningen har bestemt dem.
@@ -159,3 +160,4 @@ Til begyndere er der startsiden **«Lav dit første album»** (`fri/kom-i-gang-a
 | `bygger-dash.html` | forside med links til det hele |
 | `sbtv/LAES-MIG.md` | vejledning til søgeportalen på webhotellet |
 | `skovapps/LAES-MIG.md` | vejledning til den personlige søgeportal på skovapps |
+| `portal/LAES-MIG.md` | den nye portal (et lille CMS uden database), som afløser WordPress. Kun koden ligger i repoet, indholdet ligger lokalt |
